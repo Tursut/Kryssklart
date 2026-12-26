@@ -33,6 +33,14 @@
         <p id="hint">Lämna okända rutor tomma.</p>
         <p id="notice" role="status"></p>
       </fieldset>
+      <div id="clue-box">
+        <label for="clue">Ledtråd <small>(valfritt)</small></label>
+        <div class="slot clue-slot">
+          <textarea rows="1" id="clue" maxlength="120" spellcheck="false" autocapitalize="characters" autocorrect="off" autocomplete="off" enterkeyhint="search" placeholder=" "></textarea>
+          <button type="button" aria-label="Rensa ledtråd" id="erase" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+          <span id="measure" aria-hidden="true"></span>
+        </div>
+      </div>
       <button type="submit" class="search">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16.2 16.2 5 5"/></svg>
         <span id="search-label">Hitta svaret</span>
@@ -41,20 +49,24 @@
     <section id="results" aria-labelledby="count" hidden>
       <h2 id="count" tabindex="-1"></h2>
       <p id="source"></p>
+      <div id="alternatives"></div>
       <ul></ul>
+      <button type="button" class="text-button" id="letters-only" hidden>Visa alla ord som passar rutorna</button>
       <p id="more-error" role="status"></p>
       <button id="more" class="text-button" type="button">Visa fler ord</button>
     </section>
-    <button id="example" class="text-button" type="button">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-3.45-3.4-3.45-7A6.45 6.45 0 0 1 18.45 8c0 3.6-3.45 5-3.45 7z"/></svg>
-      Prova ett exempel
-    </button>
+    <div class="try" id="examples">Prova en ledtråd
+      <button id="example" data-clue="lek">LEK</button>
+      <button data-clue="stup">STUP</button>
+      <button data-clue="kika">KIKA</button>
+    </div>
     <details id="credits" hidden>
       <summary>Om ordlistan och statistik</summary>
       <p>Vi har valt ut ord på 1–10 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och hur vanliga de är. En del namn, förkortningar och nyare ord saknas.</p>
       <p>Ordformer från <a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och frekvenser från <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025). Båda distribueras av Språkbanken under <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</p>
-      <p>När du söker skickas bokstavsmönstret till Kryssklarts databas hos Supabase.</p>
-      <p>Vi mäter sidvisningar och hur sökningen fungerar med Mixpanel i EU. Varje sidladdning får ett nytt slumpmässigt ID. Statistiken innehåller bland annat ordlängd, antal kända bokstäver, antal träffar och svarstid. Vi skickar inga bokstäver eller svar till Mixpanel. Vi respekterar webbläsarens Do Not Track och Global Privacy Control.</p>
+      <p>Ledtrådar slås upp i webbläsaren med hjälp av <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a> (Viggo Kann, KTH). Vi har valt ut och sorterat svar ur ordlistan och lagt till några egna ledtrådar. Ordlekar och längre uttryck kan saknas.</p>
+      <p class="online">Vid sökning i hela ordlistan skickas bokstavsmönstret till Supabase. Ledtråden stannar i din webbläsare.</p>
+      <p class="online">Vi mäter sidvisningar och hur sökningen fungerar med Mixpanel i EU. Varje sidladdning får ett nytt slumpmässigt ID. Statistiken innehåller bland annat ordlängd, antal kända bokstäver, antal träffar och svarstid. Vi skickar inga bokstäver eller svar till Mixpanel. Vi respekterar webbläsarens Do Not Track och Global Privacy Control.</p>
     </details>
     <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
   </main>

@@ -1,6 +1,14 @@
 # Kryssklart
 
-Första versionen av en svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och tryck på **Hitta svaret**. Sidan skickar mönstret och sidans startposition till Supabase. Sökfunktionen läser ordlistan utan att skriva någon sökhistorik.
+Svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och lägg till en valfri ledtråd. Tryck på **Hitta svaret**.
+
+## Ledtrådar
+
+Webbläsaren hämtar ett lokalt sökbart lexikon först när någon söker med en ledtråd. Samma fil används för alla ledtrådar. Varken ledtråden eller svaren skickas till Supabase eller Mixpanel. Vid träff syns de högst rankade svaren som också passar rutorna. När bokstäverna ändras efter sökningen uppdateras förslagen lokalt. **Visa alla ord som passar rutorna** gör en ny sökning på enbart bokstavsmönstret.
+
+Lexikonet innehåller 14 604 ledtrådar med 32 763 kopplingar till ord i ordlistan. Det bygger på [Folkets synonymlexikon](https://folkets-lexikon.csc.kth.se/synlex.html) från KTH och några egna korsordsledtrådar. Uppslagningen kräver en känd formulering. Den tolkar inte godtyckliga ordlekar. Om en ledtråd saknar träff visas i stället resultat för bokstavsmönstret, med en förklaring.
+
+Prova **LEK** med fyra rutor och S först. Förslagen är SPEL och SKOJ. Fyll i P i andra rutan så återstår SPEL.
 
 ## GitHub Pages
 
@@ -16,7 +24,7 @@ GitHub bygger sidan automatiskt vid ändringar på `gh-pages`. Följ publicering
 
 ## Prova lokalt
 
-Kör `node standalone.mjs` och öppna **Kryssklart.html** direkt i en webbläsare med JavaScript aktiverat. Offlinefilen använder en liten testordlista med 1 208 ord och gör inga nätverksanrop.
+Kör `node standalone.mjs` och öppna **Kryssklart.html** direkt i en webbläsare med JavaScript aktiverat. Offlinefilen inkluderar hela ledtrådslexikonet. För vanliga bokstavssökningar använder den en liten testordlista med 1 208 ord. Den gör inga nätverksanrop.
 
 För att arbeta med källfilerna, kör följande i projektmappen med Python 3 installerat.
 
@@ -34,11 +42,11 @@ Kör `node --test` för enhetstester och `node standalone.mjs` för att bygga om
 - Skriv direkt i valfri ruta. Mellanslag och frågetecken hoppar över en okänd position. Flytta med piltangenterna. Backsteg i en tom ruta tar dig till föregående ruta.
 - Klistra in exempelvis `A?G??` i första rutan. Ett mönster med flera tecken i första rutan anger hela ordets längd. Punkt, understreck och bindestreck fungerar också som tomma rutor.
 - Enter söker. Utan bokstäver visas ett urval för vald längd. Resultaten visas tolv i taget och grönt markerar kända positioner.
-- **Nytt ord** återställer fem tomma rutor.
+- **Nytt ord** rensar ledtråden och återställer fem tomma rutor.
 
 ## Ordlista och databas
 
-Webbplatsen söker i 313 912 ordformer på 1–10 bokstäver. Vi har normaliserat och slagit ihop dubbletter, utelämnat bland annat flerordsuttryck och särskilt taggade egennamn och kopplat på medelfrekvens för romaner, tidningar och webbforum. Ordningen är grundformer först, därefter böjningar, med högre frekvens först inom respektive grupp. Sökningen använder varken ledtrådar eller AI.
+Webbplatsen söker i 313 912 ordformer på 1–10 bokstäver. Vi har normaliserat och slagit ihop dubbletter, utelämnat bland annat flerordsuttryck och särskilt taggade egennamn och kopplat på medelfrekvens för romaner, tidningar och webbforum. Ordningen är grundformer först, därefter böjningar, med högre frekvens först inom respektive grupp. Sökningen använder ingen AI.
 
 Orddata från Språkbanken under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.sv).
 
@@ -49,7 +57,7 @@ Se [databasens instruktioner](database/README.md) för import och kontroll. Webb
 
 ## Kontroller
 
-Enhetstester finns i `test/match.test.js`. För en manuell kontroll av gränssnittet, prova följande.
+Enhetstester finns i `test/`. För en manuell kontroll av gränssnittet, prova följande.
 
 1. Välj tre rutor. Skriv B och K med en tom position i mitten. Kontrollera att BOK finns bland träffarna.
 2. Öka till åtta rutor, skriv i den sista, minska till tre och öka igen. De tre första rutorna ska behållas och den sista vara tom. Prova snabba byten och systemets inställning för minskad rörelse.
