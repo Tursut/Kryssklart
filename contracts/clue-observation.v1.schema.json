@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kryssklart puzzle observation v1",
+  "description": "A single observed slot in a puzzle, before deduplication and publication review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version", "source_id", "puzzle_id", "slot", "clue", "normalized_clue",
+    "answer", "length", "parser_version", "review", "rights"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "source_id": { "$ref": "#/$defs/text" },
+    "puzzle_id": { "$ref": "#/$defs/text" },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "column", "direction"],
+      "properties": {
+        "row": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "direction": { "enum": ["across", "down"] }
+      }
+    },
+    "clue": { "$ref": "#/$defs/text" },
+    "normalized_clue": { "$ref": "#/$defs/text" },
+    "answer": { "type": "string", "pattern": "^[A-ZÅÄÖ?]+$" },
+    "length": { "type": "integer", "minimum": 1 },
+    "parser_version": { "$ref": "#/$defs/text" },
+    "review": { "enum": ["pending", "verified", "rejected"] },
+    "rights": { "enum": ["unknown", "restricted", "public_index"] }
+  },
+  "if": { "properties": { "review": { "const": "verified" } } },
+  "then": { "properties": { "answer": { "pattern": "^[A-ZÅÄÖ]+$" } } },
+  "$defs": { "text": { "type": "string", "pattern": "\\S" } }
+}

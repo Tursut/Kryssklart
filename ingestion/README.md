@@ -2,9 +2,19 @@
 
 [Working rules](AGENTS.md) · [Sources and existing build scripts](../handbook/data-sources.md) · [Proposed expansion](https://github.com/Tursut/Kryssklart/issues/8)
 
+## Directory map
+
+| Path | Responsibility |
+| --- | --- |
+| [words/](words/README.md) | Extract SALDO and Flex into the database input file and build the Synlex index |
+| [fraser/](fraser/README.md) | Compile editorial clues, fact phrases and definitions |
+| [fakta/](fakta/README.md) | Build and validate fact and Wiktionary indexes |
+
+The [shared contracts](../contracts/README.md) describe both current outputs and the v1 handoff for future puzzle parsers. Work with source files outside the repository. The generators write to `web/public/`, so coordinate with the web owner before rebuilding. Previously published table headers refer to the former `database/` paths. The original snapshots stay intact until the next regeneration updates those comments.
+
 ## Current tasks
 
-- **Add an original answer.** Follow the [phrase guide](../database/fraser/README.md). One line in `database/fraser/egna.tsv` can define several phrases for one answer. Rebuild in a separate checkout and test matching and conflicting letters.
+- **Add an original answer.** Follow the [phrase guide](fraser/README.md). One line in `ingestion/fraser/egna.tsv` can define several phrases for one answer. Rebuild in a separate checkout and test matching and conflicting letters.
 - **Update words or facts.** Choose the relevant [source](../handbook/data-sources.md), use versioned inputs and inspect the diff. A source update can affect many generated files.
 - **Explore a new source.** Use the [data source issue template](https://github.com/Tursut/Kryssklart/issues/new/choose). Start with a small sample and record permitted uses.
 
@@ -12,7 +22,7 @@
 
 Plan one reader per format. CSV and JSON may already contain one pair per record. PDFs, screenshots and photos often require grid detection, arrow interpretation, split clue cells and crossing checks. Start with a small, original drawing and known answers. Record which page and cell produced each reading so a reviewer can trace it back.
 
-The following **synthetic test case** illustrates a proposed workflow. The import format is still under discussion.
+The following **synthetic test case** illustrates a proposed workflow. See the [v1 example](../contracts/examples/observation.json) for the corresponding record shape.
 
 | Source ID | Puzzle ID | Position | Clue | Answer | Expected outcome |
 | --- | --- | --- | --- | --- | --- |
