@@ -17,7 +17,8 @@ export function match(words, pattern) {
 }
 
 export function normalizeClue(text) {
-  return text.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[?!.,]+$/, '').trim();
+  return text.normalize('NFC').toLowerCase()
+    .replace(/^[\s”"“«»]+|[\s”"“«»?!.,]+$/g, '').replace(/\s+/g, ' ');
 }
 
 export function clueMatches(index, key, mask) {
