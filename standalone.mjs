@@ -9,7 +9,8 @@ async function search(mask, offset) {
   return { total: hits.length, words: hits.slice(offset, offset + 12) };
 }
 `;
-const script = [read('words.js'), read('match.js'), offlineSearch, read('app.js')]
+const script = [read('words.js'), read('match.js'), read('synlex.js'), offlineSearch,
+  read('app.js').replace("import('./synlex.js')", 'Promise.resolve({synonyms})')]
   .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')
   .replaceAll('mark.svg', svg('mark.svg'))

@@ -7,6 +7,8 @@
   --muted: #607067;
   --line: #cbd2c8;
   --filled: #dce8d9;
+  --slot-height: 70px;
+  --clue-size: 2rem;
   --slide: 400ms cubic-bezier(.2,.75,.22,1);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
@@ -16,7 +18,7 @@
 }
 * { box-sizing: border-box }
 body, h1, h2, p, fieldset, legend, ul { margin: 0; padding: 0 }
-button, input {
+button, input, textarea {
   appearance: none;
   border: none;
   background: none;
@@ -51,7 +53,7 @@ button:focus-visible, input[type="radio"]:focus-visible + span {
 header { border-bottom: 1px solid #dfe2d9 }
 .bar {
   width: min(1120px, 88%);
-  height: clamp(76px, 10vh, 92px);
+  height: clamp(60px, 8vh, 78px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -79,22 +81,23 @@ header { border-bottom: 1px solid #dfe2d9 }
 main {
   width: min(552px, 100% - 32px);
   margin: auto;
-  padding: clamp(26px, 5.2vh, 70px) 0 48px;
+  padding: clamp(14px, 2.4vh, 30px) 0 48px;
   text-align: center;
 }
-.drawing { display: block; margin: auto; width: clamp(168px, 24vh, 224px); height: auto }
+.drawing { display: block; margin: auto; width: clamp(125px, 18vh, 182px); height: auto }
 h1 {
-  margin: 14px 0 clamp(32px, 5vh, 50px);
+  margin: 7px 0 clamp(20px, 3vh, 32px);
   font-weight: 740;
-  font-size: clamp(2.375rem, 5.9vw, 3.25rem);
+  font-size: clamp(2rem, 4vw, 2.8rem);
   line-height: 1.14;
   letter-spacing: -.052em;
 }
 fieldset { min-width: 0; border: 0 }
-legend {
+legend, #clue-box label {
+  display: block;
   width: 100%;
-  margin-bottom: 17px;
-  font-size: 1.2rem;
+  margin-bottom: 12px;
+  font-size: 1.13rem;
   font-weight: 620;
   line-height: 1.35;
   letter-spacing: -.022em;
@@ -124,7 +127,7 @@ legend {
   border-color: var(--green);
   box-shadow: 0 2px 4px #172e2414;
 }
-.pattern { margin: clamp(30px, 4.7vh, 46px) 0 clamp(26px, 4.1vh, 38px) }
+.pattern { margin: clamp(18px, 3vh, 28px) 0 }
 #letters {
   display: flex;
   justify-content: center;
@@ -134,13 +137,13 @@ legend {
 .slot {
   position: relative;
   width: var(--side);
-  height: 70px;
+  height: var(--slot-height);
   min-width: 0;
   transition: width var(--slide), margin var(--slide), opacity var(--slide);
 }
 .slot + .slot { margin-left: var(--gap) }
 .slot.closed { width: 0; margin-left: 0; pointer-events: none; opacity: 0; overflow: hidden }
-.slot input {
+.slot :is(input, textarea) {
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -167,9 +170,9 @@ legend {
   background: #c3cdc2;
   pointer-events: none;
 }
-.slot input:not(:placeholder-shown) { background: var(--filled); border-color: #82a188 }
-.slot input:focus { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 0 0 5px #4975531c }
-#hint, #source, #notice { font-size: .97rem; color: var(--muted); line-height: 1.45; margin-top: 13px }
+.slot :is(input, textarea):not(:placeholder-shown) { background: var(--filled); border-color: #82a188 }
+.slot :is(input, textarea):focus { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 0 0 5px #4975531c }
+#hint, #source, #notice { font-size: .97rem; color: var(--muted); line-height: 1.45; margin-top: 8px }
 #notice { color: #914521 }
 #notice:empty { display: none }
 .search {
@@ -198,14 +201,14 @@ legend {
 .text-button .icon { width: 21px; height: 21px }
 @media (hover: hover) {
   #reset:hover, #lengths label:hover :not(:checked) + span { background: var(--soft); border-color: #86a48e }
-  .slot input:not(:focus):hover { border-color: #799781 }
+  .slot :is(input, textarea):not(:focus):hover { border-color: #799781 }
   .search:hover { background: #193f2e; box-shadow: 0 4px 8px #172e2422 }
   .text-button:hover { text-decoration: underline; text-underline-offset: 4px }
 }
-#results { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 27px; animation: reveal 280ms ease-out }
+#results { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 21px; animation: reveal 280ms ease-out }
 h2 { font-size: 1.5rem; letter-spacing: -.035em; outline: none }
 #source { margin-top: 6px }
-ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px,100%),1fr)); gap: 8px; list-style: none; margin-top: 20px }
+ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px,100%),1fr)); gap: 8px; list-style: none; margin-top: 14px }
 li {
   padding: 13px 4px;
   letter-spacing: .05em;
@@ -217,52 +220,110 @@ li {
 }
 li:only-child { font-size: 1.5rem; padding: 18px 4px }
 mark { color: var(--green); background: var(--filled); border-radius: 3px }
+
+#clue-box { margin-bottom: clamp(17px, 2.65vh, 28px) }
+#clue-box small { font-size: .91rem; font-weight: 450; letter-spacing: 0; color: var(--muted) }
+.clue-slot { width: 100%; height: auto }
+.clue-slot:has(:placeholder-shown):not(:focus-within)::after {
+  left: 50%;
+  right: auto;
+  width: 19px;
+  transform: translateX(-50%);
+}
+/* A hidden copy of the text gives the textarea its height as the clue wraps. */
+#clue, #measure {
+  display: block;
+  width: 100%;
+  padding: calc((var(--slot-height) - 1.25em) / 2 - 1px) 43px;
+  font-size: var(--clue-size);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#clue { position: absolute; inset: 0; resize: none; overflow: hidden }
+#measure { visibility: hidden; pointer-events: none; border: 1.5px solid transparent }
+#erase {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -22px;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+#erase:hover { color: var(--ink) }
+.try, #alternatives:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: .92rem;
+}
+.try button, #alternatives button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--green);
+  font-weight: 620;
+  font-size: .86rem;
+  padding: 0 12px;
+  min-height: 36px;
+}
+.try button:hover, #alternatives button:hover { background: var(--soft) }
+#results ul:empty { display: none }
+.picks li { color: var(--green); background: #edf3e9; border-color: #acc3ac; font-size: 1.35rem; overflow-wrap: anywhere }
+.picks mark { background: #cbdec5 }
+@media (max-width: 360px) {
+  .try { font-size: .85rem; gap: 5px }
+  .try button { padding: 0 8px }
+}
 @keyframes reveal { from { opacity: 0; transform: translateY(-6px) } }
 @media (max-width: 620px) {
-  .bar { width: calc(100% - 36px); height: 70px }
+  .bar { width: calc(100% - 36px); height: 60px }
   .brand { font-size: clamp(20px, 5.7vw, 25px) }
   .brand img { margin-right: 7px }
   #reset { font-size: .88rem; padding: 0 11px; gap: 7px; min-height: 39px }
-  main { padding-top: clamp(24px, 5vh, 50px) }
-  .drawing { width: clamp(135px, 21vh, 180px) }
-  h1 { margin-top: 12px; margin-bottom: 36px }
-  legend { font-size: 1.1rem; margin-bottom: 15px }
+  main { padding-top: 16px }
+  .drawing { width: clamp(102px, 15vh, 143px) }
+  h1 { font-size: 2.1rem; margin: 5px 0 22px }
+  legend, #clue-box label { font-size: 1.04rem; margin-bottom: 10px }
   #lengths { gap: clamp(3px, 1vw, 6px) }
   #lengths span { height: 44px; font-size: 1rem; border-radius: 7px }
   #letters { --gap: clamp(3px, 1vw, 6px); --side: min(58px, (100% + var(--gap)) / var(--n) - var(--gap)) }
-  .slot { height: 60px }
-  .slot input { font-size: clamp(1.25rem, 250vw / var(--n), 1.75rem); border-radius: 5px }
-  .search { height: 56px }
-  #hint { font-size: .93rem }
-  .pattern { margin: 34px 0 28px }
+  :root { --slot-height: 60px; --clue-size: 1.75rem }
+  #results { margin-top: 20px; padding-top: 18px }
+  h2 { font-size: 1.3rem }
+  .slot :is(input, textarea) { font-size: clamp(1.25rem, 250vw / var(--n), 1.75rem); border-radius: 5px }
+  .search { height: 52px }
+  #hint { font-size: .89rem }
+  .pattern { margin: 22px 0 18px }
 }
-@media (max-height: 730px) {
-  .bar { height: 64px }
-  main { padding-top: 20px }
-  .drawing { width: 138px }
-  h1 { margin: 9px 0 25px; font-size: 2.25rem }
-  legend { margin-bottom: 12px }
-  .pattern { margin: 24px 0 21px }
-  #hint { margin-top: 9px }
+@media (max-height: 735px) {
+  :root { --slot-height: 51px }
+  main { padding-top: 10px }
+  .drawing { width: 90px }
+  h1 { font-size: 1.95rem; margin-bottom: 15px }
+  .pattern { margin: 17px 0 13px }
+  #clue-box { margin-bottom: 16px }
   .text-button { margin-top: 9px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
 }
-@media (min-height: 600px) {
-  header { position: sticky; top: 0; z-index: 1; background: var(--paper) }
-  html { scroll-padding-top: calc(clamp(76px, 10vh, 92px) + 10px) }
-}
-@media (min-width: 621px) and (max-height: 730px) {
-  .drawing { width: 172px }
-  h1 { font-size: 2.85rem; margin-bottom: 32px }
-  .pattern { margin: 30px 0 25px }
-}
+html { scroll-padding-top: 12px }
 @media (max-width: 420px) {
-  .slot input { font-size: clamp(1.25rem, 55vw / var(--n), 1.75rem) }
+  .slot :is(input, textarea) { font-size: clamp(1.25rem, 55vw / var(--n), 1.75rem) }
   li:only-child { font-size: 1.25rem }
 }
-#credits { margin: 14px auto 0; color: var(--muted); font-size: .9rem; line-height: 1.55 }
+#credits { margin: 10px auto 0; color: var(--muted); font-size: .9rem; line-height: 1.55 }
 #credits summary { cursor: pointer; padding: 8px; width: fit-content; margin: auto }
 #credits a { color: var(--green) }
 #credits p { text-align: left; margin-top: 10px }

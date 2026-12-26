@@ -15,3 +15,20 @@ export function match(words, pattern) {
   }
   return [...hits];
 }
+
+export function normalizeClue(text) {
+  return text.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[?!.,]+$/, '').trim();
+}
+
+export function clueMatches(index, key, mask) {
+  const candidates = Object.hasOwn(index, key) ? index[key].split(' ') : [];
+  const words = match(candidates, mask);
+  const lengths = new Set();
+  for (const word of candidates) {
+    // Don't suggest shortening the pattern if that would discard a known letter.
+    if (word.length !== mask.length && mask.every((c, i) => !c || word[i] === c)) {
+      lengths.add(word.length);
+    }
+  }
+  return { words, known: candidates.length > 0, lengths: [...lengths].sort((a,b) => a-b) };
+}

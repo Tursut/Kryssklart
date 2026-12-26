@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeClue, clueMatches, parsePattern } from '../docs/match.js';
+import { synonyms } from '../docs/synlex.js';
+
+const find = (text, pattern) => clueMatches(synonyms, normalizeClue(text), parsePattern(pattern));
+
+test('Korsordsexemplen respekterar både längd och alla ifyllda positioner', () => {
+  assert.deepEqual(find(' Lek! ', 'S???').words, ['SPEL','SKOJ']);
+  assert.deepEqual(find('lek', 'SP??').words, ['SPEL']);
+  assert.deepEqual(find('stup', '?R??T').words, ['BRANT']);
+  assert.deepEqual(find('Kika', 'T??T?').words, ['TITTA']);
+  assert.deepEqual(find('kika', 'G????A').words, ['GLUTTA']);
+  assert.deepEqual(find('A\u0308DELGAS', 'A?G??').words, ['ARGON']);
+});
+
+test('Synlex fungerar även med flerordiga ledtrådar och radbrytningar', () => {
+  assert.deepEqual(find('människans  bästa\nvän?', '????').words, ['HUND']);
+  assert.deepEqual(find('SNABB', 'K????').words, ['KVICK']);
+  assert.deepEqual(find('glad', 'M?????').words, ['MUNTER']);
+});
+
+test('Föreslagna längder bevarar kända bokstäver', () => {
+  assert.deepEqual(find('stup', '????').lengths, [5,7,8]);
+  assert.deepEqual(find('stup', 'B???').lengths, [5,8]);
+  assert.deepEqual(find('stup', '??????D?').lengths, [7]);
+  assert.deepEqual(find('stup', '?????X').lengths, []);
+  assert.deepEqual(find('lek', 'ZZZZ'), {known:true, words:[], lengths:[]});
+});
+
+test('Okänd ledtråd är skild från en känd ledtråd utan träff', () => {
+  for (const clue of ['xyzzy123','__proto__','constructor','  ']) {
+    assert.deepEqual(find(clue, '?????'), {known:false, words:[], lengths:[]});
+  }
+});
+
+test('Alla ledtrådar har unika svar i giltigt format', () => {
+  for (const [key, values] of Object.entries(synonyms)) {
+    assert.equal(key, normalizeClue(key));
+    assert.match(values, /^[A-ZÅÄÖ]{1,10}( [A-ZÅÄÖ]{1,10})*$/);
+    const words = values.split(' ');
+    assert.equal(words.length, new Set(words).size);
+  }
+});

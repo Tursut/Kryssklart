@@ -31,3 +31,13 @@ select public.kryssklart_sok('B?K');
 ```
 
 Varje svar har högst tolv ord samt ett totalt antal träffar. Anropet är publikt. Det finns ingen egen spärr för antal anrop per användare.
+
+## Bygg om ledtrådslexikonet
+
+Hämta [synpairs.xml från Folkets synonymlexikon](https://folkets-lexikon.csc.kth.se/lexikon/synpairs.xml) och lägg den bredvid data.tsv i arbetsmappen. Kör följande därifrån.
+
+```sh
+python3 /sökväg/till/database/ledtradar.py
+```
+
+Skriptet skapar docs/synlex.js utan att ändra databasen. Det normaliserar skiftläge och blanksteg, slår ihop dubbletter, behåller svar som finns i data.tsv och sorterar dem efter Synlex bedömningar. Ett fåtal uppslag har fått manuellt valda svar. Behåll copyright, villkor och ändringsnotis i filen när den distribueras. Versionen av synpairs.xml från 2020-02-22 har SHA-256 `6dad0c2fe58b909fbf2999512017b0008a0e09ad84dd595995f6388ca96ad147`.
