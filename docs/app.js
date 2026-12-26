@@ -1,5 +1,5 @@
-import { parsePattern, match, maxLength } from './match.js';
-import { words } from './words.js';
+import { parsePattern, maxLength } from './match.js';
+import { search, endpoint } from './search.js';
 
 const $ = selector => document.querySelector(selector);
 const form = $('form');
@@ -11,12 +11,14 @@ const notice = $('#notice');
 const fields = [];
 const defaultLength = 5;
 let length = defaultLength;
+let pending = null;
 
 function pattern() {
   return fields.slice(0, length).map(field => field.value);
 }
 
 function edited() {
+  stopSearch();
   notice.textContent = '';
   results.hidden = true;
   example.hidden = pattern().some(Boolean);
@@ -129,53 +131,90 @@ for (let index = 0; index < maxLength; index++) {
     enterText(index, value);
   });
 }
-resize(length);
+const title = $('#count');
+const list = $('#results ul');
+const more = $('#more');
+const submit = $('.search');
+const submitLabel = $('#search-label');
 
-function showResults() {
-  const mask = pattern();
-  const hits = match(words, mask);
-  const title = $('#count');
-  const list = $('ul');
-  const more = $('#more');
-  title.textContent = hits.length === 0 ? 'Ingen träff' : hits.length === 1 ? '1 möjligt ord' : hits.length + ' möjliga ord';
-  $('#source').textContent = hits.length
-    ? 'Träffar i den begränsade testordlistan.'
-    : 'Kontrollera bokstäverna eller lämna fler rutor tomma. Ordet kan också saknas i testordlistan.';
-  list.replaceChildren();
-  let shown = 0;
-  function showNext() {
-    const next = hits.slice(shown, shown + 12);
-    for (const word of next) {
-      const row = document.createElement('li');
-      row.setAttribute('aria-label', word);
-      for (const [i, char] of Array.from(word).entries()) {
-        const part = document.createElement(mask[i] ? 'mark' : 'span');
-        part.textContent = char;
-        part.setAttribute('aria-hidden', 'true');
-        row.append(part);
-      }
-      list.append(row);
-    }
-    shown += next.length;
-    more.hidden = shown === hits.length;
+function stopSearch() {
+  pending?.abort();
+  pending = null;
+  more.disabled = false;
+  submit.disabled = false;
+  more.textContent = 'Visa fler ord';
+  submitLabel.textContent = 'Hitta svaret';
+  results.removeAttribute('aria-busy');
+}
+
+function appendWord(word, mask) {
+  const row = document.createElement('li');
+  row.setAttribute('aria-label', word);
+  for (const [i, char] of Array.from(word).entries()) {
+    const part = document.createElement(mask[i] ? 'mark' : 'span');
+    part.textContent = char;
+    part.setAttribute('aria-hidden', 'true');
+    row.append(part);
   }
-  showNext();
-  more.onclick = () => {
-    const start = shown;
-    showNext();
-    const first = list.children[start];
-    first.tabIndex = -1;
-    first.focus({preventScroll:true});
-    first.scrollIntoView({block:'nearest'});
-  };
-  example.hidden = true;
-  results.hidden = false;
-  title.focus({preventScroll:true});
-  const visibleArea = window.visualViewport?.height || window.innerHeight;
-  if (results.getBoundingClientRect().bottom > visibleArea - 16) {
-    $('.search').scrollIntoView({block: 'start'});
+  list.append(row);
+}
+
+async function showResults(offset = 0) {
+  const mask = pattern();
+  stopSearch();
+  notice.textContent = '';
+  const request = new AbortController();
+  pending = request;
+  const timeout = setTimeout(() => request.abort(), 12000);
+  results.setAttribute('aria-busy', 'true');
+  more.disabled = true;
+  submit.disabled = true;
+  if (offset) more.textContent = 'Hämtar fler ord…';
+  else submitLabel.textContent = 'Söker…';
+  try {
+    const page = await search(mask, offset, request.signal);
+    if (pending !== request) return;
+    if (!offset) list.replaceChildren();
+    for (const word of page.words) appendWord(word, mask);
+    title.textContent = page.total === 0 ? 'Ingen träff' : page.total === 1 ? '1 möjligt ord'
+      : page.total.toLocaleString('sv-SE') + ' möjliga ord';
+    $('#source').textContent = !endpoint ? 'Sökning i den begränsade testordlistan.'
+      : !page.total ? 'Kontrollera bokstäverna eller lämna fler rutor tomma.'
+      : page.total > 100 && !offset ? 'Fyll i fler bokstäver för att få färre träffar.'
+      : 'Grundformer visas först, sedan böjningar.';
+    example.hidden = true;
+    results.hidden = false;
+    more.hidden = list.children.length >= page.total;
+    $('#more-error').textContent = '';
+    if (offset) {
+      const first = list.children[offset];
+      if (first) {
+        first.tabIndex = -1;
+        first.focus({preventScroll:true});
+        first.scrollIntoView({block:'nearest'});
+      }
+    } else {
+      title.focus({preventScroll:true});
+      const visibleArea = window.visualViewport?.height || window.innerHeight;
+      if (results.getBoundingClientRect().bottom > visibleArea - 16) {
+        submit.scrollIntoView({block: 'start'});
+      }
+    }
+  } catch {
+    if (pending !== request) return;
+    const message = request.signal.aborted
+      ? 'Sökningen tog för lång tid. Försök igen.'
+      : 'Det gick inte att hämta ord just nu. Försök igen.';
+    (offset ? $('#more-error') : notice).textContent = message;
+  } finally {
+    clearTimeout(timeout);
+    if (pending === request) stopSearch();
   }
 }
+
+more.addEventListener('click', () => showResults(list.children.length));
+$('#credits').hidden = !endpoint;
+resize(length);
 
 form.addEventListener('submit', event => {
   event.preventDefault();
