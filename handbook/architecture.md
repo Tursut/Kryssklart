@@ -37,4 +37,4 @@ Koden för flera källor ligger ännu under `database/`. Tabellen beskriver ansv
 
 ## Kommande arbete
 
-[Förslag #8](https://github.com/Tursut/Kryssklart/issues/8) omfattar bland annat gemensamma dataformat, automatisk testning och bildtolkning. `ingestion/` innehåller i denna etapp instruktioner. Det finns ännu ingen gemensam bildparser, automatisk granskningskö eller databas för inskickade korsord. Ändringar av publika dataflöden behöver ett separat beslut med testfall.
+[Förslag #8](https://github.com/Tursut/Kryssklart/issues/8) omfattar bland annat gemensamma dataformat och bildtolkning. `ingestion/` innehåller i denna etapp instruktioner. Det finns ännu ingen gemensam bildparser, automatisk granskningskö eller databas för inskickade korsord. Ändringar av publika dataflöden behöver ett separat beslut med testfall.
