@@ -1,6 +1,6 @@
 # Kryssklart
 
-Första versionen av en svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och tryck på **Hitta svaret**. All sökning sker direkt i webbläsaren. Appen lagrar inga sökningar och gör inga externa anrop.
+Första versionen av en svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och tryck på **Hitta svaret**. Sidan skickar mönstret och sidans startposition till Supabase. Sökfunktionen läser ordlistan utan att skriva någon sökhistorik.
 
 ## GitHub Pages
 
@@ -16,7 +16,7 @@ GitHub bygger sidan automatiskt vid ändringar på `gh-pages`. Följ publicering
 
 ## Prova lokalt
 
-Kör `node standalone.mjs` och öppna **Kryssklart.html** direkt i en webbläsare med JavaScript aktiverat. Den filen innehåller hela appen inklusive grafik och ord.
+Kör `node standalone.mjs` och öppna **Kryssklart.html** direkt i en webbläsare med JavaScript aktiverat. Offlinefilen använder en liten testordlista med 1 208 ord och gör inga nätverksanrop.
 
 För att arbeta med källfilerna, kör följande i projektmappen med Python 3 installerat.
 
@@ -36,11 +36,16 @@ Kör `node --test` för enhetstester och `node standalone.mjs` för att bygga om
 - Enter söker. Utan bokstäver visas ett urval för vald längd. Resultaten visas tolv i taget och grönt markerar kända positioner.
 - **Nytt ord** återställer fem tomma rutor.
 
-## Avgränsning
+## Ordlista och databas
 
-I `docs/words.js` finns ett manuellt sammanställt urval av 1 208 ord och ordformer för gränssnittstester. Listan är ofullständig och saknar frekvensdata. Ordningen följer testlistan. En utebliven träff säger därför inget säkert om huruvida ordet finns i svenskan.
+Webbplatsen söker i 313 912 ordformer på 1–10 bokstäver. Vi har normaliserat och slagit ihop dubbletter, utelämnat bland annat flerordsuttryck och särskilt taggade egennamn och kopplat på medelfrekvens för romaner, tidningar och webbforum. Ordningen är grundformer först, därefter böjningar, med högre frekvens först inom respektive grupp. Sökningen använder varken ledtrådar eller AI.
 
-`docs/match.js` normaliserar NFC och svenska versaler och matchar längd samt varje känd position exakt. `docs/app.js` hanterar inmatning och resultat. Ordlistan kan bytas ut separat. Databas, ledtrådar och AI ligger utanför den här versionen.
+Orddata från Språkbanken under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.sv).
+
+- Språkbanken (2017). [SALDOs morfologi](https://doi.org/10.23695/agcm-ny22).
+- Zechner, Niklas (2025). [Frekvenslexikonet Flex](https://doi.org/10.23695/7kq9-6n10).
+
+Se [databasens instruktioner](database/README.md) för import och kontroll. Webbplatsen använder Supabases publicerbara nyckel i `docs/search.js`. Servern kontrollerar sökmönstret och returnerar högst tolv ord per anrop. Vid nätverksfel visas ett felmeddelande. Den lilla testordlistan används bara i offlinefilen och testerna.
 
 ## Kontroller
 

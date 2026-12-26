@@ -2,8 +2,15 @@ import {readFileSync, writeFileSync} from 'node:fs';
 
 const read = file => readFileSync(new URL('docs/' + file, import.meta.url), 'utf8');
 const svg = name => 'data:image/svg+xml;base64,' + Buffer.from(read(name)).toString('base64');
-const script = ['words.js', 'match.js', 'app.js']
-  .map(read).join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
+const offlineSearch = `
+const endpoint = '';
+async function search(mask, offset) {
+  const hits = match(words, mask);
+  return { total: hits.length, words: hits.slice(offset, offset + 12) };
+}
+`;
+const script = [read('words.js'), read('match.js'), offlineSearch, read('app.js')]
+  .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')
   .replaceAll('mark.svg', svg('mark.svg'))
   .replace('kryss.svg', svg('kryss.svg'))

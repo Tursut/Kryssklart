@@ -1,0 +1,7 @@
+\set ON_ERROR_STOP on
+begin;
+\ir 01-ordlista.sql
+\copy kryssklart.ord from 'data.tsv'
+\ir 02-kontroll.sql
+\ir 03-sok.sql
+commit;
