@@ -1,36 +1,36 @@
-# Testhandbok
+# Testing guide
 
-[Snabbstart](../README.md) · [Arbetsflöde](../CONTRIBUTING.md) · [Publicering](deployment.md)
+[Quick start](../README.md#quick-start) · [Contribution workflow](../CONTRIBUTING.md) · [Deployment](deployment.md)
 
-## Före en pull request
+## Before opening a pull request
 
-Kör `npm test` från repots rot med Node.js 20 eller senare. Detta kör `node --test`. En grön körning betyder att alla tester har passerat. Tester av sökanrop använder simulerade svar. De verifierar inte att Supabase är tillgängligt eller att tabellen har rätt behörigheter.
+Run `npm test` from the repository root with Node.js 20 or later. This invokes `node --test`. The search tests use simulated responses. They cannot establish that Supabase is available or that database permissions are correct.
 
-| Ändring | Ytterligare kontroll |
+| Change | Additional checks |
 | --- | --- |
-| Dokumentation | Följ ändrade steg från ren klon. Kontrollera länkar, exempel och att interna filer ligger utanför `docs/`. |
-| Webb eller söklogik | Kör webbproven nedan samt `node standalone.mjs`. Öppna offlinefilen och upprepa ett ledtrådsprov utan nätverk. |
-| Nya fraser eller tabeller | Kör `node database/fakta/kontroll.mjs`, kontrollera antal och diff, testa rätt och fel bokstäver samt offlinebygget. |
-| Statistik | Kör `node --test test/metrics.test.js`. Följ [mätplanen](../AGENTS.md#mätplan) med fångade anrop. Prova blockerad mätning. |
-| SQL, import eller behörigheter | Använd en isolerad databas och prova klientroller enligt nedan. |
-| Ny läsare | Testa kända exempel, oväntade tecken, trasig indata, omkörning, samma ord i olika kryss och stopp vid oklar rättighet. Se [exempel](../ingestion/README.md). |
+| Documentation | Follow changed instructions from a clean clone. Verify links, examples and the absence of internal documents in `docs/`. |
+| Web app or search logic | Run the browser checks below and `node standalone.mjs`. Open the offline file and repeat a clue search without network access. |
+| Phrases or tables | Run `node database/fakta/kontroll.mjs`. Review counts and diffs. Try matching and conflicting letters and test the offline build. |
+| Analytics | Run `node --test test/metrics.test.js`. Follow the [measurement plan](../AGENTS.md#measurement-plan) with intercepted traffic. Test with tracking blocked. |
+| SQL, imports or permissions | Use an isolated database and test client roles as described below. |
+| New parser | Exercise known examples, unexpected characters, corrupt input, repeated imports, identical words in different puzzles and unclear usage rights. See the [sample cases](../ingestion/README.md). |
 
-Skriv kommandon, miljö, resultat och eventuella luckor i PR. Se [ärende #11](https://github.com/Tursut/Kryssklart/issues/11) för införandet av GitHub Actions. När arbetsflödet finns på din gren beskriver `handbook/ci.md` hur du kör samma steg lokalt. Kontrollera fliken **Checks** för senaste commit i din PR. Komplettera med manuella prov för det som inte täcks.
+Record commands, environment, results and gaps in the PR. See [issue #11](https://github.com/Tursut/Kryssklart/issues/11) for the GitHub Actions rollout. On branches with the workflow, `handbook/ci.md` describes how to reproduce it. Check the latest commit under **Checks** and run any remaining manual tests.
 
-## Webbprov
+## Browser checks
 
-Starta enligt [snabbstarten](../README.md). Testa på mobilbredd, exempelvis 360 px, och dator. Bokstavssökningar från den lokala servern använder den publika sökfunktionen. Använd påhittade testdata.
+Follow the [quick start](../README.md#quick-start). Check a narrow viewport such as 360 px and a desktop viewport. Letter searches on the local server reach the public search function. Use synthetic input.
 
-1. Välj tre rutor. Skriv B och K med en tom position i mitten. Kontrollera att BOK finns bland träffarna.
-2. Öka till åtta rutor, skriv i den sista, minska till tre och öka igen. De tre första rutorna ska behållas och den sista vara tom. Prova snabba byten och systemets inställning för minskad rörelse.
-3. Prova `ÄP?LE`, `?ÅT`, `Ö?A` och `ZZZZZ`. Inga förslag får bryta mot mönstret. Sista sökningen ska ge ett tydligt tomläge. Ett nätverksfel ska ge ett separat felmeddelande.
-4. Välj tio rutor och skriv KANELBULLE utan att behöva rulla i sidled. Återställ med **Nytt ord**. Fem tomma rutor och ett tomt ledtrådsfält ska visas.
-5. Sök på LEK med fyra rutor och S först. SPEL och SKOJ ska visas. Fyll i P som andra bokstav. Endast SPEL ska återstå.
-6. Prova GÅS RUNT I MEKKA med fyra rutor. KABA ska passa och ett motstridigt första tecken utesluta svaret. Testa även en okänd ledtråd och kontrollera att användaren får veta när bara bokstäverna används.
+1. Choose three cells. Enter B and K with the middle cell blank. Confirm BOK appears.
+2. Increase the length to eight, fill the last cell, shrink to three and expand again. The first three positions should remain intact and the last should be empty. Test rapid changes and reduced motion.
+3. Try `ÄP?LE`, `?ÅT`, `Ö?A` and `ZZZZZ`. All suggestions must fit the pattern. The final query should show a clear empty state. A network failure should show a distinct error.
+4. Choose ten cells and enter KANELBULLE without horizontal scrolling. **Nytt ord** should restore five empty cells and clear the clue.
+5. Search for LEK with four cells and S first. Expect SPEL and SKOJ. Enter P in the second cell. Only SPEL should remain.
+6. Try GÅS RUNT I MEKKA with four cells. KABA should match. A conflicting first letter must exclude it. Try an unknown clue and check that the app explains when only letters are used.
 
-## Databasprov
+## Database checks
 
-Starta från [importguiden](../database/README.md) i en tom testmiljö med rollerna `anon` och `authenticated`. Använd en anslutning som får växla till klientrollen. Följande läsprov körs efter import.
+Follow the [import guide](../database/README.md) in an empty test environment with `anon` and `authenticated` roles. Use a connection permitted to switch to the client role. Run this read test after import.
 
 ```sql
 begin;
@@ -42,14 +42,14 @@ select has_table_privilege(current_user, 'kryssklart.ord', 'select');
 rollback;
 ```
 
-Upprepa med `authenticated`. Kontrollera högst tolv matchande ord per sida, samma totalantal för identiskt mönster och inga upprepningar mellan sidorna. ZZZZZ ska ge noll träffar. Behörighetskontrollen ska ge `false`. Prova separat att felaktiga tecken och negativa startvärden avvisas. Vid uppgradering ska även föregående version, uppgradering och återställning provas i testmiljön.
+Repeat with `authenticated`. Check for at most twelve matching words per page, identical totals for the same pattern and no overlap between pages. ZZZZZ should return zero matches. The privilege check should return `false`. Test invalid characters and negative offsets separately. For upgrades, exercise the prior version, the migration and rollback in the test environment.
 
-## Utvärdera ledtrådar
+## Evaluating clues
 
-Jämför samma urval och inställningar före och efter ändringen. Håll hela korsord utanför importen och räkna dubblettbilder en gång. Redovisa undantag, antal testade ledtrådar och förändrade träffar, inklusive förlorade svar.
+Use the same sample and settings before and after each change. Exclude entire evaluation puzzles from imports. Count duplicate images once. Report exclusions, the number of tested clues and both gains and losses.
 
-- **Direktträff** betyder att facit finns bland ledtrådsförslagen när bara formuleringen och längden används. Redovisa flerordiga ledtrådar separat.
-- **Ordlistetäckning** anger om den ifyllda ordformen finns i ordlistan.
-- **Bokstavstest** mäter hur ofta facit syns bland de första tolv med första och sista bokstaven kända för ord med minst fyra rutor.
+- **Direct hit rate** measures how often the answer appears among clue suggestions given the wording and length alone. Report multiword clues separately.
+- **Dictionary coverage** measures how many filled answers occur in the word list.
+- **Letter search** measures how often the answer appears in the first twelve results given the first and last letters for answers at least four cells long.
 
-[Den första mätningen](https://github.com/Tursut/Kryssklart/issues/7) beskriver ett litet urval. Privata facit ingår inte i repot. Nya mätningar behöver egna, oberoende testkryss. Andelen sökningar med minst en träff i Mixpanel är ett separat mått.
+[The initial evaluation](https://github.com/Tursut/Kryssklart/issues/7) used a small sample. Private answer keys stay outside the repository. Use independent puzzles for fresh evaluations. The percentage of searches returning any results in Mixpanel measures a different outcome.

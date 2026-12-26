@@ -1,18 +1,18 @@
-# Tekniska beslut
+# Technical decisions
 
-Här dokumenterar vi långlivade beslut som flera arbetsområden behöver kunna hänvisa till. Länka till beslutet från den PR som inför förändringen. Små ändringar räcker det att beskriva i ärendet.
+Record decisions that multiple areas will need to reference over time. Link each decision from its implementation PR. For small changes, use the issue itself.
 
-## Mall
+## Template
 
-Skapa en fil med nästa lediga nummer och en kort titel, exempelvis `0002-sokformat.md`.
+Choose the next available number and a short title, for example `0002-search-format.md`.
 
-- **Status och datum** — föreslaget, beslutat eller ersatt.
-- **Ärende och PR** — länka bakgrunden och den granskade förändringen.
-- **Behov** — vilket problem ska lösas och vilka delar berörs?
-- **Beslut** — vad blir det gemensamma beteendet? Ge ett konkret exempel.
-- **Alternativ och följder** — vad vägde tyngst, vad kostar det och när omprövar vi valet?
-- **Verifiering** — hur provar vi beslutet och hur kan vi backa?
+- **Status and date** — proposed, accepted or superseded.
+- **Issue and PR** — link the rationale and reviewed change.
+- **Problem** — what needs to change and which areas depend on it?
+- **Decision** — describe the shared behavior and include an example.
+- **Alternatives and consequences** — what mattered most, what does the choice cost and when should we revisit it?
+- **Verification** — how can we test the change and roll it back?
 
-## Register
+## Index
 
-- [0001 – Placera handboken utanför Pages](0001-handbok.md)
+- [0001 – Keep the handbook outside the Pages site](0001-handbook.md)

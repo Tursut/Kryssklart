@@ -1,24 +1,24 @@
-# Källregister
+# Data source register
 
-[Insamling](../ingestion/README.md) · [Testning](testing.md)
+[Ingestion](../ingestion/README.md) · [Testing](testing.md)
 
-Detaljerade villkor, ändringar och kommandon finns i respektive guide. Kontrollera dem mot den version som faktiskt ska användas. Behåll källangivelser i webb och offlinefil.
+Each guide lists terms, transformations and build commands. Verify the terms for the actual version you plan to use. Preserve attribution in both the website and offline file.
 
-| Källa | Användning och utdata | Villkor och bygganvisning |
+| Source | Use and output | Terms and build instructions |
 | --- | --- | --- |
-| Språkbanken SALDO och Flex | Ordformer och frekvens via `data.tsv` till Supabase | [CC BY 4.0 och import](../database/README.md) |
-| KTH Synlex | Svenska synonymer i `docs/synlex.js` | [Synlex villkor och bearbetning](../database/README.md#bygg-om-ledtrådslexikonet). Behåll filens upphovsnotis. |
-| Egna fraser och Wikidata | Manuella fraser, huvudstäder och grundämnen i `docs/phrases.js` | [Frasguiden](../database/fraser/README.md). Wikidatas strukturerade data har CC0. Kontrollera egna bidrag separat. |
-| Folkets lexikon | Ordförklaringar i `docs/definitions.js` | [CC BY-SA 2.5 och byggsteg](../database/fraser/README.md) |
-| Wikidata och NobelPrize.org | Faktakopplingar i `docs/facts.js` | [CC0 och tjänstevillkor](../database/fakta/README.md) |
-| Svenska Wiktionary | Definitioner i `docs/wiktionary.js` | [CC BY-SA 4.0 och byggsteg](../database/fakta/README.md) |
+| Språkbanken SALDO and Flex | Word forms and frequency via `data.tsv` into Supabase | [CC BY 4.0 and import](../database/README.md) |
+| KTH Synlex | Swedish synonyms in `docs/synlex.js` | [Synlex terms and processing](../database/README.md#rebuild-the-synonym-index). Retain the copyright notice. |
+| Original phrases and Wikidata | Custom clues, capitals and elements in `docs/phrases.js` | [Phrase guide](../database/fraser/README.md). Wikidata structured data is CC0. Verify original contributions separately. |
+| Folkets lexikon | Definitions in `docs/definitions.js` | [CC BY-SA 2.5 and build steps](../database/fraser/README.md) |
+| Wikidata and NobelPrize.org | Factual relationships in `docs/facts.js` | [CC0 and service terms](../database/fakta/README.md) |
+| Swedish Wiktionary | Definitions in `docs/wiktionary.js` | [CC BY-SA 4.0 and build steps](../database/fakta/README.md) |
 
-## Innan en ny källa läggs till
+## Before adding a source
 
-Registrera ansvarig, ID, länk, version eller hämtdatum, ursprung, licenslänk eller tillstånd samt eventuella krav på källangivelse och vidarelicensiering. Skriv vilka bearbetningar som görs och var resultatet hamnar. Beskriv hur just den källans poster kan tas bort igen. Ange var tillstånd kan verifieras utan att publicera privat korrespondens.
+Record the owner, source ID, URL, version or retrieval date, provenance, license link or permission, attribution and redistribution conditions. Describe the transformations, destination and how to remove that source's entries. Explain how to verify permission without publishing private correspondence.
 
-Att material går att läsa gratis räcker inte för att avgöra om det får samlas in automatiskt och återpubliceras. Stäm av rättigheter även för härledda filer. Alla besökare kan ladda ner tabellerna från Pages och offlinefilen.
+Free access alone does not establish permission to collect automatically or redistribute. Check the terms for derived files too. Every visitor can download the tables from Pages and the offline build.
 
-## Jämför samma versioner
+## Reproducing a comparison
 
-Spara källfilernas kontrollsummor vid godkänd uppdatering. Jämför antalet ordpar före och efter normalisering. Håll isär antal sökbara formuleringar, unika svar och oberoende förekomster i korsord. Se [kvalitetskontrollen](testing.md#utvärdera-ledtrådar).
+Save checksums for approved source files. Compare pair counts before and after normalization. Track searchable formulations, distinct answers and independent puzzle observations separately. See [evaluating clues](testing.md#evaluating-clues).

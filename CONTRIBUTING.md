@@ -1,26 +1,26 @@
-# Från ärende till granskad ändring
+# From issue to reviewed change
 
-[Alla ärenden](https://github.com/Tursut/Kryssklart/issues) · [Nytt ärende](https://github.com/Tursut/Kryssklart/issues/new/choose) · [Öppna pull requests](https://github.com/Tursut/Kryssklart/pulls)
+[Issues](https://github.com/Tursut/Kryssklart/issues) · [New issue](https://github.com/Tursut/Kryssklart/issues/new/choose) · [Open pull requests](https://github.com/Tursut/Kryssklart/pulls)
 
-Använd GitHub för beslut, ansvar och status. En person som inte har sett chatten ska kunna fortsätta från ärendet. Skriv på svenska och använd syntetiska exempel i det offentliga repot.
+Write project documentation in English. Keep Swedish UI labels, actual crossword examples and original source names intact. Record decisions, ownership and progress on GitHub so another contributor can resume without access to chat history. Use synthetic examples in this public repository.
 
-## 1. Välj och avgränsa
+## 1. Choose a task
 
-Sök i både öppna och stängda ärenden. Välj mallen för uppgift, fel eller källa. Ange området i titeln, exempelvis **[Webb] Behåll fokus vid byte av ordlängd**. Länka ett eventuellt huvudärende. Dela stora uppdrag i ändringar som kan granskas och återställas var för sig.
+Search open and closed issues. Use the task, bug or data source template. Include the area in the title, for example **[Web] Preserve focus when changing word length**. Link the parent issue. Split large tasks into changes that reviewers can verify and revert individually.
 
-| Läge | Vad nästa person behöver se |
+| Stage | What the next contributor needs |
 | --- | --- |
-| Förslag | Behov och öppna beslut. |
-| Redo | Avgränsning, beroenden, acceptanskriterier och testfall. |
-| Pågår | Ansvarig person eller agent, gren och berörda filer i en kommentar. |
-| Granskning | Länk till PR, verifiering och kvarvarande risk. |
-| Klart | Kriterier uppfyllda och ändringen sammanfogad eller undersökningsresultatet dokumenterat. |
+| Proposal | Motivation and open questions |
+| Ready | Scope, dependencies, acceptance criteria and test cases |
+| In progress | Owner or agent session, branch and affected files |
+| In review | PR link, verification and outstanding risks |
+| Done | Criteria met and change merged or research findings documented |
 
-Använd kommentarer och öppet eller stängt ärende. Flödet fungerar utan särskilda etiketter eller en projektboard. Skriv **Blockerat** och ange beroendet när arbetet stannar.
+Use comments and the open or closed issue state. No special labels or board are required. If blocked, record the dependency and what would unblock the work.
 
-## 2. Arbeta isolerat
+## 2. Isolate parallel work
 
-Följ [snabbstarten](README.md) vid första klonen. Kontrollera att GitHub-inloggningen för projektet är **Tursut**. Båda adresserna nedan ska vara `https://github.com/Tursut/Kryssklart.git`.
+Follow the [quick start](README.md#quick-start) for a first clone. Check that the project uses the personal GitHub account **Tursut**. Both remote URLs must be `https://github.com/Tursut/Kryssklart.git`.
 
 ```sh
 git remote get-url origin
@@ -29,40 +29,40 @@ git status -sb
 git fetch origin main
 ```
 
-Välj ett eget namn enligt `område/nummer-kort-beskrivning`. Exemplet nedan visar hur en andra agent arbetar parallellt med fiktiva ärende 42. Byt nummer, mapp och gren. Kör från den befintliga klonen.
+Use `area/number-short-description` for the branch. This example starts a second session for fictional issue 42 from an existing clone. Replace the number, path and branch with your own.
 
 ```sh
-git worktree add --no-track -b web/42-fokus ../kryssklart-42 origin/main
+git worktree add --no-track -b web/42-focus ../kryssklart-42 origin/main
 cd ../kryssklart-42
 git status -sb
 npm test
 ```
 
-Använd en separat klon om agenterna är på olika datorer. Skapa då grenen där med `git switch --no-track -c web/42-fokus origin/main`. Varje arbetskopia har egna beroenden och lokala filer. Välj olika portar på samma dator.
+On separate computers, use separate clones and create a branch with `git switch --no-track -c web/42-focus origin/main`. Each checkout has its own dependencies and local files. Choose different ports for concurrent servers on one machine.
 
-Gör anspråk på uppgiften i GitHub och läs [områdesreglerna](AGENTS.md). Om två uppgifter berör samma gränssnitt, skriv ett exempel på indata och förväntat svar i ärendet. Enas om vilken PR som går först. Utse **en** ansvarig för att bygga om gemensamma genererade filer efter att källändringarna är sammanförda.
+Claim the issue on GitHub and read the [area instructions](AGENTS.md). If two tasks affect one interface, agree on example input, expected output and merge order in the issue. Choose one contributor to rebuild shared generated files after combining source changes.
 
-## 3. Testa och lämna en pull request
+## 3. Test and open a pull request
 
-1. Kör [relevanta tester](handbook/testing.md). Dokumentera både väntat och observerat resultat vid fel.
-2. Välj avsedda filer med `git add`. Granska `git diff --cached --stat`, `git diff --cached` och `git diff --cached --check`. Kontrollera även att nya filer verkligen har lagts till.
-3. Skapa en commit med tydlig svensk beskrivning. Kör `git push -u origin HEAD` från din uppgiftsgren efter kontokontrollen. Skapa en PR till `main` med mallen.
-4. Använd `Closes #42` om ändringen slutför uppgiften. Skriv `Del av #8` för ett större arbete som fortsätter. Beskriv testresultat, risk och återställning.
-5. Granskaren jämför diffen med acceptanskriterierna, provar den viktigaste kontrollen och ser till att inga orelaterade ändringar följer med. Kör om berörda tester efter konfliktlösning. Sammanfoga först efter granskning.
+1. Run the [relevant checks](handbook/testing.md). Record expected and actual behavior for failures.
+2. Stage only intended files with `git add`. Review `git diff --cached --stat`, `git diff --cached` and `git diff --cached --check`. Check for missing new files.
+3. Commit with a clear summary. After verifying the account, run `git push -u origin HEAD` on the task branch. Open a PR targeting `main` using the template.
+4. Use `Closes #42` if the PR completes the task. Use `Part of #8` for ongoing parent work. Describe test results, risk and rollback.
+5. The reviewer checks the diff against the criteria, repeats the most important test and looks for unrelated changes. Rerun affected tests after resolving conflicts. Merge after review.
 
-En sammanslagen PR uppdaterar källkoden. [Publicering](handbook/deployment.md) och ändringar i Supabase hanteras separat. Registrera version och utfall i PR eller releaseärende när de utförs.
+Merging updates the source. Handle [website releases](handbook/deployment.md) and Supabase changes separately. Record the deployed version and outcome in the PR or release issue.
 
-## Överlämning mellan sessioner
+## Handoff between sessions
 
-Kopiera följande till ärendet. Om nästa agent arbetar på en annan dator måste grenen också finnas på GitHub för att den ska kunna hämtas.
+Copy this checklist into the issue. Push the branch before handing it to a contributor on another machine.
 
 ```text
-Läge och ansvarig
-Gren, senast pushade commit och eventuell PR
-Klart och återstående acceptanskriterier
-Körda tester och resultat
-Lokala ändringar som inte är pushade
-Hinder, beroenden och nästa konkreta steg
+Status and owner
+Branch, last pushed commit and PR
+Completed and pending acceptance criteria
+Checks run and results
+Unpushed work
+Blockers, dependencies and next action
 ```
 
-Hämta en överlämnad gren med `git fetch origin` och kontrollera att commit stämmer med överlämningen. Vid en ny klon kan du sedan köra `git switch --track origin/web/42-fokus`. Kontrollera med föregående ansvarig innan du fortsätter skriva till samma gren.
+Run `git fetch origin` and verify the commit against the handoff. In a new clone, use `git switch --track origin/web/42-focus` for the example branch. Confirm that the previous owner has finished before writing to the same branch.

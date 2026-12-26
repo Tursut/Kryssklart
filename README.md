@@ -1,12 +1,12 @@
 # Kryssklart
 
-Svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och lägg till en valfri ledtråd. Tryck på **Hitta svaret**.
+Kryssklart helps people solve Swedish crosswords. Choose 1–10 cells, fill in any known letters, optionally enter a clue and press **Hitta svaret** (Find the answer).
 
-[Öppna Kryssklart](https://tursut.github.io/Kryssklart/) · [Välj ett ärende](https://github.com/Tursut/Kryssklart/issues) · [Bidra](CONTRIBUTING.md) · [Instruktioner för agenter](AGENTS.md)
+[Open Kryssklart](https://tursut.github.io/Kryssklart/) · [Choose an issue](https://github.com/Tursut/Kryssklart/issues) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
-## Kom igång lokalt
+## Quick start
 
-Använd Git, Node.js 20 eller senare med npm och Python 3. Webbplatsen och testerna fungerar utan paketinstallation. Kör från en terminal där du vill lägga din klon.
+Use Git, Node.js 20 or later with npm, and Python 3. The web app and unit tests need no package installation.
 
 ```sh
 git clone https://github.com/Tursut/Kryssklart.git
@@ -15,69 +15,63 @@ npm test
 python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
 ```
 
-Öppna [localhost](http://127.0.0.1:3000/), välj fyra rutor och skriv **Gås runt i Mekka** i ledtrådsfältet. **Hitta svaret** ska ge KABA. Stoppa servern med Ctrl+C. Om porten är upptagen kan du byta 3000 i både kommandot och länken.
+Open [localhost](http://127.0.0.1:3000/), select four cells and type **Gås runt i Mekka** in the **Ledtråd** field. Click **Hitta svaret** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-Alternativet `npm start` lyssnar på alla nätverksgränssnitt. Använd adressen ovan för lokal utveckling på enbart din dator.
+The local web app uses the public Supabase service for letter searches. For fully offline use, run `node standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 words. It makes no network requests.
 
-Den lokala webbsidan använder den publika Supabase-tjänsten för bokstavssökningar. För helt lokal användning, kör `node standalone.mjs` i repots rot och öppna `Kryssklart.html`. Filen har hela ledtrådslexikonet och en mindre testordlista med 1 208 ord. Den gör inga nätverksanrop.
+## Project guide
 
-## Hitta rätt
-
-| Jag vill … | Börja här |
+| Task | Start here |
 | --- | --- |
-| Förstå sökningen och vem som ansvarar för vad | [Arkitektur](handbook/architecture.md) |
-| Ändra webbgränssnittet | [Webb](handbook/web.md) |
-| Arbeta med Supabase och SQL | [Databas](database/README.md) |
-| Utforska nya källor eller filformat | [Insamling](ingestion/README.md) och [källregister](handbook/data-sources.md) |
-| Ta över en uppgift eller lämna en ändring | [Arbetsflöde](CONTRIBUTING.md) |
-| Kontrollera en ändring | [Testhandbok](handbook/testing.md) |
-| Publicera eller återställa | [Drifthandbok](handbook/deployment.md) |
+| Understand the search flow and responsibilities | [Architecture](handbook/architecture.md) |
+| Change the interface | [Web guide](handbook/web.md) |
+| Work on SQL or Supabase | [Database guide](database/README.md) |
+| Evaluate a source or input format | [Ingestion guide](ingestion/README.md) and [source register](handbook/data-sources.md) |
+| Take over a task or submit a change | [Contribution workflow](CONTRIBUTING.md) |
+| Verify a change | [Testing](handbook/testing.md) and [CI rollout](https://github.com/Tursut/Kryssklart/issues/11) |
+| Release or roll back the website | [Deployment](handbook/deployment.md) |
 
-**Hela `docs/` publiceras på GitHub Pages.** Projektdokumentation hör hemma i `handbook/`. Även resten av repot är offentligt. Spara privata korsordsbilder, facit och nycklar utanför repot.
+**GitHub Pages publishes the entire `docs/` directory.** Keep project documentation in `handbook/`. The repository is public. Keep private crossword images, answer keys and secrets outside it.
 
-## Ledtrådar
+## Using the letter grid
 
-Sök med ett ord eller en hel ledtråd. Svaren måste stämma med antal rutor och alla kända bokstäver. När du ändrar bokstäverna efter sökningen uppdateras förslagen lokalt. **Sök enbart i ordlistan** gör en ny sökning på bokstavsmönstret. Den vanliga ordlistan saknar en del egennamn.
+- The grid starts with five cells. Shortening a word clears positions beyond the new length.
+- Type in any cell. Use a space or question mark to skip an unknown letter. Use arrow keys to move. Backspace in an empty cell moves to the previous one.
+- Paste a pattern such as `A?G??` in the first cell to set the length automatically. A period, underscore or hyphen also represents an unknown letter.
+- Press Enter to search. With no letters filled in, the app shows a sample of words of that length. Letter results appear in pages of twelve. Green highlights mark known positions.
+- **Nytt ord** (New word) clears the clue and restores five empty cells.
 
-Kryssklart känner igen 112 980 sökbara formuleringar med 42 230 olika svar. Av dessa formuleringar innehåller 99 271 flera ord. De omfattar bland annat egna korsordsledtrådar, Synlex, ordförklaringar från Folkets lexikon och svenska Wiktionary samt öppna fakta från Wikidata och NobelPrize.org. 59 045 formuleringar skapas med hjälp av mallar. Flera formuleringar kan gälla samma uppgift. Antalet ledtrådar mäter inte hur många verkliga korsord som går att lösa.
+## Clue search
 
-Se [källor och anvisningar för fraser](database/fraser/README.md) och [faktatabeller och Wiktionary](database/fakta/README.md). Kör `node database/fakta/kontroll.mjs` för att slå upp och räkna alla normaliserade formuleringar. Uppslagningen använder inga AI-tjänster. Den kan missa nya formuleringar, och automatiskt framtagna svar kan vara felaktiga.
+A clue can be a word or a phrase. Every suggestion must match both the length and the known letters. Editing letters after a search updates clue suggestions locally. Try **LEK** with four cells and S first. Both SPEL and SKOJ fit. Add P in the second cell to leave SPEL.
 
-Webbläsaren hämtar fasta filer vid behov. Varken ledtråden eller svaren skickas till Supabase eller Mixpanel. Vid okänd ledtråd visas träffar på bokstavsmönstret med en förklaring. Om en känd ledtråd kräver en annan längd visas möjliga längder som bevarar ifyllda bokstäver.
+The browser loads static files on demand. It keeps clue text and suggested answers out of requests to Supabase and Mixpanel. If a clue is unknown, the app explains that it is showing letter matches. If a known clue needs a different length, it suggests lengths that preserve the letters already entered. **Sök enbart i ordlistan** searches by letters alone. Some proper names, including KABA, are available only in the clue index.
 
-Prova **GÅS RUNT I MEKKA** med fyra rutor. Svaret KABA finns i korsordsledtrådarna trots att det saknas i den vanliga ordlistan.
+The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
-Prova **LEK** med fyra rutor och S först. Förslagen är SPEL och SKOJ. Fyll i P i andra rutan så återstår SPEL.
+See the [phrase sources](database/fraser/README.md) and [facts and Wiktionary guide](database/fakta/README.md). Run `node database/fakta/kontroll.mjs` to validate and count normalized formulations.
 
-## Inmatning
+## Word search and data credits
 
-- Fem rutor visas från början. Vid förkortning rensas borttagna positioner.
-- Skriv direkt i valfri ruta. Mellanslag och frågetecken hoppar över en okänd position. Flytta med piltangenterna. Backsteg i en tom ruta tar dig till föregående ruta.
-- Klistra in exempelvis `A?G??` i första rutan. Ett mönster med flera tecken i första rutan anger hela ordets längd. Punkt, understreck och bindestreck fungerar också som tomma rutor.
-- Enter söker. Utan bokstäver visas ett urval för vald längd. Resultaten visas tolv i taget och grönt markerar kända positioner.
-- **Nytt ord** rensar ledtråden och återställer fem tomma rutor.
+The web app searches 313,912 word forms of 1–10 letters. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
 
-## Ordlista och databas
-
-Webbplatsen söker i 313 912 ordformer på 1–10 bokstäver. Vi har normaliserat och slagit ihop dubbletter, utelämnat bland annat flerordsuttryck och särskilt taggade egennamn och kopplat på medelfrekvens för romaner, tidningar och webbforum. Ordningen är grundformer först, därefter böjningar, med högre frekvens först inom respektive grupp. Sökningen använder ingen AI.
-
-Orddata från Språkbanken under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.sv).
+Språkbanken provides both sources under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - Språkbanken (2017). [SALDOs morfologi](https://doi.org/10.23695/agcm-ny22).
 - Zechner, Niklas (2025). [Frekvenslexikonet Flex](https://doi.org/10.23695/7kq9-6n10).
 
-Se [databasens instruktioner](database/README.md) för import och kontroll. Webbplatsen använder Supabases publicerbara nyckel i `docs/search.js`. Servern kontrollerar sökmönstret och returnerar högst tolv ord per anrop. Vid nätverksfel visas ett felmeddelande. Den lilla testordlistan används bara i offlinefilen och testerna.
+The [database guide](database/README.md) covers import and verification. The web app uses a Supabase publishable key. The server validates the pattern and returns up to twelve words per request. A network error displays a separate message. Only the offline version uses the small test dictionary.
 
-## Sökanalys
+## Search analytics
 
-Den publicerade webbplatsen mäter sökflödet med [Mixpanel i EU](https://docs.mixpanel.com/docs/privacy/eu-residency). [Mätplanen](AGENTS.md) beskriver de sju händelserna. Vi skickar inga ord, sökmönster eller svar till Mixpanel. SDK:t använder ett nytt ID per sidladdning. Webbläsare med Do Not Track eller Global Privacy Control undantas. Ingen dialog visas.
+The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines seven events. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
 
-För att följa andelen egna sökningar som visar minst en träff i Mixpanel Insights, använd **totalt antal händelser** under samma period, med filtret `is_example = false` på båda serierna.
+To estimate the percentage of non-example searches that show at least one result in Mixpanel Insights, use **total events** over the same period and filter both series by `is_example = false`.
 
-- A räknar `search_results_viewed` med `result_count > 0`.
-- B räknar `search_submitted`.
-- Visa `100 * A / B` i procent. Vid noll sökningar saknas mätvärde.
+- A counts `search_results_viewed` events with `result_count > 0`.
+- B counts `search_submitted` events.
+- Report `100 * A / B`. If B is zero, the metric is undefined.
 
-Måttet visar om besökaren fick förslag. Det säger inte om ett förslag löste korsordet. Sökningar som avbryts eller misslyckas ingår i nämnaren. Unika ID:n är inte ett mått på unika personer.
+This measures whether suggestions appeared. It cannot tell whether a suggestion solved the puzzle. The denominator includes canceled and failed searches. Unique IDs do not measure unique people.
 
-SDK:t är förbyggt. Vid en SDK-uppdatering, kontrollera versionslåset och kör `npm ci` samt `npm run bundle-mixpanel`. Publicera den genererade filen och dess licens tillsammans med ändringen.
+The SDK is bundled. When upgrading it, update the lockfile, run `npm ci` and `npm run bundle-mixpanel`, then include the generated bundle and its license in the release.
