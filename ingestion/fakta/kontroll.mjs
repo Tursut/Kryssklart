@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { facts } from '../../docs/facts.js';
-import { phrases } from '../../docs/phrases.js';
-import { definitions } from '../../docs/definitions.js';
-import { synonyms } from '../../docs/synlex.js';
-import { wiktionary } from '../../docs/wiktionary.js';
-import { formulations, findClueIndex } from '../../docs/clues.js';
-import { normalizeClue } from '../../docs/match.js';
+import { facts } from '../../web/public/facts.js';
+import { phrases } from '../../web/public/phrases.js';
+import { definitions } from '../../web/public/definitions.js';
+import { synonyms } from '../../web/public/synlex.js';
+import { wiktionary } from '../../web/public/wiktionary.js';
+import { formulations, findClueIndex } from '../../web/public/clues.js';
+import { normalizeClue } from '../../web/public/match.js';
 
 const generated = new Set();
 const combinations = new Set();

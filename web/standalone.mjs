@@ -1,6 +1,6 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 
-const read = file => readFileSync(new URL('docs/' + file, import.meta.url), 'utf8');
+const read = file => readFileSync(new URL('public/' + file, import.meta.url), 'utf8');
 const svg = name => 'data:image/svg+xml;base64,' + Buffer.from(read(name)).toString('base64');
 const offlineSearch = `
 const endpoint = '';

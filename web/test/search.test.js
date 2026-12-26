@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePattern } from '../docs/match.js';
-import { search, validatePage } from '../docs/search.js';
+import { parsePattern } from '../public/match.js';
+import { search, validatePage } from '../public/search.js';
 
 test('Sökning skickar rätt mönster och startposition till Supabase', async t => {
   const page = {total:13, words:['ARGON']};

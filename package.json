@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory docs",
-    "deploy": "node --test && node publish.mjs",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory web/public",
+    "deploy": "node publish.mjs",
     "test": "node --test",
-    "bundle-mixpanel": "node bundle-mixpanel.mjs",
-    "test:browser": "node standalone.mjs && node checks/browser.mjs"
+    "bundle-mixpanel": "node web/bundle-mixpanel.mjs",
+    "test:browser": "node web/standalone.mjs && node web/checks/browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

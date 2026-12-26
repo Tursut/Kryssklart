@@ -8,12 +8,12 @@ Use Node.js 24, npm and Google Chrome. Run these commands from the repository ro
 
 ```sh
 npm test
-node database/fakta/kontroll.mjs
+node ingestion/fakta/kontroll.mjs
 npm ci --ignore-scripts --no-audit --no-fund
 npm run test:browser
 ```
 
-`npm ci` replaces the packages in `node_modules/`. The last command builds `Kryssklart.html` and runs the [browser checks](../checks/browser.mjs). To use a local Chromium executable on Linux, run `CHROME_PATH=/usr/bin/chromium npm run test:browser`.
+`npm ci` replaces the packages in `node_modules/`. The last command builds `Kryssklart.html` and runs the [browser checks](../web/checks/browser.mjs). To use a local Chromium executable on Linux, run `CHROME_PATH=/usr/bin/chromium npm run test:browser`.
 
 ## What a passing run means
 

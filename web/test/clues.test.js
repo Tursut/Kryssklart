@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeClue, clueMatches, parsePattern } from '../docs/match.js';
-import { synonyms } from '../docs/synlex.js';
+import { normalizeClue, clueMatches, parsePattern } from '../public/match.js';
+import { synonyms } from '../public/synlex.js';
 
 const find = (text, pattern) => clueMatches(synonyms, normalizeClue(text), parsePattern(pattern));
 

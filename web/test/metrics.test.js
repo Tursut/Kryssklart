@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filterEvent, shouldMeasure } from '../docs/metrics.js';
+import { filterEvent, shouldMeasure } from '../public/metrics.js';
 
 test('Sökstatistiken innehåller aldrig söktext, svar, hänvisningar eller webbadresser', () => {
   const values = {

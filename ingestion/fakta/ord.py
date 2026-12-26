@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-DOCS = Path(__file__).resolve().parents[2] / 'docs'
+PUBLIC = Path(__file__).resolve().parents[2] / 'web' / 'public'
 BAD = re.compile(r'böjning|avledning|gammalstavning|nedsättande|vulgärt|kränkande|ålderdomligt|föråldrat|rasistisk|dialektalt|ovanligt|mindre brukligt|felstavning|variant av|stavning av|stavning för|se även|förkortning för|förkortning av|uttryck för|personnamn|egennamn|dödform', re.I)
 START = re.compile(r'^(?:etc|och|eller|som även|men|eftersom|medan|vilket|vilken|vilka|också|bland annat|samt|särskilt|oftast|vanligen|främst|exempelvis|exempel på|jämför|se ovan|denna|detta|dessa|sådan|sådant|sådana|det vill säga|ofta|i synnerhet|speciellt|ibland|även|alltså|som sådan|något av dessa)\b')
 END = re.compile(r' (?:som|och|eller|samt|med|till|vilket|för|det|ett|en|av|att|än|genom|om|i|på|vid|från|över|mellan|inom|under|efter|detta|dessa|denna|denne|enligt|viss|vissa|något av|sådan|sådant|sådana|dylikt|typ av|exempelvis|o dyl)$')
@@ -46,13 +46,13 @@ def build():
             for raw in definitions:
                 for key in glosses(raw, answer):
                     index[key].add(answer.upper())
-    with (DOCS / 'wiktionary.js').open('w', encoding='utf8') as out:
+    with (PUBLIC / 'wiktionary.js').open('w', encoding='utf8') as out:
         print('''/* Svenska Wiktionarys bidragsgivare, https://sv.wiktionary.org/
 Kryssklart har valt ut korta svenska definitioner, tagit bort formatering,
 normaliserat texten och vänt på uppslagen. Original och bearbetning under
 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 Varje svar i gemener är artikelns titel på https://sv.wiktionary.org/wiki/
-Källa och bygginstruktioner finns i database/fakta. */
+Källa och bygginstruktioner finns i ingestion/fakta. */
 export const wiktionary = {''', file=out)
         for key, values in sorted(index.items()):
             print(f'  "{key}":"{" ".join(sorted(values))}",', file=out)
