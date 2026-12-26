@@ -1,37 +1,37 @@
-# Flerordiga korsordsledtrådar
+# Multiword crossword clues
 
-Det här är ett första urval. Korta ordförklaringar är inte nödvändigtvis skrivna för korsord. Varianter av en ledtråd räknas som egna uppslag. Det finns ingen automatisk insamling från besökare eller korsordssajter.
+This initial selection includes short definitions originally written for dictionaries. Each wording variant counts as a separate lookup. The app does not collect clues automatically from visitors or crossword websites.
 
-## Lägg till en ledtråd
+## Add a clue
 
-Lägg en rad i `egna.tsv` för varje svar. Skriv svaret med 1–10 versaler A–Ö, sedan en tabb och sedan en eller flera fraser åtskilda med `|`. Samma ledtråd får stå vid flera svar. Använd egna formuleringar eller material som får publiceras. Exemplet om Mekka kommer från projektägaren. Övriga varianter är redaktionella förslag. Stavningsvarianter som Mecka och Mekka listas uttryckligen.
+Add one line per answer to [egna.tsv](egna.tsv). Write the answer in 1–10 uppercase Swedish letters, a tab, then one or more phrases separated by `|`. Multiple answers may share a clue. Use original wording or material cleared for publication. The project owner supplied the Mekka example. Other variants are editorial suggestions. List alternate spellings such as Mecka and Mekka explicitly.
 
-Bygg om filerna enligt nedan och kör `node --test` och `node standalone.mjs` i projektmappen. Kontrollera både passande och motstridiga bokstäver. Svaren får omfatta egennamn som inte finns i SALDO. De läggs inte automatiskt till i databasen för ren bokstavssökning.
+Rebuild the files below, then run `node --test` and `node standalone.mjs` in the repository root. Check both matching and conflicting letters. Answers may include proper names missing from SALDO. They do not automatically enter the database for letter-only search.
 
-## Källor och licenser
+## Sources and licenses
 
-- [Folkets lexikon](https://folkets-lexikon.csc.kth.se/folkets/om.html), KTH och bidragsgivare, svensk-engelska utgåvan 2024-12-14. Svenska flerordiga förklaringar har valts ut, delats, normaliserats och indexerats med uppslagsord som svar. Denna separata bearbetning i `docs/definitions.js` distribueras liksom källan under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Behåll källhänvisning, ändringsbeskrivning och licens vid spridning.
-- [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), strukturerade data under CC0. Frågorna i denna mapp hämtar länder med huvudstäder samt namn, symboler och atomnummer för grundämnen. Bygget använder ett urval av dessa fakta i svenska meningsmallar. Mellanslag och vissa accenter tas bort i stadsnamn. Ett antal historiska och tvetydiga uppslag utelämnas. Granska ändringar innan en ny version publiceras.
-- `docs/phrases.js` innehåller de egna ledtrådarna och faktamallarna. Vid en exakt träff prioriteras dessa. Övriga flerordsfrågor slås upp i både Synlex och ordförklaringarna. Frågor på ett ord använder enbart Synlex.
+- [Folkets lexikon](https://folkets-lexikon.csc.kth.se/folkets/om.html), KTH and contributors, Swedish–English edition dated 2024-12-14. We selected, split and normalized Swedish multiword definitions and indexed them with headwords as answers. The separate adaptation in `docs/definitions.js` retains the source's [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. Preserve attribution, modification notes and license when redistributing.
+- [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) provides structured data under CC0. Queries fetch countries and capitals along with element names, symbols and atomic numbers. The build inserts selected facts into Swedish templates, removes spaces and some accents from city names and omits some historical and ambiguous entries. Review changes before publishing.
+- `docs/phrases.js` contains custom clues and templated facts. Exact matches take priority. See the [facts and definitions guide](../fakta/README.md) for the other lookup stages.
 
-## Bygg från källor
+## Build from source
 
-Kör i en separat arbetsmapp med Python 3.10 eller senare. Ersätt sökvägen med projektets faktiska sökväg. Hämtningen sker vid byggtillfället. Inga anrop till datakällorna görs från appen.
+Use a separate working directory with Python 3.10 or later and curl. Set the path to your checkout. The build downloads source data. The app never contacts these sources during searches.
 
 ```sh
-kallor=/sökväg/till/kryssklart/database/fraser
+sources=/path/to/Kryssklart/database/fraser
 curl -fsSL https://folkets-lexikon.csc.kth.se/folkets/folkets_sv_en_public.xml -o folkets_sv_en_public.xml
-for namn in capitals elements; do
+for name in capitals elements; do
   curl -fsSL -A 'Kryssklart/1.0 (https://github.com/Tursut/Kryssklart)' \
-    --get --data-urlencode "query@$kallor/$namn.rq" --data format=json \
-    https://query.wikidata.org/sparql -o "$namn.json"
+    --get --data-urlencode "query@$sources/$name.rq" --data format=json \
+    https://query.wikidata.org/sparql -o "$name.json"
 done
-python3 "$kallor/bygg.py"
+python3 "$sources/bygg.py"
 ```
 
-Wikidata och ordlistor kan uppdateras. Kontrollsummor för det första urvalet (SHA-256) följer nedan.
+Wikidata and dictionaries change over time. The initial selection used the following SHA-256 checksums.
 
-```
+```text
 b4b135e9f0e540e259c8c5363248541f095533d4a1f1443e3f559c3410b7674f  folkets_sv_en_public.xml
 23082bda6ce2493fc146cd24ab11612e9834af60ff8ccd1e831f551d3808783a  capitals.json
 f891982b4aafebe5760db5e719737725cb48427cc45d2ce5a9fcb99a8420a719  elements.json

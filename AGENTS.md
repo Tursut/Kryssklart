@@ -1,39 +1,61 @@
-# Mixpanel i Kryssklart
+# Working on Kryssklart
 
-## Innan du ändrar mätningen
+Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue](https://github.com/Tursut/Kryssklart/issues). Use the personal account **Tursut** for this repository. Verify the account and both remote URLs before writing to GitHub. Never use the company account.
 
-- Läs mätplanen och kontrollera att den nya händelsen behövs. Använd Mixpanel för produktstatistik.
-- Kryssklart är en statisk webbapp på GitHub Pages. Webbläsaren använder Mixpanel direkt, utan ett mellanliggande analysverktyg.
-- Projektägaren har valt mätning utan samtyckesdialog. Behåll dataminimeringen, respektera Do Not Track och Global Privacy Control och granska integritetsfrågorna vid ändringar. Valet innebär ingen juridisk bedömning.
+**Write all project documentation in English.** This includes README files, agent instructions, technical decisions, test guides and GitHub templates. Keep the product UI, crossword content and literal examples of user input in Swedish. Preserve source titles, identifiers and required license notices.
 
-## Teknik och initiering
+## Before editing
 
-- `docs/site-config.js` innehåller webbplatsens publika projekttoken, produktionsadress och EU-adress. Lägg aldrig in en API-hemlighet.
-- `docs/app.js` laddar `docs/metrics.js` asynkront. Använd den befintliga funktionen `track`. Initiera inte ytterligare instanser. Ett blockerande tillägg eller tjänstefel ska lämna sökningen användbar.
-- `docs/metrics.js` kontrollerar värd, sökväg och integritetssignaler. Den laddar därefter `mixpanel-browser` 2.88.0, kärnversionen i `docs/vendor/mixpanel.js`. Uppdatera med `npm ci` och `npm run bundle-mixpanel` när SDK-versionen ändras. Redigera aldrig den genererade filen för hand.
-- Låt automatisk insamling, sessionsinspelning, IP-baserad geolokalisering, kölagring och beständig identifiering vara avstängda. Offlineversionen och lokal utveckling skickar ingen statistik.
+1. Check `git status -sb`, the branch, recent issue comments and open PRs. Preserve other contributors' work. Use a separate branch and working directory per concurrent task.
+2. Record the owner or session, branch, affected files and scope in the issue. Search for duplicates before opening an issue. If GitHub is unavailable, prepare the issue locally and record the pending steps.
+3. Read the relevant guides below. For changes spanning multiple areas, agree on the data format, test cases and owner of shared files before working in parallel.
 
-## Identitet
+| Scope | Additional instructions |
+| --- | --- |
+| `docs/`, web features and offline build | [Web guide](handbook/web.md) |
+| SQL, imports and permissions | [Database rules](database/AGENTS.md) |
+| Sources, parsers, `database/fraser/`, `database/fakta/` and generated dictionaries | [Ingestion rules](ingestion/AGENTS.md) and [source register](handbook/data-sources.md) |
+| Releases and rollback | [Deployment guide](handbook/deployment.md) |
 
-Appen saknar konton. Använd varken `identify`, användarprofiler eller `reset` för ”Nytt ord”. Det slumpmässiga ID:t finns i minnet under en sidladdning. Återbesök kan inte kopplas ihop. Om inloggning införs behöver identitetshanteringen utformas separat med stabilt internt användar-ID efter verifierad inloggning och återställning vid utloggning och kontobyte.
+## Before handing off
 
-## Mätplan
+- Run `npm test` and the [checks for your changes](handbook/testing.md). Report what ran and any gaps. Update documentation, examples and tests with the code.
+- Review the diff. Keep private material out of Git, issues, logs and screenshots. Only public website assets belong in `docs/`.
+- Link the PR to its issue. If interrupted, record the branch, commit, test results, blockers and next action in the issue. Distinguish proposals from implemented features.
+- Keep production operations separate. Only publish or change production data when the task covers that specific release.
 
-Alla anrop finns i `docs/app.js`. Alla händelser har `platform=web`. Sökdata betyder `word_length` och `known_letter_count` som heltal och `is_example` som booleskt värde. Antal och svarstider är tal. En ny resultatsida räknas inte som en ny sökning.
+## Mixpanel
 
-| Händelse | Utlösare | Egenskaper utöver platform |
-|---|---|---|
-| `page_viewed` | Sidan laddas | Inga |
-| `example_used` | Exemplet fylls i | Inga |
-| `search_submitted` | En ny sökning startar | Sökdata |
-| `search_results_viewed` | Första sidan visas, även vid noll träffar | Sökdata, `result_count`, `response_time_ms` |
-| `more_results_viewed` | Fler ord visas | Sökdata, `result_count`, `response_time_ms`, `page_number` |
-| `search_failed` | Ett fel visas för besökaren | Sökdata, `error_type` (timeout eller request_failed), `response_time_ms`, `page_number` |
-| `new_word_started` | Besökaren väljer Nytt ord | Inga |
+Read the measurement plan before adding an event. Verify that it serves a product analytics need. The static GitHub Pages app sends events directly to Mixpanel. The owner selected measurement without a consent dialog. Minimize data, respect Do Not Track and Global Privacy Control, and review privacy implications when making changes. This choice is not a legal assessment.
 
-## Ändringar och verifiering
+### Initialization
 
-1. Använd fasta namn i snake_case. Välj ett beskrivande verb i dåtid för en avslutad handling. Prefixet för booleska egenskaper är `is_`.
-2. Lägg anropet vid rätt tillståndsändring. Exempelvis `track('new_word_started')` efter återställning. Mät inte varje tangenttryckning, ord i en lista eller svar som hunnit bli inaktuellt.
-3. Tillåt nya namn och egenskaper i filtret i `docs/metrics.js` och uppdatera testerna och tabellen. Skicka inte bokstäver, mönster, svar, fritext, fullständiga webbadresser, råa fel eller personuppgifter som egna egenskaper.
-4. Kör `node --test`. Kontrollera anrop till EU-adressen med fångad testtrafik, kontrollera även ny identitet efter omladdning och att sökning fungerar när Mixpanel blockeras. Kontrollera händelser och datatyper i Mixpanel Live View när åtkomst finns.
+- `docs/site-config.js` holds a public project token, the production URL and the EU endpoint. Never add an API secret.
+- `docs/app.js` loads `docs/metrics.js` asynchronously. Reuse `track` and the existing instance. Search must work if a blocker or service failure prevents analytics.
+- `docs/metrics.js` checks the host, path and privacy signals before loading the core of `mixpanel-browser` 2.88.0 from `docs/vendor/mixpanel.js`. When upgrading the SDK, run `npm ci` and `npm run bundle-mixpanel`. Never edit the generated bundle manually.
+- Keep autocapture, session recording, IP geolocation, persistent queues and persistent identifiers disabled. Local and offline builds must send no analytics.
+
+### Identity
+
+The app has no accounts. Do not call `identify`, create profiles or call `reset` for **Nytt ord**. A random ID lives in memory for one page load. Return visits cannot be linked through it. If login is introduced, design identity handling separately with a stable internal ID after verified sign-in and a reset on sign-out or account changes.
+
+### Measurement plan
+
+All calls originate in `docs/app.js`. Every event has `platform=web`. Search fields are integers `word_length` and `known_letter_count` and boolean `is_example`. Counts and durations are numeric. Loading another page of results does not start a search.
+
+| Event | Trigger | Fields beyond platform |
+| --- | --- | --- |
+| `page_viewed` | Page loads | None |
+| `example_used` | Example fills the form | None |
+| `search_submitted` | New search starts | Search fields |
+| `search_results_viewed` | First page appears, including zero results | Search fields, `result_count`, `response_time_ms` |
+| `more_results_viewed` | More words appear | Search fields, `result_count`, `response_time_ms`, `page_number` |
+| `search_failed` | User sees an error | Search fields, `error_type` (timeout or request_failed), `page_number` |
+| `new_word_started` | User selects Nytt ord | None |
+
+### Changes and verification
+
+1. Use fixed snake_case names and descriptive past-tense verbs for completed actions. Prefix booleans with `is_`.
+2. Track the relevant state transition. For example, call `track('new_word_started')` after clearing the form. Never track each keystroke, individual results or stale responses.
+3. Update the allowlist in `docs/metrics.js`, tests and table together. Exclude letters, patterns, answers, free text, full URLs, raw errors and personal data from custom properties.
+4. Run `node --test`. Intercept test traffic to verify the EU endpoint, a new ID after reload and working search when Mixpanel is blocked. Check event names and data types in Mixpanel Live View when available.

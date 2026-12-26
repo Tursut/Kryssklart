@@ -1,0 +1,29 @@
+# Collecting crossword data
+
+[Working rules](AGENTS.md) · [Sources and existing build scripts](../handbook/data-sources.md) · [Proposed expansion](https://github.com/Tursut/Kryssklart/issues/8)
+
+## Current tasks
+
+- **Add an original answer.** Follow the [phrase guide](../database/fraser/README.md). One line in `database/fraser/egna.tsv` can define several phrases for one answer. Rebuild in a separate checkout and test matching and conflicting letters.
+- **Update words or facts.** Choose the relevant [source](../handbook/data-sources.md), use versioned inputs and inspect the diff. A source update can affect many generated files.
+- **Explore a new source.** Use the [data source issue template](https://github.com/Tursut/Kryssklart/issues/new/choose). Start with a small sample and record permitted uses.
+
+## Designing a new parser
+
+Plan one reader per format. CSV and JSON may already contain one pair per record. PDFs, screenshots and photos often require grid detection, arrow interpretation, split clue cells and crossing checks. Start with a small, original drawing and known answers. Record which page and cell produced each reading so a reviewer can trace it back.
+
+The following **synthetic test case** illustrates a proposed workflow. The import format is still under discussion.
+
+| Source ID | Puzzle ID | Position | Clue | Answer | Expected outcome |
+| --- | --- | --- | --- | --- | --- |
+| demo | 01 | 2,3 across | Husdjur | KATT | New observation |
+| demo | 01 | 2,3 across | Husdjur | KATT | Duplicate, count once |
+| demo | 02 | 1,4 down | Husdjur | KATT | Additional observation |
+| demo | 02 | 4,1 across | Husdjur | HUND | Keep as an alternative |
+| demo | 03 | 1,1 across | Husdjur | K?TT | Manual review |
+
+With verified letters and permission, expect three observations of two distinct pairs. Processing the file again should leave those counts unchanged. Conflicting readings of the same position need review. Different positions can legitimately supply different answers for the same clue.
+
+## Evaluating an experiment
+
+Report input rows, unique puzzles, duplicates, errors, new pairs and impact on [independent test puzzles](../handbook/testing.md#evaluating-clues). Describe the manual accuracy check. Record time and cost per puzzle when relevant. Each future parser should include a README with a reproducible command, sample input and expected output.
