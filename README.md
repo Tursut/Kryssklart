@@ -6,7 +6,13 @@ Första versionen av en svensk korsordshjälp. Välj 1–10 rutor, fyll i kända
 
 [Öppna Kryssklart](https://tursut.github.io/Kryssklart/)
 
-GitHub Pages publicerar mappen `/docs` från grenen `main`. Ändringar i den mappen publiceras automatiskt när de läggs på `main`. Filerna använder relativa sökvägar så att allt fungerar under `/Kryssklart/`. Ingen separat byggprocess behövs.
+Källkoden finns på `main`. GitHub Pages visar rotmappen på grenen `gh-pages`, som bara innehåller filerna från `docs/`. Filerna har relativa sökvägar och behöver inget byggsteg.
+
+### Publicera en uppdatering
+
+Använd det personliga GitHub-kontot **Tursut** med HTTPS-adressen `https://github.com/Tursut/Kryssklart.git` som `origin`. Kör testerna och skicka dina ändringar till `main`. Kör sedan `npm run deploy` för att publicera den senaste versionen av `docs/` från GitHub. Skriptet kräver Git och Node.js. Lokala ändringar som ännu inte skickats till GitHub kommer inte med.
+
+GitHub bygger sidan automatiskt vid ändringar på `gh-pages`. Följ publiceringen under [Actions](https://github.com/Tursut/Kryssklart/actions).
 
 ## Prova lokalt
 
