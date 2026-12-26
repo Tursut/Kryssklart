@@ -1,4 +1,4 @@
-import { parsePattern, maxLength } from './match.js';
+import { parsePattern, maxLength, normalizeClue, clueMatches } from './match.js';
 import { search, endpoint } from './search.js';
 
 const $ = selector => document.querySelector(selector);
@@ -6,7 +6,12 @@ const form = $('form');
 const lengths = $('#lengths');
 const letters = $('#letters');
 const results = $('#results');
-const example = $('#example');
+const examples = $('#examples');
+const clue = $('#clue');
+const erase = $('#erase');
+const lettersOnly = $('#letters-only');
+const alternatives = $('#alternatives');
+let activeIndex = null;
 const notice = $('#notice');
 const fields = [];
 const defaultLength = 5;
@@ -34,7 +39,13 @@ function edited() {
   stopSearch();
   notice.textContent = '';
   results.hidden = true;
-  example.hidden = pattern().some(Boolean);
+  examples.hidden = pattern().some(Boolean) || !!clue.value;
+  // Refresh only local suggestions on edits. No network or tracking per keystroke.
+  if (activeIndex) {
+    const mask = pattern();
+    const hints = clueMatches(activeIndex, normalizeClue(clue.value), mask);
+    if (hints.known) renderHints(hints, mask);
+  }
 }
 
 function resize(n) {
@@ -172,7 +183,47 @@ function appendWord(word, mask) {
   list.append(row);
 }
 
-async function showResults(offset = 0) {
+function showLengths(sizes) {
+  alternatives.replaceChildren();
+  for (const size of sizes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = size + (size === 1 ? ' ruta' : ' rutor');
+    button.addEventListener('click', () => {
+      resize(size);
+      showResults();
+    });
+    alternatives.append(button);
+  }
+}
+
+function renderHints(hints, mask) {
+  const count = hints.words.length;
+  title.textContent = count === 0 ? 'Inget förslag passar rutorna'
+    : count === 1 ? 'Ett troligt svar' : 'Troliga svar';
+  $('#source').textContent = count
+    ? 'Passar ledtråden och ' + (mask.some(Boolean) ? 'dina bokstäver.' : 'ordlängden.')
+    : hints.lengths.length ? 'Prova en annan ordlängd.' : 'Kontrollera bokstäverna.';
+  showLengths(count ? [] : hints.lengths);
+  list.classList.add('picks');
+  list.replaceChildren();
+  for (const word of hints.words) appendWord(word, mask);
+  more.hidden = true;
+  lettersOnly.hidden = false;
+  $('#more-error').textContent = '';
+  results.hidden = false;
+  examples.hidden = true;
+}
+
+function revealResults() {
+  title.focus({preventScroll:true});
+  const visibleArea = window.visualViewport?.height || window.innerHeight;
+  if (results.getBoundingClientRect().bottom > visibleArea - 16) {
+    (list.classList.contains('picks') ? clue : submit).scrollIntoView({block:'start'});
+  }
+}
+
+async function showResults(offset = 0, onlyLetters = false) {
   const mask = pattern();
   stopSearch();
   notice.textContent = '';
@@ -193,17 +244,52 @@ async function showResults(offset = 0) {
   if (offset) more.textContent = 'Hämtar fler ord…';
   else submitLabel.textContent = 'Söker…';
   try {
+    const key = normalizeClue(clue.value);
+    let explanation = '';
+    if (!offset) {
+      activeIndex = null;
+      if (key && !onlyLetters) {
+        const data = await import('./synlex.js').catch(() => null);
+        if (pending !== request) return;
+        if (request.signal.aborted) throw new Error('timeout');
+        if (data) {
+          activeIndex = data.synonyms;
+          const hints = clueMatches(activeIndex, key, mask);
+          if (hints.words.length) {
+            renderHints(hints, mask);
+            track('search_results_viewed', {
+              ...context, result_count: hints.words.length, response_time_ms: elapsed()
+            });
+            revealResults();
+            return;
+          }
+          showLengths(hints.lengths);
+          explanation = hints.known ? 'Inget förslag för ledtråden passar rutorna.' : 'Ledtråden saknas i lexikonet.';
+        } else explanation = 'Det gick inte att läsa synonymlexikonet.';
+      } else showLengths([]);
+    }
     const page = await search(mask, offset, request.signal);
     if (pending !== request) return;
-    if (!offset) list.replaceChildren();
+    if (!offset) {
+      list.replaceChildren();
+      list.classList.remove('picks');
+      lettersOnly.hidden = true;
+      if (!activeIndex) showLengths([]);
+      title.textContent = page.total === 0 ? 'Ingen träff' : page.total === 1 ? '1 möjligt ord'
+        : page.total.toLocaleString('sv-SE') + ' möjliga ord';
+      const source = $('#source');
+      if (key) {
+        source.textContent = [explanation, page.total ? 'Visar enbart träffar på rutorna.'
+          : 'Kontrollera bokstäverna eller längden.'].filter(Boolean).join(' ');
+      } else {
+        source.textContent = !endpoint ? 'Sökning i den begränsade testordlistan.'
+          : !page.total ? 'Kontrollera bokstäverna eller lämna fler rutor tomma.'
+          : page.total > 100 ? 'Fyll i fler bokstäver för att få färre träffar.'
+          : 'Grundformer visas först, sedan böjningar.';
+      }
+    }
     for (const word of page.words) appendWord(word, mask);
-    title.textContent = page.total === 0 ? 'Ingen träff' : page.total === 1 ? '1 möjligt ord'
-      : page.total.toLocaleString('sv-SE') + ' möjliga ord';
-    $('#source').textContent = !endpoint ? 'Sökning i den begränsade testordlistan.'
-      : !page.total ? 'Kontrollera bokstäverna eller lämna fler rutor tomma.'
-      : page.total > 100 && !offset ? 'Fyll i fler bokstäver för att få färre träffar.'
-      : 'Grundformer visas först, sedan böjningar.';
-    example.hidden = true;
+    examples.hidden = true;
     results.hidden = false;
     more.hidden = list.children.length >= page.total;
     $('#more-error').textContent = '';
@@ -218,11 +304,7 @@ async function showResults(offset = 0) {
       }
     } else {
       track('search_results_viewed', counts);
-      title.focus({preventScroll:true});
-      const visibleArea = window.visualViewport?.height || window.innerHeight;
-      if (results.getBoundingClientRect().bottom > visibleArea - 16) {
-        submit.scrollIntoView({block: 'start'});
-      }
+      revealResults();
     }
   } catch {
     if (pending !== request) return;
@@ -243,7 +325,41 @@ async function showResults(offset = 0) {
 }
 
 more.addEventListener('click', () => showResults(list.children.length));
-$('#credits').hidden = !endpoint;
+lettersOnly.addEventListener('click', () => showResults(0, true));
+$('#credits').hidden = false;
+if (!endpoint) {
+  $('#credits summary').textContent = 'Om ordlistan';
+  for (const paragraph of document.querySelectorAll('.online')) paragraph.hidden = true;
+}
+
+function updateClue() {
+  activeIndex = null;
+  $('#measure').textContent = clue.value + '\u200b';
+  erase.hidden = !clue.value;
+  edited();
+}
+
+clue.addEventListener('input', updateClue);
+clue.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') erase.click();
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+clue.addEventListener('beforeinput', event => {
+  if (!event.isComposing && event.inputType === 'insertLineBreak') {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+erase.addEventListener('click', () => {
+  clue.value = '';
+  updateClue();
+  clue.focus();
+});
+updateClue();
 resize(length);
 
 form.addEventListener('submit', event => {
@@ -253,13 +369,20 @@ form.addEventListener('submit', event => {
 });
 $('#reset').addEventListener('click', () => {
   fields.forEach(field => field.value = '');
+  clue.value = '';
+  updateClue();
   resize(defaultLength);
   track('new_word_started');
   window.scrollTo(0, 0);
 });
-example.addEventListener('click', () => {
-  enterText(0, 'A?G??');
-  isExample = true;
-  track('example_used');
-  showResults();
-});
+const examplePatterns = { lek: 'S???', stup: '?R??T', kika: 'T??T?' };
+for (const button of examples.querySelectorAll('[data-clue]')) {
+  button.addEventListener('click', () => {
+    clue.value = button.dataset.clue;
+    updateClue();
+    enterText(0, examplePatterns[clue.value]);
+    isExample = true;
+    track('example_used');
+    showResults();
+  });
+}
