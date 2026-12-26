@@ -12,26 +12,28 @@ Use Git, Node.js 20 or later with npm, and Python 3. The web app and unit tests 
 git clone https://github.com/Tursut/Kryssklart.git
 cd Kryssklart
 npm test
-python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
+python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 ```
 
 Open [localhost](http://127.0.0.1:3000/), select four cells and type **Gås runt i Mekka** in the **Ledtråd** field. Click **Hitta svaret** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-The local web app uses the public Supabase service for letter searches. For fully offline use, run `node standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 words. It makes no network requests.
+The local web app uses the public Supabase service for letter searches. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 words. It makes no network requests.
 
 ## Project guide
+
+The [web app](web/README.md), [database](database/README.md) and [ingestion tools](ingestion/README.md) each have a README and agent instructions. Run npm commands from the repository root. Consult the [shared contracts](contracts/README.md) before changing an interface.
 
 | Task | Start here |
 | --- | --- |
 | Understand the search flow and responsibilities | [Architecture](handbook/architecture.md) |
-| Change the interface | [Web guide](handbook/web.md) |
+| Change the interface | [Web guide](web/README.md) |
 | Work on SQL or Supabase | [Database guide](database/README.md) |
 | Evaluate a source or input format | [Ingestion guide](ingestion/README.md) and [source register](handbook/data-sources.md) |
 | Take over a task or submit a change | [Contribution workflow](CONTRIBUTING.md) |
-| Verify a change | [Testing](handbook/testing.md) and [CI rollout](https://github.com/Tursut/Kryssklart/issues/11) |
+| Verify a change | [Testing](handbook/testing.md) and [GitHub Actions](handbook/ci.md) |
 | Release or roll back the website | [Deployment](handbook/deployment.md) |
 
-**GitHub Pages publishes the entire `docs/` directory.** Keep project documentation in `handbook/`. The repository is public. Keep private crossword images, answer keys and secrets outside it.
+**GitHub Pages publishes the entire `web/public/` directory.** Keep project documentation in `handbook/`. The repository is public. Keep private crossword images, answer keys and secrets outside it.
 
 ## Using the letter grid
 
@@ -49,7 +51,7 @@ The browser loads static files on demand. It keeps clue text and suggested answe
 
 The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
-See the [phrase sources](database/fraser/README.md) and [facts and Wiktionary guide](database/fakta/README.md). Run `node database/fakta/kontroll.mjs` to validate and count normalized formulations.
+See the [phrase sources](ingestion/fraser/README.md) and [facts and Wiktionary guide](ingestion/fakta/README.md). Run `node ingestion/fakta/kontroll.mjs` to validate and count normalized formulations.
 
 ## Word search and data credits
 

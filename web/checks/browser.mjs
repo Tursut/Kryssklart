@@ -25,7 +25,7 @@ async function check(width, offline) {
     if (!offline && url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
       if (/^[\w.-]+\.(html|css|js|svg)$/.test(file)) {
-        return route.fulfill({ path: join('docs', file) });
+        return route.fulfill({ path: join('web', 'public', file) });
       }
     }
     errors.push('Oväntat nätverksanrop till ' + new URL(url).origin);

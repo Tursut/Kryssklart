@@ -8,14 +8,14 @@ Run `npm test` from the repository root with Node.js 20 or later. This invokes `
 
 | Change | Additional checks |
 | --- | --- |
-| Documentation | Follow changed instructions from a clean clone. Verify links, examples and the absence of internal documents in `docs/`. |
-| Web app or search logic | Run the browser checks below and `node standalone.mjs`. Open the offline file and repeat a clue search without network access. |
-| Phrases or tables | Run `node database/fakta/kontroll.mjs`. Review counts and diffs. Try matching and conflicting letters and test the offline build. |
-| Analytics | Run `node --test test/metrics.test.js`. Follow the [measurement plan](../AGENTS.md#measurement-plan) with intercepted traffic. Test with tracking blocked. |
+| Documentation | Follow changed instructions from a clean clone. Verify links, examples and the absence of internal documents in `web/public/`. |
+| Web app or search logic | Run the browser checks below and `node web/standalone.mjs`. Open the offline file and repeat a clue search without network access. |
+| Phrases or tables | Run `node ingestion/fakta/kontroll.mjs`. Review counts and diffs. Try matching and conflicting letters and test the offline build. |
+| Analytics | Run `node --test web/test/metrics.test.js`. Follow the [measurement plan](../AGENTS.md#measurement-plan) with intercepted traffic. Test with tracking blocked. |
 | SQL, imports or permissions | Use an isolated database and test client roles as described below. |
 | New parser | Exercise known examples, unexpected characters, corrupt input, repeated imports, identical words in different puzzles and unclear usage rights. See the [sample cases](../ingestion/README.md). |
 
-Record commands, environment, results and gaps in the PR. See [issue #11](https://github.com/Tursut/Kryssklart/issues/11) for the GitHub Actions rollout. On branches with the workflow, `handbook/ci.md` describes how to reproduce it. Check the latest commit under **Checks** and run any remaining manual tests.
+Record commands, environment, results and gaps in the PR. See [CI](ci.md) to reproduce the GitHub Actions checks. Check the latest commit under **Checks** and run any remaining manual tests.
 
 ## Browser checks
 

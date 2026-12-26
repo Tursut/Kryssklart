@@ -16,7 +16,7 @@ Språkbanken distributes both under [CC BY 4.0](https://creativecommons.org/lice
 Place both source files in a working directory outside the repository. Run the commands there with Python 3, lxml and the PostgreSQL client `psql`. Replace the example path with your checkout path. Configure a test connection using standard PostgreSQL environment variables and a local password file. Keep credentials outside Git.
 
 ```sh
-python3 /path/to/Kryssklart/database/extrahera.py
+python3 /path/to/Kryssklart/ingestion/words/extrahera.py
 psql -X -f /path/to/Kryssklart/database/import.psql
 ```
 
@@ -26,7 +26,7 @@ For a new dataset, review selection criteria, update the expected count and chec
 
 ## Access
 
-The table in `kryssklart` is private. Row-level security is enabled without an allowing policy. Client roles have no direct table privileges. The exposed function `public.kryssklart_sok` calls a restricted read function with a fixed search path in the private schema. Expose only `public` via the Data API for this app. For a different project, change the URL and publishable client key in `docs/search.js`.
+The table in `kryssklart` is private. Row-level security is enabled without an allowing policy. Client roles have no direct table privileges. The exposed function `public.kryssklart_sok` calls a restricted read function with a fixed search path in the private schema. Expose only `public` via the Data API for this app. For a different project, change the URL and publishable client key in `web/public/search.js`.
 
 ```sql
 select public.kryssklart_sok('A?G??', 0);
@@ -35,13 +35,3 @@ select public.kryssklart_sok('B?K');
 ```
 
 Each result contains up to twelve words and a total count. The endpoint is public and the app has no per-user rate limit.
-
-## Rebuild the synonym index
-
-Download [synpairs.xml from Folkets synonymlexikon](https://folkets-lexikon.csc.kth.se/lexikon/synpairs.xml) and put it next to `data.tsv` in the working directory. Run the following command there.
-
-```sh
-python3 /path/to/Kryssklart/database/ledtradar.py
-```
-
-The script generates `docs/synlex.js` without changing the database. It normalizes case and spacing, merges duplicates, keeps answers found in `data.tsv` and ranks them by Synlex ratings. A few entries use manually selected answers. Preserve the copyright, terms and modification notice in the distributed file. The 2020-02-22 version of `synpairs.xml` has SHA-256 `6dad0c2fe58b909fbf2999512017b0008a0e09ad84dd595995f6388ca96ad147`.

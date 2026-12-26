@@ -1,6 +1,6 @@
 # Database rules
 
-Read the [shared rules](../AGENTS.md), [import guide](README.md) and [testing guide](../handbook/testing.md). Source processing in this directory also follows the [ingestion rules](../ingestion/AGENTS.md).
+Read the [shared rules](../AGENTS.md), [import guide](README.md) and [testing guide](../handbook/testing.md). For changes to the word list or public search interface, check the [shared contracts](../contracts/README.md).
 
 1. Confirm the target before running SQL. Develop against an isolated test database. Keep production credentials and connection strings out of examples, PR checks and logs.
 2. `import.psql` creates a fresh schema. Handle upgrades to existing installations separately. Include the starting version, ordered changes, checks and rollback plan in the PR.
