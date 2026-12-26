@@ -1,34 +1,34 @@
-# Faktaledtrådar och ordförklaringar
+# Fact-based clues and definitions
 
-Uppdateringen körs lokalt. En publicering innehåller bara de färdiga tabellerna. Webbplatsen slår upp ledtråden i webbläsaren och skickar inga frågor till datakällorna.
+Build the tables locally. Publish only the finished tables. The website looks up clues in the browser without sending queries to the original sources.
 
-## Källor och urval
+## Sources and selection
 
-- [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) under CC0. Frågorna i denna katalog hämtar svenska etiketter för litterära verk och författare, regi, album, orter i kommuner och städer vid floder. Vi kräver en koppling till den svenska Wikipedia-artikeln för verken. Flodkopplingen P206 anger närhet till ett vattendrag. Därför använder vi ”vid”. Namn på tätorter kan förekomma i flera kommuner. Förorter och tätorter som sträcker sig över kommungränser kan ge flera svar.
-- [NobelPrize.org](https://www.nobelprize.org/about/terms-of-use-for-api-nobelprize-org-and-data-nobelprize-org/) under CC0 med tjänstens villkor. Vi använder prisår, kategori och efternamn för utvalda personpristagare 1901–2025. Organisationer utan efternamn och svar längre än tio bokstäver ingår inte. Ekonomipriset har egna ledtrådar.
-- [Svenska Wiktionarys bidragsgivare](https://sv.wiktionary.org/) via [Wikimedia-dumpen](https://dumps.wikimedia.org/svwiktionary/). Underlaget för första versionen är från december 2026. Vi väljer korta svenska förklaringar och tar bort formatering, böjningsmallar, hänvisningar, vissa stilmarkörer, långa och ofullständiga texter. Efter normalisering blir definitionen nyckel och uppslagsordet svar. Originalet och den bearbetade tabellen `docs/wiktionary.js` distribueras under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.sv). Varje svar i gemener är originalsidans titel. Under ”Om ordlistan och statistik” länkas berörda artiklar med historik. Behåll källhänvisningar, ändringsbeskrivning och licens vid spridning.
+- [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) provides structured data under CC0. Queries retrieve Swedish labels for literary works and authors, directors, albums, towns within municipalities and cities near rivers. Works must link to Swedish Wikipedia. Property P206 indicates proximity to water, hence the wording “vid”. Town names can recur across municipalities. Suburbs and towns crossing municipal boundaries may yield several answers.
+- [NobelPrize.org](https://www.nobelprize.org/about/terms-of-use-for-api-nobelprize-org-and-data-nobelprize-org/) provides data under CC0 with service terms. We use award year, category and surname for selected individual laureates from 1901–2025. We exclude organizations without a surname and answers longer than ten letters. The economics prize has its own clues.
+- [Swedish Wiktionary contributors](https://sv.wiktionary.org/) via the [Wikimedia dump](https://dumps.wikimedia.org/svwiktionary/). The initial snapshot dates from December 2026. We select short Swedish definitions, strip formatting, inflection templates, references and selected style labels, and remove long or incomplete entries. The normalized definition becomes the lookup key and the headword becomes the answer. The source and derived `docs/wiktionary.js` table are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each lowercase answer is the original page title. **Om ordlistan och statistik** links to the relevant articles and their histories. Preserve attribution, modification notes and license when redistributing.
 
-## Hur svaren tas fram
+## How answers are generated
 
-`bygg.py` väljer efternamn för författare och regissörer, förenklar stavningen av namn för svenska korsordsrutor och begränsar stora svarsmängder. Svenska Å, Ä och Ö bevaras. En titel kan ha flera upphovspersoner eller versioner. Uppslag med samma namn kan därför ge flera svar. Automatiskt identifierade efternamn och maskinellt filtrerade definitioner kan bli fel. `komplement.tsv` kompletterar urvalet med enstaka redaktionella uppgifter. Kända namnrättelser ligger i `surname` i byggskriptet.
+`bygg.py` selects author and director surnames, simplifies names for Swedish crossword grids, preserves Å, Ä and Ö and limits large result sets. Different authors or versions may share a title. Automatic surname extraction and definition filtering can produce errors. The file `komplement.tsv` adds editorial entries. The build script's `surname` mapping contains known corrections.
 
-Mallarna i `docs/clues.js` återanvänder uppgifter från `docs/facts.js`. ”Skrev Röda rummet” och ”Författare till Röda rummet” räknas som två formuleringar för samma koppling. Egna korsordsuttryck prioriteras, därefter matchande faktamallar. Synlex, Folkets lexikon och Wiktionary kompletterar varandra. Bara exakta uppslag efter normalisering stöds. Kontroll av bokstäver och antal rutor gäller alla träffar.
+Templates in `docs/clues.js` reuse facts from `docs/facts.js`. “Skrev Röda rummet” and “Författare till Röda rummet” count as two formulations of one relationship. Custom phrases take priority, followed by matching fact templates. Synlex, Folkets lexikon and Wiktionary supplement them. Lookups require an exact match after normalization. Every answer must match the length and known letters.
 
-## Uppdatering
+## Update the tables
 
-Kör från en arbetsmapp utanför projektet med Python 3.10+, lxml, curl och Node 20+. Ersätt sökvägen med sökvägen till projektet. Första hämtningen skapar en lokal kopia av källorna. Nästa körning använder kopian om du inte anger `--refresh` till `hamta.py`. En avbruten eller ogiltig hämtning skriver inte över en tidigare källfil.
+Run from a directory outside the checkout with Python 3.10+, lxml, curl and Node.js 20+. Set the project path below. The first download caches local copies of the sources. Later runs reuse them unless you pass `--refresh` to `hamta.py`. Failed or invalid downloads leave earlier files intact.
 
 ```sh
-projekt=/sökväg/till/kryssklart
-kallor="$projekt/database/fakta"
-python3 "$kallor/hamta.py"
-python3 "$kallor/las_wiktionary.py"
-python3 "$kallor/ord.py"
-python3 "$kallor/bygg.py"
-cd "$projekt"
+project=/path/to/Kryssklart
+sources="$project/database/fakta"
+python3 "$sources/hamta.py"
+python3 "$sources/las_wiktionary.py"
+python3 "$sources/ord.py"
+python3 "$sources/bygg.py"
+cd "$project"
 node database/fakta/kontroll.mjs
 node --test
 node standalone.mjs
 ```
 
-`kallor.sha256` identifierar exakt de råfiler vi använde. Wikidata kan ändra radordningen mellan hämtningar. Bygget sorterar nycklar och svar. Kontrollera diffen, källhänvisningar och exempel manuellt före publicering. Uppdatera kontrollsummorna när ett nytt urval godkänns. Ingen automatisk publicering sker från dessa skript.
+[kallor.sha256](kallor.sha256) identifies the exact inputs used. Wikidata row order may change between downloads. The build sorts keys and answers. Review the diff, attribution and examples before release. Update checksums when approving a new selection. These scripts do not publish automatically.
