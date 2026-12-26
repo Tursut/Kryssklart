@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>Kryssklart – Hitta rätt ord i korsordet</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="mark.svg" alt="" width="34" height="34">Kryssklart<span>.</span></div>
+      <button type="button" id="reset">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></svg>
+        Nytt ord
+      </button>
+    </div>
+  </header>
+  <main>
+    <img class="drawing" src="kryss.svg" alt="" width="272" height="146">
+    <h1>Hitta rätt ord</h1>
+    <form autocomplete="off">
+      <fieldset>
+        <legend>Hur många rutor har ordet?</legend>
+        <div id="lengths"></div>
+      </fieldset>
+      <fieldset class="pattern" aria-describedby="hint">
+        <legend>Fyll i bokstäverna du har</legend>
+        <div id="letters"></div>
+        <p id="hint">Lämna okända rutor tomma.</p>
+        <p id="notice" role="status"></p>
+      </fieldset>
+      <button type="submit" class="search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16.2 16.2 5 5"/></svg>
+        Hitta svaret
+      </button>
+    </form>
+    <section id="results" aria-labelledby="count" hidden>
+      <h2 id="count" tabindex="-1"></h2>
+      <p id="source"></p>
+      <ul></ul>
+      <button id="more" class="text-button" type="button">Visa fler ord</button>
+    </section>
+    <button id="example" class="text-button" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-3.45-3.4-3.45-7A6.45 6.45 0 0 1 18.45 8c0 3.6-3.45 5-3.45 7z"/></svg>
+      Prova ett exempel
+    </button>
+    <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
+  </main>
+</body>
+</html>
