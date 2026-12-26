@@ -6,10 +6,12 @@
     "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory docs",
     "deploy": "node --test && node publish.mjs",
     "test": "node --test",
-    "bundle-mixpanel": "node bundle-mixpanel.mjs"
+    "bundle-mixpanel": "node bundle-mixpanel.mjs",
+    "test:browser": "node standalone.mjs && node checks/browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "mixpanel-browser": "2.88.0"
+    "mixpanel-browser": "2.88.0",
+    "playwright-core": "1.66.1"
   }
 }
