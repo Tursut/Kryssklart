@@ -6,20 +6,20 @@ This initial selection includes short definitions originally written for diction
 
 Add one line per answer to [egna.tsv](egna.tsv). Write the answer in 1–10 uppercase Swedish letters, a tab, then one or more phrases separated by `|`. Multiple answers may share a clue. Use original wording or material cleared for publication. The project owner supplied the Mekka example. Other variants are editorial suggestions. List alternate spellings such as Mecka and Mekka explicitly.
 
-Rebuild the files below, then run `node --test` and `node standalone.mjs` in the repository root. Check both matching and conflicting letters. Answers may include proper names missing from SALDO. They do not automatically enter the database for letter-only search.
+Rebuild the files below, then run `node --test` and `node web/standalone.mjs` in the repository root. Check both matching and conflicting letters. Answers may include proper names missing from SALDO. They do not automatically enter the database for letter-only search.
 
 ## Sources and licenses
 
-- [Folkets lexikon](https://folkets-lexikon.csc.kth.se/folkets/om.html), KTH and contributors, Swedish–English edition dated 2024-12-14. We selected, split and normalized Swedish multiword definitions and indexed them with headwords as answers. The separate adaptation in `docs/definitions.js` retains the source's [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. Preserve attribution, modification notes and license when redistributing.
+- [Folkets lexikon](https://folkets-lexikon.csc.kth.se/folkets/om.html), KTH and contributors, Swedish–English edition dated 2024-12-14. We selected, split and normalized Swedish multiword definitions and indexed them with headwords as answers. The separate adaptation in `web/public/definitions.js` retains the source's [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. Preserve attribution, modification notes and license when redistributing.
 - [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) provides structured data under CC0. Queries fetch countries and capitals along with element names, symbols and atomic numbers. The build inserts selected facts into Swedish templates, removes spaces and some accents from city names and omits some historical and ambiguous entries. Review changes before publishing.
-- `docs/phrases.js` contains custom clues and templated facts. Exact matches take priority. See the [facts and definitions guide](../fakta/README.md) for the other lookup stages.
+- `web/public/phrases.js` contains custom clues and templated facts. Exact matches take priority. See the [facts and definitions guide](../fakta/README.md) for the other lookup stages.
 
 ## Build from source
 
 Use a separate working directory with Python 3.10 or later and curl. Set the path to your checkout. The build downloads source data. The app never contacts these sources during searches.
 
 ```sh
-sources=/path/to/Kryssklart/database/fraser
+sources=/path/to/Kryssklart/ingestion/fraser
 curl -fsSL https://folkets-lexikon.csc.kth.se/folkets/folkets_sv_en_public.xml -o folkets_sv_en_public.xml
 for name in capitals elements; do
   curl -fsSL -A 'Kryssklart/1.0 (https://github.com/Tursut/Kryssklart)' \

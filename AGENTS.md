@@ -8,19 +8,19 @@ Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue
 
 1. Check `git status -sb`, the branch, recent issue comments and open PRs. Preserve other contributors' work. Use a separate branch and working directory per concurrent task.
 2. Record the owner or session, branch, affected files and scope in the issue. Search for duplicates before opening an issue. If GitHub is unavailable, prepare the issue locally and record the pending steps.
-3. Read the relevant guides below. For changes spanning multiple areas, agree on the data format, test cases and owner of shared files before working in parallel.
+3. Read the relevant guides below. For changes spanning multiple areas, read the [shared contracts](contracts/README.md) and agree on the data format, test cases and owner of shared files before working in parallel.
 
 | Scope | Additional instructions |
 | --- | --- |
-| `docs/`, web features and offline build | [Web guide](handbook/web.md) |
+| `web/`, web features and offline build | [Web rules](web/AGENTS.md) and [web guide](web/README.md) |
 | SQL, imports and permissions | [Database rules](database/AGENTS.md) |
-| Sources, parsers, `database/fraser/`, `database/fakta/` and generated dictionaries | [Ingestion rules](ingestion/AGENTS.md) and [source register](handbook/data-sources.md) |
+| `ingestion/`, sources, parsers and generated dictionaries | [Ingestion rules](ingestion/AGENTS.md) and [source register](handbook/data-sources.md) |
 | Releases and rollback | [Deployment guide](handbook/deployment.md) |
 
 ## Before handing off
 
 - Run `npm test` and the [checks for your changes](handbook/testing.md). Report what ran and any gaps. Update documentation, examples and tests with the code.
-- Review the diff. Keep private material out of Git, issues, logs and screenshots. Only public website assets belong in `docs/`.
+- Review the diff. Keep private material out of Git, issues, logs and screenshots. Only public website assets belong in `web/public/`.
 - Link the PR to its issue. If interrupted, record the branch, commit, test results, blockers and next action in the issue. Distinguish proposals from implemented features.
 - Keep production operations separate. Only publish or change production data when the task covers that specific release.
 
@@ -30,9 +30,9 @@ Read the measurement plan before adding an event. Verify that it serves a produc
 
 ### Initialization
 
-- `docs/site-config.js` holds a public project token, the production URL and the EU endpoint. Never add an API secret.
-- `docs/app.js` loads `docs/metrics.js` asynchronously. Reuse `track` and the existing instance. Search must work if a blocker or service failure prevents analytics.
-- `docs/metrics.js` checks the host, path and privacy signals before loading the core of `mixpanel-browser` 2.88.0 from `docs/vendor/mixpanel.js`. When upgrading the SDK, run `npm ci` and `npm run bundle-mixpanel`. Never edit the generated bundle manually.
+- `web/public/site-config.js` holds a public project token, the production URL and the EU endpoint. Never add an API secret.
+- `web/public/app.js` loads `web/public/metrics.js` asynchronously. Reuse `track` and the existing instance. Search must work if a blocker or service failure prevents analytics.
+- `web/public/metrics.js` checks the host, path and privacy signals before loading the core of `mixpanel-browser` 2.88.0 from `web/public/vendor/mixpanel.js`. When upgrading the SDK, run `npm ci` and `npm run bundle-mixpanel`. Never edit the generated bundle manually.
 - Keep autocapture, session recording, IP geolocation, persistent queues and persistent identifiers disabled. Local and offline builds must send no analytics.
 
 ### Identity
@@ -41,7 +41,7 @@ The app has no accounts. Do not call `identify`, create profiles or call `reset`
 
 ### Measurement plan
 
-All calls originate in `docs/app.js`. Every event has `platform=web`. Search fields are integers `word_length` and `known_letter_count` and boolean `is_example`. Counts and durations are numeric. Loading another page of results does not start a search.
+All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields are integers `word_length` and `known_letter_count` and boolean `is_example`. Counts and durations are numeric. Loading another page of results does not start a search.
 
 | Event | Trigger | Fields beyond platform |
 | --- | --- | --- |
@@ -57,5 +57,5 @@ All calls originate in `docs/app.js`. Every event has `platform=web`. Search fie
 
 1. Use fixed snake_case names and descriptive past-tense verbs for completed actions. Prefix booleans with `is_`.
 2. Track the relevant state transition. For example, call `track('new_word_started')` after clearing the form. Never track each keystroke, individual results or stale responses.
-3. Update the allowlist in `docs/metrics.js`, tests and table together. Exclude letters, patterns, answers, free text, full URLs, raw errors and personal data from custom properties.
+3. Update the allowlist in `web/public/metrics.js`, tests and table together. Exclude letters, patterns, answers, free text, full URLs, raw errors and personal data from custom properties.
 4. Run `node --test`. Intercept test traffic to verify the EU endpoint, a new ID after reload and working search when Mixpanel is blocked. Check event names and data types in Mixpanel Live View when available.

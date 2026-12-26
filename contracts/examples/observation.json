@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "source_id": "demo",
+  "puzzle_id": "01",
+  "slot": { "row": 2, "column": 3, "direction": "across" },
+  "clue": "Husdjur",
+  "normalized_clue": "husdjur",
+  "answer": "KATT",
+  "length": 4,
+  "parser_version": "manual-1",
+  "review": "verified",
+  "rights": "unknown"
+}

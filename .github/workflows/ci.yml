@@ -29,7 +29,7 @@ jobs:
       - name: Kör enhetstester
         run: npm test
       - name: Kontrollera ledtrådstabeller
-        run: node database/fakta/kontroll.mjs
+        run: node ingestion/fakta/kontroll.mjs
       - name: Installera låsta testberoenden
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Bygg offlinefil och prova webb och offline i Chrome

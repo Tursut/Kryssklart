@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeClue, clueMatches, parsePattern } from '../docs/match.js';
-import { formulations, factKeys, findClueIndex } from '../docs/clues.js';
-import { facts } from '../docs/facts.js';
+import { normalizeClue, clueMatches, parsePattern } from '../public/match.js';
+import { formulations, factKeys, findClueIndex } from '../public/clues.js';
+import { facts } from '../public/facts.js';
 
 async function hits(text, mask) {
   const key = normalizeClue(text);

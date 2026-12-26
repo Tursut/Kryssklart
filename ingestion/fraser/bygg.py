@@ -8,7 +8,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-DOCS = HERE.parents[1] / 'docs'
+PUBLIC = HERE.parents[1] / 'web' / 'public'
 ANS = re.compile(r'[A-ZÅÄÖ]{1,10}')
 INDEX = defaultdict(list)
 DEFS = defaultdict(list)
@@ -28,7 +28,7 @@ def add(index, phrase, answer):
 
 def save(name, index, notice):
     # JSON string quoting is also valid JS. Escape '<' for inline offline builds.
-    with (DOCS / f'{name}.js').open('w', encoding='utf8') as out:
+    with (PUBLIC / f'{name}.js').open('w', encoding='utf8') as out:
         print(f'/* {notice} */\nexport const {name} = {{', file=out)
         for key in sorted(index):
             label = json.dumps(key, ensure_ascii=False).replace('<', '\\u003c')
@@ -101,7 +101,7 @@ def definitions():
 if __name__ == '__main__':
     facts()
     definitions()
-    save('phrases', INDEX, 'Kryssklart. Egna ledtrådar samt fakta från Wikidata (CC0). Se database/fraser.')
+    save('phrases', INDEX, 'Kryssklart. Egna ledtrådar samt fakta från Wikidata (CC0). Se ingestion/fraser.')
     save('definitions', DEFS, '''Folkets lexikon, KTH och bidragsgivare, svensk-engelska utgåvan 2024-12-14.
 https://folkets-lexikon.csc.kth.se/folkets/folkets_sv_en_public.xml
 Urval, normalisering och omvänd indexering av Kryssklart. Källan och denna bearbetning

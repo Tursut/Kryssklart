@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-DOCS = Path(__file__).resolve().parents[2] / 'docs'
+PUBLIC = Path(__file__).resolve().parents[2] / 'web' / 'public'
 facts = defaultdict(lambda: defaultdict(set))
 
 
@@ -97,8 +97,8 @@ def places():
 
 
 def save():
-    with (DOCS / 'facts.js').open('w', encoding='utf8') as out:
-        print('/* Wikidata and NobelPrize.org (CC0), normalized and supplemented by Kryssklart. See database/fakta. */', file=out)
+    with (PUBLIC / 'facts.js').open('w', encoding='utf8') as out:
+        print('/* Wikidata and NobelPrize.org (CC0), normalized and supplemented by Kryssklart. See ingestion/fakta. */', file=out)
         print('export const facts = {', file=out)
         for group, index in sorted(facts.items()):
             # Skip ambiguous titles and long, hard-to-rank lists of places.
