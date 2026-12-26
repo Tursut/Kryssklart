@@ -262,3 +262,23 @@ mark { color: var(--green); background: var(--filled); border-radius: 3px }
   .slot input { font-size: clamp(1.25rem, 55vw / var(--n), 1.75rem) }
   li:only-child { font-size: 1.25rem }
 }
+#credits { margin: 14px auto 0; color: var(--muted); font-size: .9rem; line-height: 1.55 }
+#credits summary { cursor: pointer; padding: 8px; width: fit-content; margin: auto }
+#credits a { color: var(--green) }
+#credits p { text-align: left; margin-top: 10px }
+#more-error { color: #914521 }
+#more-error:not(:empty) { margin-top: 16px }
+button:disabled { cursor: wait }
+#credits summary { list-style: none }
+#credits summary::-webkit-details-marker { display: none }
+#credits summary::after {
+  content: "";
+  display: inline-block;
+  margin: 0 0 .23em .6em;
+  width: .43em;
+  height: .43em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+#credits[open] summary::after { transform: rotate(225deg); margin-bottom: 0 }

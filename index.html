@@ -35,19 +35,26 @@
       </fieldset>
       <button type="submit" class="search">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16.2 16.2 5 5"/></svg>
-        Hitta svaret
+        <span id="search-label">Hitta svaret</span>
       </button>
     </form>
     <section id="results" aria-labelledby="count" hidden>
       <h2 id="count" tabindex="-1"></h2>
       <p id="source"></p>
       <ul></ul>
+      <p id="more-error" role="status"></p>
       <button id="more" class="text-button" type="button">Visa fler ord</button>
     </section>
     <button id="example" class="text-button" type="button">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-3.45-3.4-3.45-7A6.45 6.45 0 0 1 18.45 8c0 3.6-3.45 5-3.45 7z"/></svg>
       Prova ett exempel
     </button>
+    <details id="credits" hidden>
+      <summary>Om ordlistan</summary>
+      <p>Vi har valt ut ord på 1–10 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och hur vanliga de är. En del namn, förkortningar och nyare ord saknas.</p>
+      <p>Ordformer från <a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och frekvenser från <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025). Båda distribueras av Språkbanken under <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</p>
+      <p>När du söker skickas bokstavsmönstret till Kryssklarts databas hos Supabase.</p>
+    </details>
     <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
   </main>
 </body>
