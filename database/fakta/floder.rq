@@ -1,0 +1,8 @@
+SELECT DISTINCT ?ort ?flod WHERE {
+  ?city wdt:P206 ?river; wdt:P1082 ?population; rdfs:label ?ort.
+  FILTER(?population >= 50000 && LANG(?ort)="sv")
+  ?river wdt:P31 wd:Q4022; rdfs:label ?flod.
+  FILTER(LANG(?flod)="sv")
+  ?city wdt:P31 ?kind.
+  VALUES ?kind { wd:Q515 wd:Q1549591 wd:Q200250 wd:Q1637706 wd:Q5119 wd:Q3957 wd:Q12813115 }
+}

@@ -9,8 +9,13 @@ async function search(mask, offset) {
   return { total: hits.length, words: hits.slice(offset, offset + 12) };
 }
 `;
-const script = [read('words.js'), read('match.js'), read('synlex.js'), offlineSearch,
-  read('app.js').replace("import('./synlex.js')", 'Promise.resolve({synonyms})')]
+const dictionaries = {synlex:'synonyms', phrases:'phrases', definitions:'definitions', facts:'facts', wiktionary:'wiktionary'};
+let lookup = read('clues.js');
+for (const [file, name] of Object.entries(dictionaries)) {
+  lookup = lookup.replace("import('./" + file + ".js')", 'Promise.resolve({' + name + '})');
+}
+const script = [read('words.js'), read('match.js'), ...Object.keys(dictionaries).map(file => read(file + '.js')),
+  lookup, offlineSearch, read('app.js')]
   .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')
   .replaceAll('mark.svg', svg('mark.svg'))

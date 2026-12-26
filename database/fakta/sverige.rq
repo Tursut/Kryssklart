@@ -1,0 +1,10 @@
+SELECT DISTINCT ?tatort ?kommun WHERE {
+  ?city wdt:P31 wd:Q12813115; p:P131 ?location; rdfs:label ?tatort.
+  ?location ps:P131 ?municipality.
+  FILTER NOT EXISTS { ?location pq:P582 ?end }
+  FILTER NOT EXISTS { ?city wdt:P576 ?ended }
+  FILTER NOT EXISTS { ?municipality wdt:P576 ?gone }
+  FILTER(LANG(?tatort)="sv")
+  ?municipality wdt:P31 wd:Q127448; rdfs:label ?kommun.
+  FILTER(LANG(?kommun)="sv")
+}

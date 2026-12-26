@@ -1,3 +1,4 @@
+import { findClueIndex } from './clues.js';
 import { parsePattern, maxLength, normalizeClue, clueMatches } from './match.js';
 import { search, endpoint } from './search.js';
 
@@ -11,7 +12,7 @@ const clue = $('#clue');
 const erase = $('#erase');
 const lettersOnly = $('#letters-only');
 const alternatives = $('#alternatives');
-let activeIndex = null;
+let activeClue = null;
 const notice = $('#notice');
 const fields = [];
 const defaultLength = 5;
@@ -39,11 +40,12 @@ function edited() {
   stopSearch();
   notice.textContent = '';
   results.hidden = true;
+  showAttribution([]);
   examples.hidden = pattern().some(Boolean) || !!clue.value;
   // Refresh only local suggestions on edits. No network or tracking per keystroke.
-  if (activeIndex) {
+  if (activeClue) {
     const mask = pattern();
-    const hints = clueMatches(activeIndex, normalizeClue(clue.value), mask);
+    const hints = clueMatches(activeClue.index, normalizeClue(clue.value), mask);
     if (hints.known) renderHints(hints, mask);
   }
 }
@@ -197,7 +199,25 @@ function showLengths(sizes) {
   }
 }
 
+function showAttribution(words) {
+  const box = $('#wiki-links');
+  const source = new Set(activeClue?.wikiWords?.split(' '));
+  const articles = words.filter(word => source.has(word));
+  box.hidden = !articles.length;
+  box.replaceChildren();
+  if (!articles.length) return;
+  box.append('Uppslag på Wiktionary ');
+  for (const word of articles) {
+    const link = document.createElement('a');
+    link.textContent = word.toLowerCase();
+    link.href = 'https://sv.wiktionary.org/wiki/' + encodeURIComponent(link.textContent);
+    link.referrerPolicy = 'no-referrer';
+    box.append(link, ' ');
+  }
+}
+
 function renderHints(hints, mask) {
+  showAttribution(hints.words);
   const count = hints.words.length;
   title.textContent = count === 0 ? 'Inget förslag passar rutorna'
     : count === 1 ? 'Ett troligt svar' : 'Troliga svar';
@@ -247,15 +267,15 @@ async function showResults(offset = 0, onlyLetters = false) {
     const key = normalizeClue(clue.value);
     let explanation = '';
     if (!offset) {
-      activeIndex = null;
+      activeClue = null;
       if (key && !onlyLetters) {
-        const data = await import('./synlex.js').catch(() => null);
+        const found = await findClueIndex(key);
         if (pending !== request) return;
         if (request.signal.aborted) throw new Error('timeout');
-        if (data) {
-          activeIndex = data.synonyms;
-          const hints = clueMatches(activeIndex, key, mask);
-          if (hints.words.length) {
+        if (found) {
+          activeClue = found;
+          const hints = clueMatches(activeClue.index, key, mask);
+          if (hints.known) {
             renderHints(hints, mask);
             track('search_results_viewed', {
               ...context, result_count: hints.words.length, response_time_ms: elapsed()
@@ -263,18 +283,18 @@ async function showResults(offset = 0, onlyLetters = false) {
             revealResults();
             return;
           }
-          showLengths(hints.lengths);
-          explanation = hints.known ? 'Inget förslag för ledtråden passar rutorna.' : 'Ledtråden saknas i lexikonet.';
-        } else explanation = 'Det gick inte att läsa synonymlexikonet.';
-      } else showLengths([]);
+          explanation = 'Ledtråden saknas i lexikonet.';
+        } else explanation = 'Det gick inte att läsa alla ledtrådar.';
+      }
     }
     const page = await search(mask, offset, request.signal);
     if (pending !== request) return;
     if (!offset) {
+      showAttribution([]);
       list.replaceChildren();
       list.classList.remove('picks');
       lettersOnly.hidden = true;
-      if (!activeIndex) showLengths([]);
+      showLengths([]);
       title.textContent = page.total === 0 ? 'Ingen träff' : page.total === 1 ? '1 möjligt ord'
         : page.total.toLocaleString('sv-SE') + ' möjliga ord';
       const source = $('#source');
@@ -333,7 +353,7 @@ if (!endpoint) {
 }
 
 function updateClue() {
-  activeIndex = null;
+  activeClue = null;
   $('#measure').textContent = clue.value + '\u200b';
   erase.hidden = !clue.value;
   edited();
