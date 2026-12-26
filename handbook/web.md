@@ -1,24 +1,24 @@
-# Webbens arbetsregler
+# Web development rules
 
-[Gemensamma agentinstruktioner](../AGENTS.md) · [Testfall](testing.md) · [Publicering](deployment.md)
+[Agent instructions](../AGENTS.md) · [Test cases](testing.md) · [Deployment](deployment.md)
 
-## Hitta rätt fil
+## Where to start
 
-| Uppgift | Börja i |
+| Task | Files |
 | --- | --- |
-| Struktur, typografi, rörelse och smala skärmar | [index.html](../docs/index.html) och [style.css](../docs/style.css) |
-| Fokus, klistra in, återställning och laddningslägen | [app.js](../docs/app.js) |
-| Sökregler och längdförslag | [match.js](../docs/match.js) och [clues.js](../docs/clues.js) |
-| Sidindelning och svar från databasen | [search.js](../docs/search.js) |
-| Händelser och integritet | [metrics.js](../docs/metrics.js) och [mätplanen](../AGENTS.md#mätplan) |
-| Fristående HTML | [standalone.mjs](../standalone.mjs) |
+| Structure, typography, motion and narrow screens | [index.html](../docs/index.html) and [style.css](../docs/style.css) |
+| Focus, paste, reset and loading states | [app.js](../docs/app.js) |
+| Matching and length suggestions | [match.js](../docs/match.js) and [clues.js](../docs/clues.js) |
+| Pagination and database responses | [search.js](../docs/search.js) |
+| Analytics and privacy | [metrics.js](../docs/metrics.js) and the [measurement plan](../AGENTS.md#measurement-plan) |
+| Standalone HTML | [standalone.mjs](../standalone.mjs) |
 
-## Bevara användarflödet
+## Preserve the search experience
 
-- Rutorna kommer först. Ledtråden är frivillig och visas centrerad med versaler. Enbart kända bokstäver ska räcka. Undvik nya obligatoriska steg.
-- Behåll svenska tecken, tangentbordsstyrning och tydlig fokusmarkering. Kontrollera tio rutor på en smal skärm och minskad rörelse.
-- Låt ett senare sökförsök vinna över ett äldre svar. Visa olika besked för tomt resultat, fel längd och nätverksfel.
-- Ändra lexikonens källor och bygg om filerna enligt [källregistret](data-sources.md). Undvik manuella ändringar av genererade tabeller och SDK-filer.
-- Använd relativa sökvägar. Pages ligger under `/Kryssklart/`. Kontrollera även att nya moduler fungerar i offlinebygget, som sätter ihop filer explicit.
+- Put the cells first. Keep the optional clue centered and uppercase. Users must be able to search by letters alone. Avoid additional required steps.
+- Preserve Swedish characters, keyboard navigation and visible focus. Test ten cells on a narrow screen and check reduced motion.
+- Prefer the latest search over stale responses. Distinguish no results, mismatched lengths and network errors.
+- Edit the dictionary sources and rebuild according to the [source register](data-sources.md). Never hand-edit generated tables or the SDK bundle.
+- Use relative paths. Pages serves the site under `/Kryssklart/`. The offline build assembles files explicitly, so test new modules in that build too.
 
-Placera instruktioner här, utanför `docs/`. Rotens `AGENTS.md` hänvisar hit för varje webbuppgift.
+Keep contributor instructions here, outside `docs/`. The root `AGENTS.md` directs web contributors to this guide.

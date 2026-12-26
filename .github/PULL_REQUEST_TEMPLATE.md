@@ -1,21 +1,21 @@
-## Ärende och mål
+## Issue and goal
 
-<!-- Closes #nummer för den färdiga uppgiften. Del av #nummer för ett fortsatt samlingsärende. -->
+<!-- Use Closes #number for the completed task. Use Part of #number for ongoing parent work. -->
 
-## Ändring och avgränsning
+## Change and scope
 
-<!-- Vad ändras för användaren eller nästa utvecklare? Vilka andra delar berörs? -->
+<!-- Explain what changes for the user or next contributor and which other areas are affected. -->
 
-## Verifiering
+## Verification
 
-<!-- Ange kommandon, miljö, observerade resultat och vad som inte testats. Använd bara offentliga eller syntetiska exempel. -->
+<!-- Include commands, environment, observed results and untested areas. Use public or synthetic examples only. -->
 
-## Risk, publicering och återställning
+## Risk, release and rollback
 
-<!-- Behövs Pages, dataimport, migrering eller ingen driftsättning? Hur backar vi? -->
+<!-- Does this require Pages, data import, migration or no deployment? How can we revert it? -->
 
-## Kontroll före granskning
+## Review checklist
 
-- [ ] Acceptanskriterierna har kontrollerats.
-- [ ] Relevanta tester och dokumentation är uppdaterade.
-- [ ] Diffen är granskad för privata data, hemligheter, licenser och oavsiktliga webbplatsfiler.
+- [ ] I verified the acceptance criteria.
+- [ ] I updated relevant tests and documentation.
+- [ ] I checked the diff for private data, secrets, licensing and unintended website files.

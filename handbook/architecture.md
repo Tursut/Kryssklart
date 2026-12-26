@@ -1,40 +1,40 @@
-# Arkitektur och ansvar
+# Architecture and ownership
 
-[Start](../README.md) · [Arbetsflöde](../CONTRIBUTING.md) · [Beslut](decisions/README.md)
+[Home](../README.md) · [Workflow](../CONTRIBUTING.md) · [Decisions](decisions/README.md)
 
-Kryssklart hjälper användaren med en svensk ledtråd, ett bokstavsmönster eller båda. Rutor och längd är hårda villkor. Appen ska gå att använda även om analysen är blockerad.
+Kryssklart accepts a Swedish clue, a letter pattern or both. All suggestions must match the length and known letters. Search must remain usable when analytics is blocked.
 
-## Vad händer vid en sökning?
+## Search flow
 
 ```mermaid
 flowchart TD
-  A[Rutor och valfri ledtråd] --> B{Finns ledtråden lokalt?}
-  B -->|Ja| C[Filtrera förslag med rutorna]
-  C --> D[Visa svar eller föreslå annan längd]
-  B -->|Nej eller tom| E[Sök på bokstavsmönstret]
-  D -->|Användaren väljer enbart ordlistan| E
-  E --> F[Supabase för webben]
-  E --> G[Liten testordlista för offlinefilen]
+  A[Letters and optional clue] --> B{Known local clue?}
+  B -->|Yes| C[Filter suggestions by the grid]
+  C --> D[Show answers or suggest another length]
+  B -->|No or empty| E[Search by letter pattern]
+  D -->|User selects dictionary only| E
+  E --> F[Web app uses Supabase]
+  E --> G[Offline build uses a small test dictionary]
 ```
 
-[app.js](../docs/app.js) samordnar inmatning och svar. [match.js](../docs/match.js) normaliserar mönster och ledtrådar. [clues.js](../docs/clues.js) läser statiska tabeller vid behov. Om tabeller saknas kan webben visa en förklaring och gå vidare med bokstäverna. En känd ledtråd med fel längd får ett eget svarsläge.
+[app.js](../docs/app.js) coordinates input and results. [match.js](../docs/match.js) normalizes patterns and clues. [clues.js](../docs/clues.js) loads static tables on demand. If a table fails to load, the app explains the fallback and searches by letters. A known clue with a mismatched length has a separate result state.
 
-## Tre ansvarsområden
+## Responsibilities
 
-| Område | Äger i dag | Gräns mot andra områden |
+| Area | Owns | Interface |
 | --- | --- | --- |
-| [Webb](web.md) | Gränssnitt, söklogik, analys och offlinebygge | Läser tabeller och anropar sökfunktionen. |
-| [Databas](../database/README.md) | SQL, tabellrättigheter och import till Postgres | Levererar ord och totalantal för ett mönster. |
-| [Insamling](../ingestion/README.md) | Urval, licenser, källbearbetning och kvalitet | Levererar orddata eller granskade tabeller för webben. |
+| [Web](web.md) | UI, search logic, analytics and offline build | Reads static tables and calls the search function |
+| [Database](../database/README.md) | SQL, table access and Postgres imports | Returns words and total count for a pattern |
+| [Ingestion](../ingestion/README.md) | Source selection, licenses, processing and quality | Supplies word data or reviewed tables for the web app |
 
-Koden för flera källor ligger ännu under `database/`. Tabellen beskriver ansvar även innan katalogerna delas upp. Samordna i samma ärende när exempelvis en ny tabell kräver ändringar av både läsaren och offlinebygget.
+Some source processors still live under `database/`. Coordinate changes to multiple areas in one issue, for example when a new table needs both a browser reader and offline support.
 
-## Gränssnitt som finns
+## Current interfaces
 
-- **Bokstäver.** [search.js](../docs/search.js) skickar ett POST-anrop till `/rest/v1/rpc/kryssklart_sok`. Exempel på kropp är `{"monster":"B?K","start_rad":0}`. En sida innehåller `total` och `words`. Högst tolv matchande ord returneras, nästa sida börjar på 12. [SQL-funktionen](../database/03-sok.sql) validerar även på serversidan.
-- **Ledtrådar.** Sökningen efter en normaliserad ledtråd sker i webbläsaren. Flera svar får dela ledtråd. Filer som hämtas har fasta adresser. Se [källregister](data-sources.md) för hur tabellerna byggs.
-- **Statistik.** [Mätplanen](../AGENTS.md#mätplan) beskriver händelserna. Mixpanel ska inte få söktext, svar eller mönster. En visad träff säger inget om facit.
+- **Letters.** [search.js](../docs/search.js) sends a POST request to `/rest/v1/rpc/kryssklart_sok` with a body such as `{"monster":"B?K","start_rad":0}`. Each page contains `total` and `words`. The next page starts at offset 12. The [SQL function](../database/03-sok.sql) validates input and returns at most twelve matches.
+- **Clues.** The browser looks up normalized text locally. Several answers can share a clue. Table URLs are fixed. See the [source register](data-sources.md) for build instructions.
+- **Analytics.** The [measurement plan](../AGENTS.md#measurement-plan) defines the events. Mixpanel must never receive clue text, answers or patterns. Displaying a result does not establish that it was correct.
 
-## Kommande arbete
+## Planned work
 
-[Förslag #8](https://github.com/Tursut/Kryssklart/issues/8) omfattar bland annat gemensamma dataformat och bildtolkning. `ingestion/` innehåller i denna etapp instruktioner. Det finns ännu ingen gemensam bildparser, automatisk granskningskö eller databas för inskickade korsord. Ändringar av publika dataflöden behöver ett separat beslut med testfall.
+[Proposal #8](https://github.com/Tursut/Kryssklart/issues/8) covers shared data formats and image parsing. The `ingestion/` directory currently contains instructions. A common image parser, automatic review queue and database for submitted puzzles are still proposals. Document changes to public data flows in a separate decision with test cases.

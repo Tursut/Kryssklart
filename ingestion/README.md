@@ -1,29 +1,29 @@
-# Insamling av korsordsdata
+# Collecting crossword data
 
-[Arbetsregler](AGENTS.md) · [Källor och befintliga byggskript](../handbook/data-sources.md) · [Föreslagen utbyggnad](https://github.com/Tursut/Kryssklart/issues/8)
+[Working rules](AGENTS.md) · [Sources and existing build scripts](../handbook/data-sources.md) · [Proposed expansion](https://github.com/Tursut/Kryssklart/issues/8)
 
-## Vad kan jag göra nu?
+## Current tasks
 
-- **Lägga till ett eget svar.** Följ [frasguiden](../database/fraser/README.md). En rad i `database/fraser/egna.tsv` kan ge flera uttryck för ett svar. Bygg om i en separat arbetskopia och testa både rätt och motstridiga bokstäver.
-- **Uppdatera ord eller fakta.** Välj rätt [källa](../handbook/data-sources.md), använd versionssatta indata och kontrollera diffen. Ett ombygge kan ändra många filer om källan har uppdaterats.
-- **Undersöka en ny källa.** Använd [ärendemallen för insamling](https://github.com/Tursut/Kryssklart/issues/new/choose). Börja med ett litet prov och ange vad som får användas.
+- **Add an original answer.** Follow the [phrase guide](../database/fraser/README.md). One line in `database/fraser/egna.tsv` can define several phrases for one answer. Rebuild in a separate checkout and test matching and conflicting letters.
+- **Update words or facts.** Choose the relevant [source](../handbook/data-sources.md), use versioned inputs and inspect the diff. A source update can affect many generated files.
+- **Explore a new source.** Use the [data source issue template](https://github.com/Tursut/Kryssklart/issues/new/choose). Start with a small sample and record permitted uses.
 
-## Så utformar vi en ny läsare
+## Designing a new parser
 
-Planera en läsare per format. CSV och JSON kan redan innehålla ett ordpar per post. För PDF, skärmbilder eller foton krävs ofta tolkning av rutnät, pilar, delade ledtrådar och korsningar. Börja med en liten, egenritad bild med känt facit. Spara vilken sida och ruta som ligger bakom varje avläsning så att en granskare kan hitta tillbaka.
+Plan one reader per format. CSV and JSON may already contain one pair per record. PDFs, screenshots and photos often require grid detection, arrow interpretation, split clue cells and crossing checks. Start with a small, original drawing and known answers. Record which page and cell produced each reading so a reviewer can trace it back.
 
-Följande är **ett syntetiskt testfall** för kommande arbete, ingen färdig importspecifikation.
+The following **synthetic test case** illustrates a proposed workflow. The import format is still under discussion.
 
-| Käll-ID | Kryss-ID | Position | Ledtråd | Svar | Förväntad hantering |
+| Source ID | Puzzle ID | Position | Clue | Answer | Expected outcome |
 | --- | --- | --- | --- | --- | --- |
-| demo | 01 | 2,3 vågrätt | Husdjur | KATT | Ny observation |
-| demo | 01 | 2,3 vågrätt | Husdjur | KATT | Samma observation, räkna en gång |
-| demo | 02 | 1,4 lodrätt | Husdjur | KATT | Ytterligare en observation |
-| demo | 02 | 4,1 vågrätt | Husdjur | HUND | Behåll som alternativ |
-| demo | 03 | 1,1 vågrätt | Husdjur | K?TT | Granska manuellt |
+| demo | 01 | 2,3 across | Husdjur | KATT | New observation |
+| demo | 01 | 2,3 across | Husdjur | KATT | Duplicate, count once |
+| demo | 02 | 1,4 down | Husdjur | KATT | Additional observation |
+| demo | 02 | 4,1 across | Husdjur | HUND | Keep as an alternative |
+| demo | 03 | 1,1 across | Husdjur | K?TT | Manual review |
 
-Med godkända rättigheter och kontrollerade bokstäver blir det tre observationer av två olika par. En ny körning av filen ska ge samma antal. Om två avläsningar av **samma position** skiljer sig måste någon avgöra vilken som stämmer. Sådana konflikter skiljer sig från två giltiga svar på samma ledtråd i olika positioner.
+With verified letters and permission, expect three observations of two distinct pairs. Processing the file again should leave those counts unchanged. Conflicting readings of the same position need review. Different positions can legitimately supply different answers for the same clue.
 
-## När är försöket användbart?
+## Evaluating an experiment
 
-Rapportera antal indatarader, unika kryss, dubbletter, fel, nya par och effekten på [oberoende testkryss](../handbook/testing.md). Ange hur andelen korrekta avläsningar har kontrollerats manuellt. Dokumentera kostnad och tidsåtgång per kryss när relevanta. Lämna ett reproducerbart kommando, exempel och förväntat resultat i en framtida läsares README.
+Report input rows, unique puzzles, duplicates, errors, new pairs and impact on [independent test puzzles](../handbook/testing.md#evaluating-clues). Describe the manual accuracy check. Record time and cost per puzzle when relevant. Each future parser should include a README with a reproducible command, sample input and expected output.

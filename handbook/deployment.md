@@ -1,17 +1,17 @@
-# Publicera och återställa Kryssklart
+# Release and rollback guide
 
-[Webbplats](https://tursut.github.io/Kryssklart/) · [Pages-körningar](https://github.com/Tursut/Kryssklart/actions) · [Publiceringsskript](../publish.mjs)
+[Website](https://tursut.github.io/Kryssklart/) · [Pages runs](https://github.com/Tursut/Kryssklart/actions) · [Deployment script](../publish.mjs)
 
-## Vad går i produktion?
+## What goes live?
 
-`npm run deploy` kör lokala Node-tester och startar sedan `publish.mjs`. Skriptet hämtar på nytt från GitHub och använder **hela katalogen `docs/` från den senaste `origin/main`** som rot på `gh-pages`. Om filträdet är identiskt görs ingen ny publiceringscommit. Lokala ändringar, offlinefilen och SQL läggs inte ut av skriptet.
+`npm run deploy` runs the local Node tests and starts `publish.mjs`. The script fetches from GitHub again and publishes **the entire `docs/` tree from the latest `origin/main`** at the root of `gh-pages`. It skips the publication commit when the trees match. Local edits, the offline file and SQL are outside the published tree.
 
-För rena handboksändringar räcker en granskad PR. Databasändringar har en separat rutin längre ned.
+Handbook-only changes need a reviewed PR. Supabase changes follow a separate procedure below.
 
-## Före webbpublicering
+## Before releasing the website
 
-1. Kontrollera att uppdraget omfattar publicering av den granskade versionen. Utse en ansvarig. Samordna ett kort uppehåll i sammanslagningar och andra publiceringar under körningen.
-2. Använd en ren arbetskopia, Git och Node.js med npm. Verifiera att GitHub använder det personliga kontot Tursut och att båda adresserna är exakt `https://github.com/Tursut/Kryssklart.git`.
+1. Confirm release authorization for the reviewed version. Assign a release owner. Coordinate a brief pause in merges and other releases.
+2. Use a clean checkout with Git, Node.js and npm. Verify the personal GitHub account Tursut and check that both URLs are exactly `https://github.com/Tursut/Kryssklart.git`.
 
 ```sh
 git remote get-url origin
@@ -22,8 +22,8 @@ git rev-parse origin/main origin/gh-pages origin/main:docs
 git diff --stat origin/gh-pages^{tree} origin/main:docs
 ```
 
-3. Stoppa vid lokala ändringar eller oväntade filer. Spara SHA för godkänd main-commit, föregående Pages-commit och det tänkta webbträdet i releaseärendet. Jämför med faktisk diff. Om main redan har gått vidare behöver den nya versionen granskas.
-4. Kör från en separat arbetskopia av den granskade versionen. Välj ett ledigt mappnamn.
+3. Stop on local changes or unexpected files. Record the approved main commit, previous Pages commit and intended web tree SHA in the release issue. Review the diff. If main has advanced, review the new version before proceeding.
+4. Use a separate worktree for the reviewed version. Choose an unused directory name.
 
 ```sh
 git worktree add --detach ../kryssklart-release origin/main
@@ -33,11 +33,11 @@ node standalone.mjs
 git rev-parse HEAD HEAD:docs
 ```
 
-Genomför [webbproven](testing.md#webbprov). Kontrollera att HEAD och trädet motsvarar de sparade värdena.
+Run the [browser checks](testing.md#browser-checks). Verify that HEAD and the web tree match the recorded values.
 
-## Publicera och verifiera
+## Publish and verify
 
-Kör följande endast med godkänd publicering. Avbryt vid fel. Den sista jämförelsen kontrollerar att webbträdet är identiskt med det som testades.
+Run only after release approval. Stop if any command fails. The last comparison verifies that the published tree matches the tested one.
 
 ```sh
 git fetch origin main gh-pages
@@ -47,28 +47,28 @@ git rev-parse origin/gh-pages
 git diff --exit-code HEAD:docs origin/gh-pages^{tree}
 ```
 
-Skriptets egen hämtning gör att `main` kan hinna ändras efter kontrollen. Den nuvarande rutinen kräver därför samordning och efterkontroll. Om jämförelsen misslyckas, undersök vilken version som faktiskt gick ut innan någon ny körning görs.
+The script's second fetch means `main` could change after the initial check. Coordinate releases and verify the resulting tree. If it differs, investigate what went live before trying again.
 
-Följ Pages-körningen till grönt. Öppna webbplatsen med omladdning och prova KABA, B?K och **Nytt ord**. Kontrollera att inga resurser saknas under `/Kryssklart/`. Anteckna Pages-commit, resultat och tid i ärendet.
+Wait for the Pages run to succeed. Reload the website and try KABA, B?K and **Nytt ord**. Check for missing assets under `/Kryssklart/`. Record the Pages commit, result and time in the issue.
 
-## Återställ webbplatsen
+## Roll back the website
 
-Pausa andra leveranser. Hämta senaste fungerande **main-commit** och tillhörande **Pages-commit** från releaseärendet. Pages har webbplatsen i roten medan main har den under `docs/`. Kontrollera att den gamla klienten fortfarande fungerar mot dagens sökfunktion. Vid en liten, isolerad regression kan en vanlig revert av den felande ändringen i en PR räcka.
+Pause other releases. Find the last working **main commit** and its **Pages commit** in the release issue. Pages stores the website at its root. Main stores it under `docs/`. Check compatibility with the current search function. For a small isolated regression, reverting the offending change in a PR may suffice.
 
-För att återlägga hela webbträdet, sätt `GOOD_MAIN` och `GOOD_PAGES` till de två verifierade fullständiga commit-ID:na. Kör från en arbetskopia av repot. Ge grenen ett ledigt namn med ärendenummer. Avbryt om ett steg misslyckas.
+To restore the entire site, set `GOOD_MAIN` and `GOOD_PAGES` to the two verified full commit IDs. Run from a repository checkout. Use an unused branch name with the issue number. Stop if any command fails.
 
 ```sh
 git fetch origin main gh-pages
-git diff --exit-code "${GOOD_MAIN:?Ange fungerande main-commit}:docs" "${GOOD_PAGES:?Ange tillhörande Pages-commit}^{tree}"
-git worktree add --no-track -b fix/42-aterstall-webb ../kryssklart-aterstall origin/main
-cd ../kryssklart-aterstall
+git diff --exit-code "${GOOD_MAIN:?Set the working main commit}:docs" "${GOOD_PAGES:?Set the corresponding Pages commit}^{tree}"
+git worktree add --no-track -b fix/42-restore-web ../kryssklart-restore origin/main
+cd ../kryssklart-restore
 git restore --source="$GOOD_MAIN" --staged --worktree -- docs/
 git diff --cached --stat
 git diff --cached --exit-code "$GOOD_MAIN" -- docs/
 ```
 
-Granska diffen, kör testerna och skapa en återställnings-PR. Efter granskning och sammanslagning följer den vanliga rutinen ovan. Skriv inte över historiken på `gh-pages`. Dokumentera vad som gick fel och vilka kontroller som bekräftar återställningen.
+Review the diff, test and open a rollback PR. After review and merge, follow the usual release procedure above. Preserve `gh-pages` history. Document the failure and the checks confirming recovery.
 
 ## Supabase
 
-En webbåterställning ändrar inga data. [Första importen](../database/README.md) förutsätter en tom struktur. För en befintlig databas måste varje förändring ha en separat provad migrationsplan, en kontrollerad säkerhetskopia eller annan verifierad återställningsväg och ett godkänt målprojekt. Prova [läsning och behörigheter](testing.md#databasprov) i isolerad miljö. Beskriv hur gamla och nya klienter fungerar under bytet. Om en ändring misslyckas, pausa fortsatta skrivningar och följ den testade återställningsplanen för just den ändringen.
+Rolling back the website leaves data unchanged. The [initial import](../database/README.md) requires an empty schema setup. For an existing database, each change needs a tested migration plan, a verified backup or other proven recovery path and an approved target project. Test [read access and permissions](testing.md#database-checks) in isolation. Document how old and new clients work during the transition. On failure, pause further writes and follow the recovery plan for that change.

@@ -1,11 +1,11 @@
-# Databasens arbetsregler
+# Database rules
 
-Läs [gemensamma regler](../AGENTS.md), [importguiden](README.md) och [testhandboken](../handbook/testing.md). För bearbetning av källor i denna mapp gäller även [insamlingsreglerna](../ingestion/AGENTS.md).
+Read the [shared rules](../AGENTS.md), [import guide](README.md) and [testing guide](../handbook/testing.md). Source processing in this directory also follows the [ingestion rules](../ingestion/AGENTS.md).
 
-1. Kontrollera målmiljön innan du kör SQL. Utveckla mot en isolerad testdatabas. Använd aldrig produktionsanslutningar i exempel, PR-tester eller loggar.
-2. `import.psql` skapar en ny databasstruktur från grunden. Separera framtida uppgraderingar av befintliga installationer från den första importen. Beskriv utgångsversion, ändring i ordning, kontroller och återställning i PR.
-3. Bevara privat schema, RLS och minsta möjliga behörigheter. Prova åtkomst som klientroll. Webben ska bara behöva den publicerbara nyckeln och det publika sökanropet.
-4. Vid nya orddata, kontrollera även urvalet, sorteringen, kontrollsummorna och gränsen för startposition. Datamängden förekommer i både `02-kontroll.sql` och `03-sok.sql`.
-5. Vid ändring av format, visa ett exempel före och efter och samordna med webbansvarig. Befintliga webbläsare kan ha en äldre klient i cache. Prova båda versionerna före byte.
+1. Confirm the target before running SQL. Develop against an isolated test database. Keep production credentials and connection strings out of examples, PR checks and logs.
+2. `import.psql` creates a fresh schema. Handle upgrades to existing installations separately. Include the starting version, ordered changes, checks and rollback plan in the PR.
+3. Preserve the private schema, row-level security and least privilege. Test access as a client role. The web app should need only the publishable key and public search function.
+4. For word list changes, verify selection criteria, sorting, checksums and offset bounds. Both `02-kontroll.sql` and `03-sok.sql` depend on the dataset size.
+5. For interface changes, show before and after examples and coordinate with the web owner. Browsers may cache older clients. Test both versions before switching.
 
-Logga dataversion och kontrollresultat. Lägg privata datafiler och säkerhetskopior utanför klonen. En godkänd kodändring ger ingen automatisk uppdatering av Supabase.
+Record the data version and verification results. Keep private datasets and backups outside the checkout. Merging code does not update Supabase automatically.
