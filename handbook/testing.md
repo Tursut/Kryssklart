@@ -15,7 +15,7 @@ Kör `npm test` från repots rot med Node.js 20 eller senare. Detta kör `node -
 | SQL, import eller behörigheter | Använd en isolerad databas och prova klientroller enligt nedan. |
 | Ny läsare | Testa kända exempel, oväntade tecken, trasig indata, omkörning, samma ord i olika kryss och stopp vid oklar rättighet. Se [exempel](../ingestion/README.md). |
 
-Skriv kommandon, miljö, resultat och eventuella luckor i PR. Automatisering av dessa kontroller på GitHub är en kommande etapp.
+Skriv kommandon, miljö, resultat och eventuella luckor i PR. Se [ärende #11](https://github.com/Tursut/Kryssklart/issues/11) för införandet av GitHub Actions. När arbetsflödet finns på din gren beskriver `handbook/ci.md` hur du kör samma steg lokalt. Kontrollera fliken **Checks** för senaste commit i din PR. Komplettera med manuella prov för det som inte täcks.
 
 ## Webbprov
 
