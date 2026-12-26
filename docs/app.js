@@ -13,11 +13,24 @@ const defaultLength = 5;
 let length = defaultLength;
 let pending = null;
 
+// Keep searches available even when a content blocker stops the analytics module.
+const statistics = endpoint
+  ? import('./metrics.js').then(module => module.setupStatistics()).catch(() => null)
+  : null;
+
+function track(event, properties) {
+  statistics?.then(send => send?.(event, properties)).catch(() => {});
+}
+
+track('page_viewed');
+let isExample = false;
+
 function pattern() {
   return fields.slice(0, length).map(field => field.value);
 }
 
 function edited() {
+  isExample = false;
   stopSearch();
   notice.textContent = '';
   results.hidden = true;
@@ -165,6 +178,14 @@ async function showResults(offset = 0) {
   notice.textContent = '';
   const request = new AbortController();
   pending = request;
+  const context = {
+    word_length: mask.length,
+    known_letter_count: mask.filter(Boolean).length,
+    is_example: isExample
+  };
+  if (!offset) track('search_submitted', context);
+  const started = performance.now();
+  const elapsed = () => Math.round(performance.now() - started);
   const timeout = setTimeout(() => request.abort(), 12000);
   results.setAttribute('aria-busy', 'true');
   more.disabled = true;
@@ -186,7 +207,9 @@ async function showResults(offset = 0) {
     results.hidden = false;
     more.hidden = list.children.length >= page.total;
     $('#more-error').textContent = '';
+    const counts = { ...context, result_count: page.total, response_time_ms: elapsed() };
     if (offset) {
+      track('more_results_viewed', { ...counts, page_number: 1 + offset / 12 });
       const first = list.children[offset];
       if (first) {
         first.tabIndex = -1;
@@ -194,6 +217,7 @@ async function showResults(offset = 0) {
         first.scrollIntoView({block:'nearest'});
       }
     } else {
+      track('search_results_viewed', counts);
       title.focus({preventScroll:true});
       const visibleArea = window.visualViewport?.height || window.innerHeight;
       if (results.getBoundingClientRect().bottom > visibleArea - 16) {
@@ -202,6 +226,12 @@ async function showResults(offset = 0) {
     }
   } catch {
     if (pending !== request) return;
+    track('search_failed', {
+      ...context,
+      error_type: request.signal.aborted ? 'timeout' : 'request_failed',
+      page_number: 1 + offset / 12,
+      response_time_ms: elapsed()
+    });
     const message = request.signal.aborted
       ? 'Sökningen tog för lång tid. Försök igen.'
       : 'Det gick inte att hämta ord just nu. Försök igen.';
@@ -224,9 +254,12 @@ form.addEventListener('submit', event => {
 $('#reset').addEventListener('click', () => {
   fields.forEach(field => field.value = '');
   resize(defaultLength);
+  track('new_word_started');
   window.scrollTo(0, 0);
 });
 example.addEventListener('click', () => {
   enterText(0, 'A?G??');
+  isExample = true;
+  track('example_used');
   showResults();
 });
