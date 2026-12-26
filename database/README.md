@@ -2,6 +2,8 @@
 
 Den första importen är redan gjord i projektet Kryssklart. Proceduren nedan bygger en ny, tom databas med rollerna `anon` och `authenticated` som finns i Supabase. Den avbryts om schemat redan finns.
 
+Läs [databasreglerna](AGENTS.md) före ändringar. För nya ledtrådskällor finns [insamlingens guide](../ingestion/README.md).
+
 ## Datakällor
 
 - Språkbanken (2017). [SALDOs morfologi](https://doi.org/10.23695/agcm-ny22). [Hämta saldom.xml](https://svn.spraakbanken.gu.se/sb-arkiv/pub/lmf/saldom/saldom.xml).

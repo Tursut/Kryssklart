@@ -2,6 +2,39 @@
 
 Svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och lägg till en valfri ledtråd. Tryck på **Hitta svaret**.
 
+[Öppna Kryssklart](https://tursut.github.io/Kryssklart/) · [Välj ett ärende](https://github.com/Tursut/Kryssklart/issues) · [Bidra](CONTRIBUTING.md) · [Instruktioner för agenter](AGENTS.md)
+
+## Kom igång lokalt
+
+Använd Git, Node.js 20 eller senare med npm och Python 3. Webbplatsen och testerna fungerar utan paketinstallation. Kör från en terminal där du vill lägga din klon.
+
+```sh
+git clone https://github.com/Tursut/Kryssklart.git
+cd Kryssklart
+npm test
+python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
+```
+
+Öppna [localhost](http://127.0.0.1:3000/), välj fyra rutor och skriv **Gås runt i Mekka** i ledtrådsfältet. **Hitta svaret** ska ge KABA. Stoppa servern med Ctrl+C. Om porten är upptagen kan du byta 3000 i både kommandot och länken.
+
+Alternativet `npm start` lyssnar på alla nätverksgränssnitt. Använd adressen ovan för lokal utveckling på enbart din dator.
+
+Den lokala webbsidan använder den publika Supabase-tjänsten för bokstavssökningar. För helt lokal användning, kör `node standalone.mjs` i repots rot och öppna `Kryssklart.html`. Filen har hela ledtrådslexikonet och en mindre testordlista med 1 208 ord. Den gör inga nätverksanrop.
+
+## Hitta rätt
+
+| Jag vill … | Börja här |
+| --- | --- |
+| Förstå sökningen och vem som ansvarar för vad | [Arkitektur](handbook/architecture.md) |
+| Ändra webbgränssnittet | [Webb](handbook/web.md) |
+| Arbeta med Supabase och SQL | [Databas](database/README.md) |
+| Utforska nya källor eller filformat | [Insamling](ingestion/README.md) och [källregister](handbook/data-sources.md) |
+| Ta över en uppgift eller lämna en ändring | [Arbetsflöde](CONTRIBUTING.md) |
+| Kontrollera en ändring | [Testhandbok](handbook/testing.md) |
+| Publicera eller återställa | [Drifthandbok](handbook/deployment.md) |
+
+**Hela `docs/` publiceras på GitHub Pages.** Projektdokumentation hör hemma i `handbook/`. Även resten av repot är offentligt. Spara privata korsordsbilder, facit och nycklar utanför repot.
+
 ## Ledtrådar
 
 Sök med ett ord eller en hel ledtråd. Svaren måste stämma med antal rutor och alla kända bokstäver. När du ändrar bokstäverna efter sökningen uppdateras förslagen lokalt. **Sök enbart i ordlistan** gör en ny sökning på bokstavsmönstret. Den vanliga ordlistan saknar en del egennamn.
@@ -15,32 +48,6 @@ Webbläsaren hämtar fasta filer vid behov. Varken ledtråden eller svaren skick
 Prova **GÅS RUNT I MEKKA** med fyra rutor. Svaret KABA finns i korsordsledtrådarna trots att det saknas i den vanliga ordlistan.
 
 Prova **LEK** med fyra rutor och S först. Förslagen är SPEL och SKOJ. Fyll i P i andra rutan så återstår SPEL.
-
-## GitHub Pages
-
-[Öppna Kryssklart](https://tursut.github.io/Kryssklart/)
-
-Källkoden finns på `main`. GitHub Pages visar rotmappen på grenen `gh-pages`, som bara innehåller filerna från `docs/`. Filerna har relativa sökvägar och behöver inget byggsteg.
-
-### Publicera en uppdatering
-
-Använd det personliga GitHub-kontot **Tursut** med HTTPS-adressen `https://github.com/Tursut/Kryssklart.git` som `origin`. Kör testerna och skicka dina ändringar till `main`. Kör sedan `npm run deploy` för att publicera den senaste versionen av `docs/` från GitHub. Skriptet kräver Git och Node.js. Lokala ändringar som ännu inte skickats till GitHub kommer inte med.
-
-GitHub bygger sidan automatiskt vid ändringar på `gh-pages`. Följ publiceringen under [Actions](https://github.com/Tursut/Kryssklart/actions).
-
-## Prova lokalt
-
-Kör `node standalone.mjs` och öppna **Kryssklart.html** direkt i en webbläsare med JavaScript aktiverat. Offlinefilen inkluderar hela ledtrådslexikonet. För vanliga bokstavssökningar använder den en liten testordlista med 1 208 ord. Den gör inga nätverksanrop.
-
-För att arbeta med källfilerna, kör följande i projektmappen med Python 3 installerat.
-
-```sh
-python3 -m http.server 3000 --bind 127.0.0.1 --directory docs
-```
-
-Öppna [localhost på port 3000](http://127.0.0.1:3000/). Det går också att använda `npm start` för att lyssna på alla nätverksgränssnitt. Inga npm-paket behöver installeras.
-
-Kör `node --test` för enhetstester och `node standalone.mjs` för att bygga om den fristående HTML-filen efter en ändring. Node.js 20 eller senare rekommenderas.
 
 ## Inmatning
 
@@ -60,15 +67,6 @@ Orddata från Språkbanken under [CC BY 4.0](https://creativecommons.org/license
 - Zechner, Niklas (2025). [Frekvenslexikonet Flex](https://doi.org/10.23695/7kq9-6n10).
 
 Se [databasens instruktioner](database/README.md) för import och kontroll. Webbplatsen använder Supabases publicerbara nyckel i `docs/search.js`. Servern kontrollerar sökmönstret och returnerar högst tolv ord per anrop. Vid nätverksfel visas ett felmeddelande. Den lilla testordlistan används bara i offlinefilen och testerna.
-
-## Kontroller
-
-Enhetstester finns i `test/`. För en manuell kontroll av gränssnittet, prova följande.
-
-1. Välj tre rutor. Skriv B och K med en tom position i mitten. Kontrollera att BOK finns bland träffarna.
-2. Öka till åtta rutor, skriv i den sista, minska till tre och öka igen. De tre första rutorna ska behållas och den sista vara tom. Prova snabba byten och systemets inställning för minskad rörelse.
-3. Prova `ÄP?LE`, `?ÅT`, `Ö?A` och `ZZZZZ`. Kontrollera att inga förslag bryter mot mönstret och att sista sökningen ger ett tydligt tomläge.
-4. Välj tio rutor på en smal skärm och skriv KANELBULLE. Kontrollera att inget behöver rullas i sidled. Återställ med Nytt ord.
 
 ## Sökanalys
 
