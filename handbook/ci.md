@@ -1,10 +1,10 @@
-# Automatiska kontroller i GitHub Actions
+# Automated checks
 
-[Arbetsflödet](../.github/workflows/ci.yml) kör jobbet **Tester och offlinebygge** för pull requests till `main` och efter push till `main`. En ny körning för samma PR eller gren ersätter en pågående körning. Arbetsflödet använder Ubuntu 24.04, Node.js 24 och Google Chrome. Det har läsrättighet till innehållet, använder inga produktionshemligheter och publicerar inget.
+The [GitHub Actions workflow](../.github/workflows/ci.yml) runs **Tester och offlinebygge** on pull requests targeting `main` and on pushes to `main`. A newer run for the same PR or branch cancels the previous run. The job uses Ubuntu 24.04, Node.js 24 and Google Chrome. It has read-only access to repository contents, uses no production secrets and does not deploy.
 
-## Kör samma steg lokalt
+## Reproduce the checks locally
 
-Kör i repots rot med Node.js 24, npm och Google Chrome. De två första stegen fungerar utan installerade npm-paket.
+Use Node.js 24, npm and Google Chrome. Run these commands from the repository root. The first two steps work without installing packages.
 
 ```sh
 npm test
@@ -13,18 +13,18 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run test:browser
 ```
 
-`npm ci` ersätter lokala paket i `node_modules/`. Det sista steget bygger om den lokala filen `Kryssklart.html` och kör [webbläsarprovet](../checks/browser.mjs). Om du använder Chromium kan du ange sökvägen till den körbara filen, exempelvis `CHROME_PATH=/usr/bin/chromium npm run test:browser` i ett Linux-skal.
+`npm ci` replaces the packages in `node_modules/`. The last command builds `Kryssklart.html` and runs the [browser checks](../checks/browser.mjs). To use a local Chromium executable on Linux, run `CHROME_PATH=/usr/bin/chromium npm run test:browser`.
 
-## Vad krävs för grönt?
+## What a passing run means
 
-1. Node-testerna går igenom.
-2. Ledtrådskontrollen hittar de indexerade formuleringarna och validerar nycklar och svar. Antalet ord är information, inte ett mått på träffsäkerhet.
-3. Offlinefilen byggs från källorna. Playwright provar webbplatsens lokala filer under `/Kryssklart/` och den genererade HTML-koden vid 360 och 1280 px. Gås runt i Mekka ska ge KABA med fyra rutor. Sidan ska rymmas i bredd och **Nytt ord** återställa fem tomma rutor och rensa ledtråden. Testet avvisar externa anrop.
+1. The Node.js tests passed.
+2. The dictionary check found the indexed clues and validated their keys and answers. The word count alone says nothing about accuracy.
+3. The offline build succeeded. Playwright tested the local web files under `/Kryssklart/` and the generated HTML at widths of 360 and 1280 pixels. With four cells, **Gås runt i Mekka** must return KABA. The layout must fit the screen. **Nytt ord** must clear the clue and restore five empty cells. The test rejects external requests.
 
-Webbläsarprovet använder inga riktiga sökningar i Supabase. Behörigheter i databasen, skarp publicering och leverans av statistik kräver egna kontroller när de berörs.
+The browser checks use local data. Verify database permissions, production releases and analytics delivery separately when your change affects them.
 
-## Om en kontroll misslyckas
+## Troubleshooting
 
-Öppna **Checks** i din pull request eller [Actions](https://github.com/Tursut/Kryssklart/actions/workflows/ci.yml) och välj den senaste körningen för rätt commit. Läs första felande steget. Kör om det lokalt, rätta på samma gren och pusha ändringen. Vid installationsfel, kontrollera npm-loggen och låsfilen. Vid fel i webbläsarprovet, kontrollera vilken version och bredd som loggades sist. Prova sökningen manuellt och kontrollera eventuella nya filtyper eller sökvägar i testets lokala filhantering.
+Open **Checks** on the PR or [Actions](https://github.com/Tursut/Kryssklart/actions/workflows/ci.yml). Select the latest run for your commit and reproduce the first failing step locally. For installation errors, check the npm log and lockfile. For browser failures, check the last logged build and viewport, repeat the search manually and inspect the test's local file routing for new paths or file types.
 
-En grön körning ersätter inte granskning. GitHubs grenregler avgör om en röd kontroll blockerar sammanslagning tekniskt.
+Push the fix to the same branch. Review is still required after a passing run. Repository rules determine whether a failing check prevents a merge.

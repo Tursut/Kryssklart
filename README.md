@@ -83,7 +83,3 @@ För att följa andelen egna sökningar som visar minst en träff i Mixpanel Ins
 Måttet visar om besökaren fick förslag. Det säger inte om ett förslag löste korsordet. Sökningar som avbryts eller misslyckas ingår i nämnaren. Unika ID:n är inte ett mått på unika personer.
 
 SDK:t är förbyggt. Vid en SDK-uppdatering, kontrollera versionslåset och kör `npm ci` samt `npm run bundle-mixpanel`. Publicera den genererade filen och dess licens tillsammans med ändringen.
-
-## Automatiska kontroller
-
-Se [GitHub Actions och lokala testkommandon](handbook/ci.md) för enhetstester, kontroll av ledtrådar och webbläsarprov av webb och offlinefil.
