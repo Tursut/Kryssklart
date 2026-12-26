@@ -1,0 +1,4 @@
+SELECT DISTINCT ?namn ?symbol ?nummer WHERE {
+  ?element wdt:P31 wd:Q11344; wdt:P246 ?symbol; wdt:P1086 ?nummer.
+  ?element rdfs:label ?namn. FILTER(LANG(?namn)="sv")
+} ORDER BY ?nummer

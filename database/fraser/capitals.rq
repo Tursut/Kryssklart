@@ -1,0 +1,5 @@
+SELECT DISTINCT ?land ?stad WHERE {
+  ?state wdt:P31 wd:Q3624078; wdt:P36 ?city.
+  ?state rdfs:label ?land. FILTER(LANG(?land)="sv")
+  ?city rdfs:label ?stad. FILTER(LANG(?stad)="sv")
+} ORDER BY ?land ?stad

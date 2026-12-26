@@ -4,9 +4,15 @@ Svensk korsordshjälp. Välj 1–10 rutor, fyll i kända bokstäver och lägg ti
 
 ## Ledtrådar
 
-Webbläsaren hämtar ett lokalt sökbart lexikon först när någon söker med en ledtråd. Samma fil används för alla ledtrådar. Varken ledtråden eller svaren skickas till Supabase eller Mixpanel. Vid träff syns de högst rankade svaren som också passar rutorna. När bokstäverna ändras efter sökningen uppdateras förslagen lokalt. **Visa alla ord som passar rutorna** gör en ny sökning på enbart bokstavsmönstret.
+Sök med ett ord eller en hel ledtråd. Svaren måste stämma med antal rutor och alla kända bokstäver. När du ändrar bokstäverna efter sökningen uppdateras förslagen lokalt. **Sök enbart i ordlistan** gör en ny sökning på bokstavsmönstret. Den vanliga ordlistan saknar en del egennamn.
 
-Lexikonet innehåller 14 604 ledtrådar med 32 763 kopplingar till ord i ordlistan. Det bygger på [Folkets synonymlexikon](https://folkets-lexikon.csc.kth.se/synlex.html) från KTH och några egna korsordsledtrådar. Uppslagningen kräver en känd formulering. Den tolkar inte godtyckliga ordlekar. Om en ledtråd saknar träff visas i stället resultat för bokstavsmönstret, med en förklaring.
+Kryssklart känner igen 112 980 sökbara formuleringar med 42 230 olika svar. Av dessa formuleringar innehåller 99 271 flera ord. De omfattar bland annat egna korsordsledtrådar, Synlex, ordförklaringar från Folkets lexikon och svenska Wiktionary samt öppna fakta från Wikidata och NobelPrize.org. 59 045 formuleringar skapas med hjälp av mallar. Flera formuleringar kan gälla samma uppgift. Antalet ledtrådar mäter inte hur många verkliga korsord som går att lösa.
+
+Se [källor och anvisningar för fraser](database/fraser/README.md) och [faktatabeller och Wiktionary](database/fakta/README.md). Kör `node database/fakta/kontroll.mjs` för att slå upp och räkna alla normaliserade formuleringar. Uppslagningen använder inga AI-tjänster. Den kan missa nya formuleringar, och automatiskt framtagna svar kan vara felaktiga.
+
+Webbläsaren hämtar fasta filer vid behov. Varken ledtråden eller svaren skickas till Supabase eller Mixpanel. Vid okänd ledtråd visas träffar på bokstavsmönstret med en förklaring. Om en känd ledtråd kräver en annan längd visas möjliga längder som bevarar ifyllda bokstäver.
+
+Prova **GÅS RUNT I MEKKA** med fyra rutor. Svaret KABA finns i korsordsledtrådarna trots att det saknas i den vanliga ordlistan.
 
 Prova **LEK** med fyra rutor och S först. Förslagen är SPEL och SKOJ. Fyll i P i andra rutan så återstår SPEL.
 

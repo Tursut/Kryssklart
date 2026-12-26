@@ -1,0 +1,7 @@
+SELECT DISTINCT ?titel ?namn WHERE {
+  ?film wdt:P31 wd:Q11424; wdt:P57 ?director; rdfs:label ?titel; wikibase:sitelinks ?count.
+  FILTER(LANG(?titel)="sv" && ?count >= 25)
+  ?director wdt:P31 wd:Q5; rdfs:label ?namn.
+  FILTER(LANG(?namn)="sv")
+  ?article schema:about ?film; schema:isPartOf <https://sv.wikipedia.org/>.
+}

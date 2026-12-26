@@ -1,0 +1,7 @@
+SELECT DISTINCT ?titel ?namn WHERE {
+  ?film wdt:P495 wd:Q34; wdt:P57 ?director; rdfs:label ?titel.
+  FILTER(LANG(?titel)="sv")
+  ?director wdt:P31 wd:Q5; rdfs:label ?namn.
+  FILTER(LANG(?namn)="sv")
+  ?article schema:about ?film; schema:isPartOf <https://sv.wikipedia.org/>.
+}

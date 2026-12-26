@@ -1,0 +1,7 @@
+SELECT DISTINCT ?titel ?namn WHERE {
+  ?book wdt:P31 wd:Q7725634; wdt:P50 ?author; rdfs:label ?titel.
+  FILTER(LANG(?titel)="sv")
+  ?author wdt:P31 wd:Q5; rdfs:label ?namn.
+  FILTER(LANG(?namn)="sv")
+  ?article schema:about ?book; schema:isPartOf <https://sv.wikipedia.org/>.
+}

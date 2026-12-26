@@ -1,0 +1,6 @@
+SELECT DISTINCT ?titel ?namn WHERE {
+  ?album wdt:P31 wd:Q482994; wdt:P175 ?artist; rdfs:label ?titel.
+  FILTER(LANG(?titel)="sv")
+  ?artist rdfs:label ?namn. FILTER(LANG(?namn)="sv")
+  ?article schema:about ?album; schema:isPartOf <https://sv.wikipedia.org/>.
+}
