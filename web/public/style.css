@@ -343,3 +343,27 @@ button:disabled { cursor: wait }
   transform: rotate(45deg);
 }
 #credits[open] summary::after { transform: rotate(225deg); margin-bottom: 0 }
+
+#lengths {grid-template-columns:repeat(10,minmax(0,1fr)) 1.32fr;gap:clamp(3px,.94vw,7px)}
+.extra {position:relative;min-width:0}
+#extra {appearance:none;position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--line);border-radius:9px;color:var(--green);font:inherit;font-weight:650;cursor:pointer;background:var(--soft);text-align:center;text-align-last:center;padding:0}
+#extra.selected {background:var(--green);color:white}
+#extra option {color:var(--ink);background:var(--field)}
+#extra:focus-visible {outline:3px solid #558069;outline-offset:3px}
+#letters.long {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap);--slot-height:clamp(40px,7vh,54px)}
+.long .slot.closed {display:none}
+.long .slot {margin:0;width:100%;transition:none}
+.long .slot input {font-size:clamp(1.05rem,5vw,1.55rem)}
+li.wide {grid-column:1/-1;font-size:clamp(.91rem,4vw,1.28rem);letter-spacing:.015em;overflow-wrap:anywhere}
+.picks li small {display:block;font-size:.81rem;letter-spacing:0;font-weight:520;color:#45644e;margin-top:3px}
+
+#personal {color:var(--muted);font-size:.9rem;line-height:1.55;margin-top:16px}
+#personal summary {cursor:pointer;padding:8px;width:fit-content;margin:auto}
+#personal p {text-align:left}
+#collection {display:block;margin:10px auto;max-width:100%}
+#collection::file-selector-button {color:var(--green);font:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+#forget {margin:0}
+#credits {margin-top:0}
+@media(max-width:420px) {
+  #lengths span, #extra {font-size:.91rem}
+}

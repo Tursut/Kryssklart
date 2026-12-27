@@ -52,6 +52,23 @@ async function check(width, offline) {
     const slots = page.locator('#letters input:enabled');
     assert.deepEqual(await slots.evaluateAll(inputs => inputs.map(i => i.value)), Array(5).fill(''));
     assert.equal(await page.locator('#results').isHidden(), true);
+    await page.locator('#extra').selectOption('21');
+    await page.locator('.search').click();
+    await page.locator('#results li').first().waitFor();
+    assert.equal((await page.locator('#results li').first().textContent()).length, 21);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.locator('#reset').click();
+    assert.equal(await page.locator('#extra').inputValue(), '0');
+    await page.locator('#personal summary').click();
+    await page.locator('#collection').setInputFiles({
+      name: 'sample.jsonl', mimeType: 'text/plain', buffer: Buffer.from('["provord","MUSIK",2]')
+    });
+    await page.locator('#forget').waitFor();
+    await page.locator('#clue').fill('Provord');
+    await page.locator('.search').click();
+    await page.locator('li[aria-label="MUSIK"] small').waitFor();
+    await page.locator('#forget').click();
+    assert.equal(await page.locator('#results').isHidden(), true);
     assert.deepEqual(errors, []);
   } finally {
     await page.context().close();
