@@ -2,6 +2,8 @@
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) runs **Tester och offlinebygge** on pull requests targeting `main` and on pushes to `main`. A newer run for the same PR or branch cancels the previous run. The job uses Ubuntu 24.04, Node.js 24 and Google Chrome. It has read-only access to repository contents, uses no production secrets and does not deploy.
 
+The separate **Synthetic PDF extraction** job installs the pinned Python dependency in a temporary environment and runs the [BonCross tests](../ingestion/boncross/README.md#test). It needs no external puzzles.
+
 ## Reproduce the checks locally
 
 Use Node.js 24, npm and Google Chrome. Run these commands from the repository root. The first two steps work without installing packages.
