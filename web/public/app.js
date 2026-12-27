@@ -1,7 +1,7 @@
 import { parseCollection, withCollection } from './collection.js';
 import { findClueIndex } from './clues.js';
 import { parsePattern, maxLength, normalizeClue, clueMatches } from './match.js';
-import { search, endpoint } from './search.js';
+import { search, searchClue, endpoint } from './search.js';
 
 const $ = selector => document.querySelector(selector);
 const form = $('form');
@@ -202,7 +202,7 @@ function appendWord(word, mask) {
   if (times) {
     const tag = document.createElement('small');
     tag.textContent = times.toLocaleString('sv-SE') + ' kryss';
-    row.setAttribute('aria-description', 'Egen fil, ' + tag.textContent);
+    row.setAttribute('aria-description', tag.textContent);
     row.append(tag);
   }
   list.append(row);
@@ -298,9 +298,16 @@ async function showResults(offset = 0, onlyLetters = false) {
     if (!offset) {
       activeClue = null;
       if (key && !onlyLetters) {
-        const found = withCollection(key, await findClueIndex(key), collection);
+        const [base, counts] = await Promise.all([
+          findClueIndex(key),
+          endpoint ? searchClue(key, request.signal).catch(() => null) : null
+        ]);
+        const found = withCollection(key, base, counts?.size ? new Map([[key, counts]]) : collection);
         if (pending !== request) return;
         if (request.signal.aborted) throw new Error('timeout');
+        if (endpoint && !counts) {
+          notice.textContent = 'Korsordssvaren kunde inte hämtas. Sökningen fortsätter i lexikonet.';
+        }
         if (found) {
           activeClue = found;
           const hints = clueMatches(activeClue.index, key, mask);
@@ -379,6 +386,7 @@ more.addEventListener('click', () => showResults(list.children.length));
 lettersOnly.addEventListener('click', () => showResults(0, true));
 $('#credits').hidden = false;
 if (!endpoint) {
+  $('#personal').hidden = false;
   $('#credits summary').textContent = 'Om ordlistan';
   for (const paragraph of document.querySelectorAll('.online')) paragraph.hidden = true;
 }

@@ -35,3 +35,13 @@ select public.kryssklart_sok('B?K');
 ```
 
 Each result contains up to twelve words and a total count. The endpoint is public and the app has no per-user rate limit.
+
+## Reviewed clue lookup
+
+The existing short-word RPC is unchanged. For upgrades install [002_clue_lookup.sql](observations/002_clue_lookup.sql) in one transaction on a UTF-8 database with the original word schema and the [private observation schema from #19](https://github.com/Tursut/Kryssklart/pull/19). It adds a lookup permission, an index and an exact-key RPC. No content is authorized by the migration. Keep the private schemas unexposed. Test [test_lookup.sql](observations/test_lookup.sql) in isolation using psql with ON_ERROR_STOP enabled. Use a standard PostgreSQL client for SQL checks.
+
+After review, append decisions for the exact authorized observations and source documents in a private transaction. Use verified reviews and public_lookup rights for per-clue access. Pending, rejected, incomplete, unlicensed, conflicted or withdrawn readings are excluded. Later decisions apply on the next search without an index export. The legacy eligible_pairs view is for static permissions only.
+
+Only a normalized lookup digest is sent in the request body. It is deterministic and can identify known queries. Do not log keys in analytics or treat them as anonymous. The public endpoint does not expose a list of clues. Repeated individual searches are possible.
+
+For rollback, revoke execute on public.kryssklart_ledtrad(text) and kryssklart.clue_answers(text) from anon and authenticated in a transaction. Reload the API schema and restore the previous Pages tree. Retain the permission history, schema and index. To withdraw specific answers append superseding decisions after checking the latest state. Never overwrite newer decisions.

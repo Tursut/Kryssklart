@@ -27,18 +27,10 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ## Reviewed puzzle answers
 
-The local clue lookup combines the optional [reviewed snapshot](public/reviewed.js) with dictionary results. Observed answers come first in descending order of distinct puzzles. Matching still checks word length and every known letter. Clue text never leaves the browser. The empty snapshot is valid while no entries qualify.
-
-The [export tool](../ingestion/export_reviewed.py) requires the private view from [the import change](https://github.com/Tursut/Kryssklart/pull/19). Use a trusted environment with Python 3.11+, psycopg 3 and an owner-approved libpq connection. The exporter only reads normalized clues and answers from the eligible view. It writes a new candidate module outside the repository. It does not publish or include document IDs, frequencies, source files, notes or evidence.
-
-```sh
-python3 ingestion/export_reviewed.py ../private/reviewed-candidate.js
-```
-
-Review all changes to public content and required attribution before copying a candidate to web/public/reviewed.js. Check that the view still reflects the latest decisions. Keep originals and private data outside Git. Run unit, index and browser checks, including a known approved clue from the candidate. Verify both the website and offline file. Merge through a reviewed release PR and follow the [deployment guide](../handbook/deployment.md). Regenerate and release again after withdrawals or rights changes. Existing downloaded copies cannot be recalled.
+On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It shows matching answers in descending order of distinct puzzle count. Changing individual letters filters the last result locally. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
 
 ## Long words and personal files
 
 **11+** selects 11–21 cells. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
 
-**Egna ledtrådar** reads a local UTF-8 JSON Lines file of up to 8 MB. Each line contains a clue, uppercase answer of 1–21 letters and a positive puzzle count, for example `["provord","MUSIK",2]`. The largest count wins for duplicates. The file stays in page memory. Closing the file or reloading removes the collection. Search events are suppressed while a collection is active. The usual Supabase pattern search still applies to short words on dictionary fallback. Never add personal files to the repository.
+The standalone build retains **Egna ledtrådar** for local testing. Files stay in memory and disappear when closed or on reload. The web app requires no file. Keep personal files outside Git.
