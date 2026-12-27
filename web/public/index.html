@@ -25,7 +25,13 @@
     <form autocomplete="off">
       <fieldset>
         <legend>Hur många rutor har ordet?</legend>
-        <div id="lengths"></div>
+        <div id="lengths">
+          <div class="extra">
+            <select id="extra" aria-label="Fler rutor, 11 till 21">
+              <option value="0" disabled selected>11+</option>
+            </select>
+          </div>
+        </div>
       </fieldset>
       <fieldset class="pattern" aria-describedby="hint">
         <legend>Fyll i bokstäverna du har</legend>
@@ -60,15 +66,22 @@
       <button data-clue="stup">STUP</button>
       <button data-clue="kika">KIKA</button>
     </div>
+    <details id="personal">
+      <summary>Egna ledtrådar</summary>
+      <p>Öppna en fil från Kryssklart (.jsonl). Den läses bara i den här fliken och försvinner när du laddar om sidan. Svaren från filen visas först, med antal kryss.</p>
+      <input type="file" id="collection" accept=".jsonl" aria-label="Välj ledtrådsfil">
+      <button type="button" class="text-button" id="forget" hidden>Stäng filen</button>
+      <p id="file-status" role="status"></p>
+    </details>
     <details id="credits" hidden>
       <summary>Om ordlistan och statistik</summary>
-      <p>Vi har valt ut ord på 1–10 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och hur vanliga de är. En del namn, förkortningar och nyare ord saknas.</p>
+      <p>Vi har valt ut ord på 1–21 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och hur vanliga de är. En del namn, förkortningar och nyare ord saknas.</p>
       <p>Ordformer från <a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och frekvenser från <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025). Båda distribueras av Språkbanken under <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</p>
       <p>Ledtrådar slås upp i webbläsaren med hjälp av <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a> (Viggo Kann, KTH). Vi har valt ut och sorterat svar ur ordlistan och lagt till några egna ledtrådar. Namn kan förekomma bland ledtrådssvaren även om de saknas i ordlistan.</p>
       <p>Vi har också lagt till egna korsordsfrågor och fakta om geografi, kultur och grundämnen från <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata (CC0)</a>. Svenska ordförklaringar från <a href="https://folkets-lexikon.csc.kth.se/folkets/om.html">Folkets lexikon</a> (KTH och bidragsgivare, 2024) har valts ut, normaliserats och gjorts sökbara i omvänd riktning. Både originalet och vår bearbetning av ordförklaringarna omfattas av <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</p>
       <p>Uppgifter om pristagare kommer från <a href="https://www.nobelprize.org/about/developer-zone-2/">NobelPrize.org</a> (CC0). Korta definitioner från <a href="https://sv.wiktionary.org/">svenska Wiktionarys bidragsgivare</a> har valts ut, normaliserats och vänts till ledtrådar. Både originalet och vår bearbetning av dessa definitioner omfattas av <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>. Automatiskt framtagna förslag kan vara ofullständiga eller felaktiga.</p>
       <p id="wiki-links" hidden></p>
-      <p class="online">Vid sökning i hela ordlistan skickas bokstavsmönstret till Supabase. Ledtråden stannar i din webbläsare.</p>
+      <p class="online">Vid ordlistesökning på 1–10 rutor skickas bokstavsmönstret till Supabase. Längre ord söks lokalt. Ledtrådar och egna filer stannar i din webbläsare.</p>
       <p class="online">Vi mäter sidvisningar och hur sökningen fungerar med Mixpanel i EU. Varje sidladdning får ett nytt slumpmässigt ID. Statistiken innehåller bland annat ordlängd, antal kända bokstäver, antal träffar och svarstid. Vi skickar inga bokstäver eller svar till Mixpanel. Vi respekterar webbläsarens Do Not Track och Global Privacy Control.</p>
     </details>
     <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
