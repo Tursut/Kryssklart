@@ -35,3 +35,7 @@ select public.kryssklart_sok('B?K');
 ```
 
 Each result contains up to twelve words and a total count. The endpoint is public and the app has no per-user rate limit.
+
+## Private crossword data
+
+The [puzzle import runbook](observations/README.md) covers a separate additive migration, validation, review, permissions and withdrawal. Keep this workflow independent of the word-list installation above.
