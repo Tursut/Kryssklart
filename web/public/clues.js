@@ -36,11 +36,7 @@ function readClue(index, key) {
 
 // Use fixed asset URLs only. No search terms, including titles, go into requests.
 export async function findClueIndex(key) {
-  const [base, snapshot] = await Promise.all([
-    dictionaryLookup(key),
-    import('./reviewed.js').catch(() => null)
-  ]);
-  return combineReviewed(key, base, snapshot?.reviewed.get(key));
+  return dictionaryLookup(key);
 }
 
 export function combineReviewed(key, base, reviewedWords) {
