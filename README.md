@@ -1,6 +1,6 @@
 # Kryssklart
 
-Kryssklart helps people solve Swedish crosswords. Choose 1–10 cells, fill in any known letters, optionally enter a clue and press **Hitta svaret** (Find the answer).
+Kryssklart helps people solve Swedish crosswords. Choose 1–21 cells, fill in any known letters, optionally enter a clue and press **Hitta svaret** (Find the answer).
 
 [Open Kryssklart](https://tursut.github.io/Kryssklart/) · [Choose an issue](https://github.com/Tursut/Kryssklart/issues) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
@@ -17,7 +17,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 
 Open [localhost](http://127.0.0.1:3000/), select four cells and type **Gås runt i Mekka** in the **Ledtråd** field. Click **Hitta svaret** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-The local web app uses the public Supabase service for letter searches. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 words. It makes no network requests.
+The local web app uses the public Supabase service for letter searches. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 short words plus the long-word module. It makes no network requests.
 
 ## Project guide
 
@@ -55,7 +55,7 @@ See the [phrase sources](ingestion/fraser/README.md) and [facts and Wiktionary g
 
 ## Word search and data credits
 
-The web app searches 313,912 word forms of 1–10 letters. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
+The web app searches 313,912 word forms of 1–10 letters via Supabase and 520,194 word forms of 11–21 letters in a local module. Select **11+** for longer words. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
 
 Språkbanken provides both sources under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

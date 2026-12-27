@@ -1,3 +1,4 @@
+import { parseCollection, withCollection } from './collection.js';
 import { findClueIndex } from './clues.js';
 import { parsePattern, maxLength, normalizeClue, clueMatches } from './match.js';
 import { search, endpoint } from './search.js';
@@ -5,6 +6,9 @@ import { search, endpoint } from './search.js';
 const $ = selector => document.querySelector(selector);
 const form = $('form');
 const lengths = $('#lengths');
+const extra = $('#extra');
+extra.addEventListener('change', () => resize(Number(extra.value)));
+let collection = null;
 const letters = $('#letters');
 const results = $('#results');
 const examples = $('#examples');
@@ -25,6 +29,7 @@ const statistics = endpoint
   : null;
 
 function track(event, properties) {
+  if (collection) return;
   statistics?.then(send => send?.(event, properties)).catch(() => {});
 }
 
@@ -52,7 +57,16 @@ function edited() {
 
 function resize(n) {
   length = n;
-  lengths.children[n-1].firstElementChild.checked = true;
+  extra.value = n > 10 ? String(n) : '0';
+  if (n <= 10) lengths.children[n-1].firstElementChild.checked = true;
+  else {
+    const checked = lengths.querySelector('input:checked');
+    if (checked) checked.checked = false;
+  }
+  extra.classList.toggle('selected', n > 10);
+  letters.classList.toggle('long', n > 10);
+  letters.style.setProperty('--cols', Math.ceil(n / Math.ceil(n / 10)));
+  $('#hint').textContent = n > 10 ? n + ' rutor · Fortsätt på nästa rad.' : 'Lämna okända rutor tomma.';
   letters.style.setProperty('--n', n);
   fields.forEach((field, index) => {
     const closed = index >= n;
@@ -74,7 +88,7 @@ function goTo(index) {
 function enterText(index, text) {
   const chars = parsePattern(text);
   if (!chars || index + chars.length > maxLength) {
-    notice.textContent = 'Använd A–Ö och ? för tomma rutor. Högst tio rutor ryms.';
+    notice.textContent = 'Använd A–Ö och ? för tomma rutor. Högst 21 rutor ryms.';
     return;
   }
   // Ett helt inklistrat mönster anger även ordlängden.
@@ -113,7 +127,8 @@ for (let index = 0; index < maxLength; index++) {
   const label = document.createElement('label');
   label.innerHTML = '<input type="radio" name="length" value="' + n + '"><span>' + n + '</span>';
   label.firstChild.addEventListener('change', () => resize(n));
-  lengths.append(label);
+  if (n <= 10) lengths.insertBefore(label, extra.parentElement);
+  else extra.add(new Option(String(n), String(n)));
 
   const slot = document.createElement('div');
   slot.className = 'slot';
@@ -182,6 +197,14 @@ function appendWord(word, mask) {
     part.setAttribute('aria-hidden', 'true');
     row.append(part);
   }
+  if (word.length > 10) row.classList.add('wide');
+  const times = activeClue?.counts?.get(word);
+  if (times) {
+    const tag = document.createElement('small');
+    tag.textContent = times.toLocaleString('sv-SE') + ' kryss';
+    row.setAttribute('aria-description', 'Egen fil, ' + tag.textContent);
+    row.append(tag);
+  }
   list.append(row);
 }
 
@@ -220,7 +243,7 @@ function renderHints(hints, mask) {
   showAttribution(hints.words);
   const count = hints.words.length;
   title.textContent = count === 0 ? 'Inget förslag passar rutorna'
-    : count === 1 ? 'Ett troligt svar' : 'Troliga svar';
+    : count === 1 ? 'Ett förslag' : 'Möjliga svar';
   $('#source').textContent = count
     ? 'Passar ledtråden och ' + (mask.some(Boolean) ? 'dina bokstäver.' : 'ordlängden.')
     : hints.lengths.length ? 'Prova en annan ordlängd.' : 'Kontrollera bokstäverna.';
@@ -241,6 +264,12 @@ function revealResults() {
   if (results.getBoundingClientRect().bottom > visibleArea - 16) {
     (list.classList.contains('picks') ? clue : submit).scrollIntoView({block:'start'});
   }
+}
+
+async function searchLong(mask, offset) {
+  const { longWords } = await import('./long-words.js');
+  const words = longWords[mask.length].filter(word => mask.every((c,i) => !c || word[i] === c));
+  return { total: words.length, words: words.slice(offset, offset + 12) };
 }
 
 async function showResults(offset = 0, onlyLetters = false) {
@@ -269,7 +298,7 @@ async function showResults(offset = 0, onlyLetters = false) {
     if (!offset) {
       activeClue = null;
       if (key && !onlyLetters) {
-        const found = await findClueIndex(key);
+        const found = withCollection(key, await findClueIndex(key), collection);
         if (pending !== request) return;
         if (request.signal.aborted) throw new Error('timeout');
         if (found) {
@@ -287,7 +316,9 @@ async function showResults(offset = 0, onlyLetters = false) {
         } else explanation = 'Det gick inte att läsa alla ledtrådar.';
       }
     }
-    const page = await search(mask, offset, request.signal);
+    const page = mask.length > 10
+      ? await searchLong(mask, offset)
+      : await search(mask, offset, request.signal);
     if (pending !== request) return;
     if (!offset) {
       showAttribution([]);
@@ -302,7 +333,7 @@ async function showResults(offset = 0, onlyLetters = false) {
         source.textContent = [explanation, page.total ? 'Visar enbart träffar på rutorna.'
           : 'Kontrollera bokstäverna eller längden.'].filter(Boolean).join(' ');
       } else {
-        source.textContent = !endpoint ? 'Sökning i den begränsade testordlistan.'
+        source.textContent = !endpoint && mask.length <= 10 ? 'Sökning i den begränsade testordlistan.'
           : !page.total ? 'Kontrollera bokstäverna eller lämna fler rutor tomma.'
           : page.total > 100 ? 'Fyll i fler bokstäver för att få färre träffar.'
           : 'Grundformer visas först, sedan böjningar.';
@@ -395,6 +426,35 @@ $('#reset').addEventListener('click', () => {
   track('new_word_started');
   window.scrollTo(0, 0);
 });
+const fileInput = $('#collection');
+function setCollection(next) {
+  collection = next;
+  $('#forget').hidden = !next;
+  $('#file-status').textContent = next
+    ? next.size.toLocaleString('sv-SE') + ' ledtrådar i den här fliken.' : '';
+  fileInput.value = '';
+  updateClue();
+  list.replaceChildren();
+}
+$('#forget').addEventListener('click', () => setCollection(null));
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  fileInput.disabled = true;
+  $('#forget').disabled = true;
+  try {
+    if (file.size > 8000000) throw new Error('För stor fil');
+    setCollection(parseCollection(await file.text()));
+  } catch {
+    fileInput.value = '';
+    $('#file-status').textContent = 'Välj en giltig .jsonl-fil på högst 8 MB.' +
+      (collection ? ' Den tidigare filen används fortfarande.' : '');
+  } finally {
+    fileInput.disabled = false;
+    $('#forget').disabled = false;
+  }
+});
+
 const examplePatterns = { lek: 'S???', stup: '?R??T', kika: 'T??T?' };
 for (const button of examples.querySelectorAll('[data-clue]')) {
   button.addEventListener('click', () => {

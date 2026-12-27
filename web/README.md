@@ -36,3 +36,9 @@ python3 ingestion/export_reviewed.py ../private/reviewed-candidate.js
 ```
 
 Review all changes to public content and required attribution before copying a candidate to web/public/reviewed.js. Check that the view still reflects the latest decisions. Keep originals and private data outside Git. Run unit, index and browser checks, including a known approved clue from the candidate. Verify both the website and offline file. Merge through a reviewed release PR and follow the [deployment guide](../handbook/deployment.md). Regenerate and release again after withdrawals or rights changes. Existing downloaded copies cannot be recalled.
+
+## Long words and personal files
+
+**11+** selects 11–21 cells. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
+
+**Egna ledtrådar** reads a local UTF-8 JSON Lines file of up to 8 MB. Each line contains a clue, uppercase answer of 1–21 letters and a positive puzzle count, for example `["provord","MUSIK",2]`. The largest count wins for duplicates. The file stays in page memory. Closing the file or reloading removes the collection. Search events are suppressed while a collection is active. The usual Supabase pattern search still applies to short words on dictionary fallback. Never add personal files to the repository.

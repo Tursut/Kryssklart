@@ -15,7 +15,8 @@ for (const [file, name] of Object.entries(dictionaries)) {
   lookup = lookup.replace("import('./" + file + ".js')", 'Promise.resolve({' + name + '})');
 }
 const script = [read('words.js'), read('match.js'), ...Object.keys(dictionaries).map(file => read(file + '.js')),
-  lookup, offlineSearch, read('app.js')]
+  lookup, read('collection.js'), read('long-words.js').replace('const longWords =', 'const offlineWords ='), offlineSearch,
+  read('app.js').replace("import('./long-words.js')", 'Promise.resolve({longWords: offlineWords})')]
   .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')
   .replaceAll('mark.svg', svg('mark.svg'))
