@@ -30,6 +30,8 @@ jobs:
         run: npm test
       - name: Kontrollera ledtrådstabeller
         run: node ingestion/fakta/kontroll.mjs
+      - name: Test reviewed snapshot format
+        run: python3 ingestion/test_export_reviewed.py
       - name: Installera låsta testberoenden
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Bygg offlinefil och prova webb och offline i Chrome
