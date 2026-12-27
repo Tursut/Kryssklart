@@ -9,7 +9,7 @@ async function search(mask, offset) {
   return { total: hits.length, words: hits.slice(offset, offset + 12) };
 }
 `;
-const dictionaries = {synlex:'synonyms', phrases:'phrases', definitions:'definitions', facts:'facts', wiktionary:'wiktionary'};
+const dictionaries = {reviewed:'reviewed', synlex:'synonyms', phrases:'phrases', definitions:'definitions', facts:'facts', wiktionary:'wiktionary'};
 let lookup = read('clues.js');
 for (const [file, name] of Object.entries(dictionaries)) {
   lookup = lookup.replace("import('./" + file + ".js')", 'Promise.resolve({' + name + '})');

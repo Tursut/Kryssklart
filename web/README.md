@@ -24,3 +24,15 @@ Run `npm start` from the repository root or use the [local quick start](../READM
 - Use relative paths. Pages serves the site under `/Kryssklart/`. The offline build assembles files explicitly, so test new modules in that build too.
 
 Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` directs web contributors to this guide.
+
+## Reviewed puzzle answers
+
+The local clue lookup combines the optional [reviewed snapshot](public/reviewed.js) with dictionary results. Observed answers come first in descending order of distinct puzzles. Matching still checks word length and every known letter. Clue text never leaves the browser. The empty snapshot is valid while no entries qualify.
+
+The [export tool](../ingestion/export_reviewed.py) requires the private view from [the import change](https://github.com/Tursut/Kryssklart/pull/19). Use a trusted environment with Python 3.11+, psycopg 3 and an owner-approved libpq connection. The exporter only reads normalized clues and answers from the eligible view. It writes a new candidate module outside the repository. It does not publish or include document IDs, frequencies, source files, notes or evidence.
+
+```sh
+python3 ingestion/export_reviewed.py ../private/reviewed-candidate.js
+```
+
+Review all changes to public content and required attribution before copying a candidate to web/public/reviewed.js. Check that the view still reflects the latest decisions. Keep originals and private data outside Git. Run unit, index and browser checks, including a known approved clue from the candidate. Verify both the website and offline file. Merge through a reviewed release PR and follow the [deployment guide](../handbook/deployment.md). Regenerate and release again after withdrawals or rights changes. Existing downloaded copies cannot be recalled.
