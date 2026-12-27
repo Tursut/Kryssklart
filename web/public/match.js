@@ -1,8 +1,8 @@
-export const maxLength = 10;
+export const maxLength = 21;
 
 export function parsePattern(text) {
   const clean = text.normalize('NFC');
-  if (!/^[a-zA-ZåäöÅÄÖ?. _-]{1,10}$/.test(clean)) return null;
+  if (!/^[a-zA-ZåäöÅÄÖ?. _-]{1,21}$/.test(clean)) return null;
   return Array.from(clean.toLocaleUpperCase('sv-SE'), char => /[?. _-]/.test(char) ? '' : char);
 }
 

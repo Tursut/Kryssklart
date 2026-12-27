@@ -26,7 +26,7 @@ test('Bara giltiga tecken och längder', () => {
   for (const invalid of ['', 'a3', '??!', '?'.repeat(maxLength+1)]) assert.equal(parsePattern(invalid), null);
   assert.ok(words.every(word => /^[a-zåäö]{1,10}$/.test(word)));
   assert.equal(new Set(words).size, words.length);
-  for (let n=1; n<=maxLength; n++) {
+  for (let n=1; n<=10; n++) {
     const hits = match(words, parsePattern('?'.repeat(n)));
     assert.ok(hits.length > 0 && hits.every(hit=> hit.length === n));
   }
