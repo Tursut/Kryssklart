@@ -36,6 +36,21 @@ function readClue(index, key) {
 
 // Use fixed asset URLs only. No search terms, including titles, go into requests.
 export async function findClueIndex(key) {
+  const [base, snapshot] = await Promise.all([
+    dictionaryLookup(key),
+    import('./reviewed.js').catch(() => null)
+  ]);
+  return combineReviewed(key, base, snapshot?.reviewed.get(key));
+}
+
+export function combineReviewed(key, base, reviewedWords) {
+  if (!reviewedWords) return base;
+  const previous = readClue(base?.index, key);
+  const words = new Set([reviewedWords, previous].filter(Boolean).join(' ').split(' '));
+  return { ...base, index: { [key]: [...words].join(' ') } };
+}
+
+async function dictionaryLookup(key) {
   const multi = key.includes(' ');
   let incomplete = false;
   if (multi) {
