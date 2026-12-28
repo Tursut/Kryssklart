@@ -185,8 +185,9 @@ async function check(width, offline) {
     };
     assert.equal(await page.locator(".panel").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(220, 242, 255)");
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    assert.equal(await query.getAttribute('placeholder'), 'T.ex. mycket fin');
     assert.deepEqual(await page.locator('.samples button').allTextContents(),
-      ['SNABB', 'STÖRANDE LJUD', 'INTE RAK']);
+      ['SNABB', 'MYCKET FIN', 'VISA VÄGEN']);
     const checkShuffle = async (phraseCount) => {
       const samples = page.locator('.samples button');
       const before = await samples.allTextContents();
