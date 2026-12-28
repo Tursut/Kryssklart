@@ -45,10 +45,44 @@ const mask = letterCells($('#mask'), {
   onSubmit: () => $('#total').focus()
 });
 
-function animateOnce(element) {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) element.classList.add('animate');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const sun = $('.sun');
+const gestures = ['blink', 'rays', 'tilt', 'smile'];
+let sunTimer;
+let lastGesture;
+let lastPeek = -Infinity;
+
+function moveSun() {
+  const rect = sun.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > innerHeight || performance.now() - lastPeek < 2000) return;
+  const choices = gestures.filter(gesture => gesture !== lastGesture);
+  lastGesture = choices[Math.floor(Math.random() * choices.length)];
+  sun.dataset.motion = lastGesture;
 }
-for (const element of [$('.sun'), $('#shuffle svg')]) {
+
+function scheduleSun() {
+  clearInterval(sunTimer);
+  if (document.hidden || reducedMotion.matches) {
+    delete sun.dataset.motion;
+    sun.classList.remove('animate');
+    return;
+  }
+  sunTimer = setInterval(moveSun, 30_000);
+}
+document.addEventListener('visibilitychange', scheduleSun);
+reducedMotion.addEventListener('change', scheduleSun);
+scheduleSun();
+
+function animateOnce(element) {
+  if (reducedMotion.matches || document.hidden) return;
+  if (element === sun) {
+    if (sun.getAnimations({ subtree: true }).length) return;
+    delete sun.dataset.motion;
+    lastPeek = performance.now();
+  }
+  element.classList.add('animate');
+}
+for (const element of [sun, $('#shuffle svg')]) {
   const stop = (event) => {
     if (event.target === element) element.classList.remove('animate');
   };
@@ -66,7 +100,7 @@ function choose(next, manual = true) {
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
   });
   if (manual) {
-    animateOnce($('.sun'));
+    animateOnce(sun);
     track('search_mode_changed', { search_mode: mode });
     render();
     if (mode === 'letters' && !results.letters && pattern.values().some(Boolean)) schedulePreview();
@@ -269,7 +303,6 @@ function examples(shuffle = false) {
 $('#shuffle').onclick = () => {
   examples(true);
   animateOnce($('#shuffle svg'));
-  animateOnce($('.sun'));
 };
 
 function showGroups(items, animate) {
@@ -397,7 +430,6 @@ async function runSearch(source, offset = 0) {
     if (source !== 'preview' || offset) track(event, { ...context, ...props });
   };
   if (!offset) {
-    if (source !== 'preview') animateOnce($('.sun'));
     measure('search_submitted');
     results[mode] = null;
     render();
