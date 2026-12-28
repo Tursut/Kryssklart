@@ -434,7 +434,6 @@ async function runSearch(source, offset = 0) {
 }
 more.onclick = () => runSearch(results.letters.source, results.letters.words.length);
 $('#personal').hidden = Boolean(endpoint);
-$('.online').hidden = !endpoint;
 const fileInput = $('#collection');
 function setCollection(next) {
   collection = next;

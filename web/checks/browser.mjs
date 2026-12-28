@@ -91,7 +91,7 @@ async function check(width, offline) {
       assert.ok(footer.y >= main.y + main.height - 1);
     };
     assert.ok((await page.locator('footer').boundingBox()).y >= 800);
-    assert.equal(await page.isVisible('footer .online'), !offline);
+    assert.equal(await page.locator('footer summary:visible').count(), offline ? 2 : 1);
     const credits = page.locator('#credits summary');
     await credits.focus();
     await page.keyboard.press('Enter');
