@@ -1,6 +1,6 @@
 # Kryssklart
 
-Kryssklart helps people solve Swedish crosswords. Choose 1–21 cells, fill in any known letters, optionally enter a clue and press **Hitta svaret** (Find the answer).
+Kryssklart helps people solve Swedish crosswords. Search **Ledtråd** for answers of any length or **Bokstäver** for words matching a pattern.
 
 [Open Kryssklart](https://tursut.github.io/Kryssklart/) · [Choose an issue](https://github.com/Tursut/Kryssklart/issues) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
@@ -15,7 +15,7 @@ npm test
 python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 ```
 
-Open [localhost](http://127.0.0.1:3000/), select four cells and type **Gås runt i Mekka** in the **Ledtråd** field. Click **Hitta svaret** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
+Open [localhost](http://127.0.0.1:3000/), type **Gås runt i Mekka** in the **Ledtråd** field. Click **Sök** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
 The web app uses Supabase for short word searches and reviewed clues. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the local clue dictionaries and a smaller test dictionary of 1,208 short words plus the long-word module. It makes no network requests.
 
@@ -40,14 +40,14 @@ The [web app](web/README.md), [database](database/README.md) and [ingestion tool
 - The grid starts with five cells. Shortening a word clears positions beyond the new length.
 - Type in any cell. Use a space or question mark to skip an unknown letter. Use arrow keys to move. Backspace in an empty cell moves to the previous one.
 - Paste a pattern such as `A?G??` in the first cell to set the length automatically. A period, underscore or hyphen also represents an unknown letter.
-- Press Enter to search. With no letters filled in, the app shows a sample of words of that length. Letter results appear in pages of twelve. Green highlights mark known positions.
+- After a 450 ms pause the app previews matches for a nonempty pattern. Press Enter or **Sök ord** to search immediately. With no letters filled in, the app shows a sample of words of that length. Letter results appear in pages of twelve. Select a result to look it up as a clue.
 - **Nytt ord** (New word) clears the clue and restores five empty cells.
 
 ## Clue search
 
-A clue can be a word or a phrase. Every suggestion must match both the length and the known letters. Editing letters after a search updates clue suggestions locally. Try **LEK** with four cells and S first. Both SPEL and SKOJ fit. Add P in the second cell to leave SPEL.
+Enter a word or phrase and press **Sök**. Results are grouped by length. Within each group, answers found in more distinct puzzles appear first. Counts stay internal. Use **Filtrera** to narrow results locally by length and known letters. Try **LEK**, four letters and S first. Both SPEL and SKOJ fit. Add P in the second cell to leave SPEL.
 
-The browser loads static files on demand. It sends a SHA-256 digest of the normalized clue to Supabase on submission. A matching answer shows its distinct puzzle count. This repeatable key is recognizable to anyone with the same clue. Mixpanel receives no search key or text. If a clue is unknown, the app explains that it is showing letter matches. If a known clue needs a different length, it suggests lengths that preserve the letters already entered. **Sök enbart i ordlistan** searches by letters alone. Some proper names, including KABA, are available only in the clue index.
+The browser loads static files on demand. On submission it sends only a SHA-256 digest of the normalized clue to Supabase. Anyone with the same clue can reproduce the key. If the service fails, a notice explains reduced coverage. Use **Bokstäver** to look for other words. Switching tabs preserves each search. Selecting an answer opens **Ledtråd** and starts an unfiltered search for that word.
 
 The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
@@ -55,7 +55,7 @@ See the [phrase sources](ingestion/fraser/README.md) and [facts and Wiktionary g
 
 ## Word search and data credits
 
-The web app searches 313,912 word forms of 1–10 letters via Supabase and 520,194 word forms of 11–21 letters in a local module. Select **11+** for longer words. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
+The web app searches 313,912 word forms of 1–10 letters via Supabase and 520,194 word forms of 11–21 letters in a local module. Select **10+** for lengths 10–21. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
 
 Språkbanken provides both sources under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
@@ -66,7 +66,7 @@ The [database guide](database/README.md) covers import and verification. The web
 
 ## Search analytics
 
-The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines seven events. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
+The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines nine events. The search funnel counts explicit searches, including answer clicks. Automatic previews and filter edits stay outside the funnel. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
 
 To estimate the percentage of non-example searches that show at least one result in Mixpanel Insights, use **total events** over the same period and filter both series by `is_example = false`.
 

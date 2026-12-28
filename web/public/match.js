@@ -33,3 +33,12 @@ export function clueMatches(index, key, mask) {
   }
   return { words, known: candidates.length > 0, lengths: [...lengths].sort((a,b) => a-b) };
 }
+
+// Counts are internal. Tie-break in Swedish alphabetical order within each length.
+export function rankedAnswers(found, key) {
+  const text = found?.index && Object.hasOwn(found.index, key) ? found.index[key] : '';
+  const count = word => found?.counts?.get(word) || 0;
+  const compare = new Intl.Collator('sv').compare;
+  return [...new Set(text.split(' ').filter(word => /^[A-ZÅÄÖ]{1,21}$/.test(word)))]
+    .sort((a,b) => a.length - b.length || count(b) - count(a) || compare(a,b));
+}
