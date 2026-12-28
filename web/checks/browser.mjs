@@ -16,12 +16,21 @@ async function check(width, offline) {
     reducedMotion: 'reduce'
   });
   const errors = [];
+  let lookups = 0;
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(5000);
 
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
   await page.route('**/*', async route => {
     const url = route.request().url();
+    if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_ledtrad')) {
+      const body = route.request().postDataJSON();
+      assert.deepEqual(Object.keys(body), ['nyckel']);
+      assert.match(body.nyckel, /^[a-f0-9]{64}$/);
+      lookups++;
+      if (lookups === 1) return route.fulfill({ status: 503, body: '' });
+      return route.fulfill({ json: [{answer:'MUSIK', puzzles:2}] });
+    }
     if (!offline && url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
       if (/^[\w.-]+\.(html|css|js|svg)$/.test(file)) {
@@ -59,15 +68,23 @@ async function check(width, offline) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.locator('#reset').click();
     assert.equal(await page.locator('#extra').inputValue(), '0');
-    await page.locator('#personal summary').click();
-    await page.locator('#collection').setInputFiles({
-      name: 'sample.jsonl', mimeType: 'text/plain', buffer: Buffer.from('["provord","MUSIK",2]')
-    });
-    await page.locator('#forget').waitFor();
+    if (offline) {
+      await page.locator('#personal summary').click();
+      await page.locator('#collection').setInputFiles({
+        name: 'sample.jsonl', mimeType: 'text/plain', buffer: Buffer.from('["provord","MUSIK",2]')
+      });
+      await page.locator('#forget').waitFor();
+    } else {
+      assert.equal(await page.locator('#personal').isHidden(), true);
+    }
     await page.locator('#clue').fill('Provord');
     await page.locator('.search').click();
     await page.locator('li[aria-label="MUSIK"] small').waitFor();
-    await page.locator('#forget').click();
+    assert.equal(await page.locator('li[aria-label="MUSIK"] small').textContent(), '2 kryss');
+    await page.locator('#letters input').first().fill('X');
+    assert.equal(await page.locator('#results li').count(), 0);
+    assert.equal(lookups, offline ? 0 : 2);
+    await page.locator(offline ? '#forget' : '#reset').click();
     assert.equal(await page.locator('#results').isHidden(), true);
     assert.deepEqual(errors, []);
   } finally {

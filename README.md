@@ -17,7 +17,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 
 Open [localhost](http://127.0.0.1:3000/), select four cells and type **Gås runt i Mekka** in the **Ledtråd** field. Click **Hitta svaret** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-The local web app uses the public Supabase service for letter searches. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the full clue index and a smaller test dictionary of 1,208 short words plus the long-word module. It makes no network requests.
+The web app uses Supabase for short word searches and reviewed clues. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the local clue dictionaries and a smaller test dictionary of 1,208 short words plus the long-word module. It makes no network requests.
 
 ## Project guide
 
@@ -47,7 +47,7 @@ The [web app](web/README.md), [database](database/README.md) and [ingestion tool
 
 A clue can be a word or a phrase. Every suggestion must match both the length and the known letters. Editing letters after a search updates clue suggestions locally. Try **LEK** with four cells and S first. Both SPEL and SKOJ fit. Add P in the second cell to leave SPEL.
 
-The browser loads static files on demand. It keeps clue text and suggested answers out of requests to Supabase and Mixpanel. If a clue is unknown, the app explains that it is showing letter matches. If a known clue needs a different length, it suggests lengths that preserve the letters already entered. **Sök enbart i ordlistan** searches by letters alone. Some proper names, including KABA, are available only in the clue index.
+The browser loads static files on demand. It sends a SHA-256 digest of the normalized clue to Supabase on submission. A matching answer shows its distinct puzzle count. This repeatable key is recognizable to anyone with the same clue. Mixpanel receives no search key or text. If a clue is unknown, the app explains that it is showing letter matches. If a known clue needs a different length, it suggests lengths that preserve the letters already entered. **Sök enbart i ordlistan** searches by letters alone. Some proper names, including KABA, are available only in the clue index.
 
 The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
