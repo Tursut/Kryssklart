@@ -69,3 +69,7 @@ reactions without replacement. Five activations within 1.5 seconds interrupt
 the current trick and make the sun sulk. Other taps during a trick count
 towards the shortcut without queuing effects. Reduced motion disables tricks.
 Keep the native touch highlight transparent on the sun and preserve visible keyboard focus.
+
+### Answer boundaries
+
+Accept a complete single word of 1–21 Swedish letters per answer. Reject invalid personal and remote rows before packing answers into space-delimited indexes. Spaces in those indexes separate distinct answers. Keep multiword clues intact, omit the clue itself from its results and deduplicate answers across sources. Only [reviewed synonym pairs](../ingestion/words/README.md#reviewed-reverse-synonyms) generate extra reverse links.

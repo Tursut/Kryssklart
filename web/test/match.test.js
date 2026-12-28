@@ -41,3 +41,8 @@ test('Rank each length by distinct puzzle count without exposing counts', () => 
   assert.deepEqual(rankedAnswers(found,'constructor'),[]);
   assert.deepEqual(rankedAnswers(null,'okänd'),[]);
 });
+
+test('Skip the clue itself, duplicate answers and invalid tokens', () => {
+  assert.deepEqual(rankedAnswers({ index: { snabb: 'SNABB RASK RASK A-B A\tB' } }, 'snabb'), ['RASK']);
+  assert.deepEqual(match(['A B', 'A-B', 'BOK'], parsePattern('???')), ['BOK']);
+});
