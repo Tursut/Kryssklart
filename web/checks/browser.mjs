@@ -1,3 +1,4 @@
+import { checkStatistics } from './statistics.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -5,9 +6,9 @@ import { chromium } from 'playwright-core';
 
 const base = 'http://127.0.0.1/Kryssklart/';
 const html = await readFile('Kryssklart.html', 'utf8');
-const browser = await chromium.launch(process.env.CHROME_PATH
-  ? { executablePath: process.env.CHROME_PATH }
-  : { channel: 'chrome' });
+const browser = await chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
+);
 
 async function check(width, offline) {
   const page = await browser.newPage({
@@ -17,11 +18,11 @@ async function check(width, offline) {
   });
   const errors = [];
   let lookups = 0;
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   page.setDefaultTimeout(5000);
 
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
-  await page.route('**/*', async route => {
+  await page.route('**/*', async (route) => {
     const url = route.request().url();
     if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_ledtrad')) {
       const body = route.request().postDataJSON();
@@ -29,11 +30,26 @@ async function check(width, offline) {
       assert.match(body.nyckel, /^[a-f0-9]{64}$/);
       lookups++;
       if (lookups === 1) return route.fulfill({ status: 503, body: '' });
-      return route.fulfill({ json: [{answer:'MUSIK', puzzles:2}] });
+      return route.fulfill({
+        json:
+          lookups === 2
+            ? [
+                { answer: 'MUSIK', puzzles: 2 },
+                { answer: 'NOT', puzzles: 1 },
+                { answer: 'TON', puzzles: 4 }
+              ]
+            : []
+      });
+    }
+    if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_sok')) {
+      const { monster } = route.request().postDataJSON();
+      if (monster === 'B?K') return route.fulfill({ json: { total: 1, words: ['BOK'] } });
+      if (monster === 'ZZZZZ') return route.fulfill({ json: { total: 0, words: [] } });
+      return route.fulfill({ status: 503, body: '' });
     }
     if (!offline && url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
-      if (/^[\w.-]+\.(html|css|js|svg)$/.test(file)) {
+      if (/^[\w.-]+\.(html|css|js|svg|woff2)$/.test(file)) {
         return route.fulfill({ path: join('web', 'public', file) });
       }
     }
@@ -50,42 +66,123 @@ async function check(width, offline) {
       await page.goto(base);
     }
 
-    await page.locator('#lengths label').nth(3).click();
-    await page.locator('#clue').fill('Gås runt i Mekka');
-    await page.getByRole('button', { name: 'Hitta svaret' }).click();
-    await page.locator('#results li[aria-label="KABA"]').waitFor();
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const checkWidth = async () =>
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const query = page.locator('#query');
+    const words = page.locator('#groups button');
+    const cells = page.locator('#pattern input');
+    const chooseLength = (n) => page.click('[data-length="' + n + '"]');
+    const filterLength = (n) => page.click('#options button[aria-label="' + n + ' bokstäver"]');
+    const center = async (selector) => {
+      const delta = await page
+        .locator(selector)
+        .first()
+        .evaluate((row) => {
+          const first = row.firstElementChild.getBoundingClientRect();
+          const last = row.lastElementChild.getBoundingClientRect();
+          return Math.abs(first.left + last.right - innerWidth);
+        });
+      assert.ok(delta < 2, selector + ' off center by ' + delta / 2);
+    };
+    assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    await query.fill('Gås runt i Mekka');
+    assert.equal(await query.inputValue(), 'GÅS RUNT I MEKKA');
+    await page.click('#search');
+    await words.filter({ hasText: 'KABA' }).waitFor();
+    if (!offline) assert.match(await page.textContent('#notice'), /lexikonet/);
+    await center('.items');
+    await checkWidth();
+    await page.click('#reset');
+    assert.equal(await query.inputValue(), '');
+    assert.equal(await page.isHidden('#answers'), true);
 
-    await page.getByRole('button', { name: 'Nytt ord' }).click();
-    assert.equal(await page.locator('#clue').inputValue(), '');
-    const slots = page.locator('#letters input:enabled');
-    assert.deepEqual(await slots.evaluateAll(inputs => inputs.map(i => i.value)), Array(5).fill(''));
-    assert.equal(await page.locator('#results').isHidden(), true);
-    await page.locator('#extra').selectOption('21');
-    await page.locator('.search').click();
-    await page.locator('#results li').first().waitFor();
-    assert.equal((await page.locator('#results li').first().textContent()).length, 21);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await page.locator('#reset').click();
-    assert.equal(await page.locator('#extra').inputValue(), '0');
     if (offline) {
       await page.locator('#personal summary').click();
       await page.locator('#collection').setInputFiles({
-        name: 'sample.jsonl', mimeType: 'text/plain', buffer: Buffer.from('["provord","MUSIK",2]')
+        name: 'sample.jsonl',
+        mimeType: 'text/plain',
+        buffer: Buffer.from(
+          ['MUSIK', 'NOT', 'TON'].map((w, i) => JSON.stringify(['provord', w, [2, 1, 4][i]])).join('\n')
+        )
       });
       await page.locator('#forget').waitFor();
-    } else {
-      assert.equal(await page.locator('#personal').isHidden(), true);
-    }
-    await page.locator('#clue').fill('Provord');
-    await page.locator('.search').click();
-    await page.locator('li[aria-label="MUSIK"] small').waitFor();
-    assert.equal(await page.locator('li[aria-label="MUSIK"] small').textContent(), '2 kryss');
-    await page.locator('#letters input').first().fill('X');
-    assert.equal(await page.locator('#results li').count(), 0);
+    } else assert.equal(await page.locator('#personal').isHidden(), true);
+
+    await query.fill('Provord');
+    await query.press('Enter');
+    await words.first().waitFor();
+    assert.deepEqual(await words.allTextContents(), ['TON', 'NOT', 'MUSIK']);
+    assert.doesNotMatch(await page.innerText('#answers'), /kryss/i);
+    await page.click('#filter');
+    await filterLength(3);
+    await page.keyboard.type('X');
+    assert.equal(await words.count(), 0);
+    await page.keyboard.press('Home');
+    await page.keyboard.type('N');
+    assert.deepEqual(await words.allTextContents(), ['NOT']);
     assert.equal(lookups, offline ? 0 : 2);
+
+    await page.click('#t1');
+    assert.equal(await cells.count(), 5);
+    await chooseLength(3);
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    assert.ok(
+      await page.evaluate(() => {
+        document.querySelector('[data-length="8"]').click();
+        return document.querySelector('#pattern').getAnimations({ subtree: true }).length;
+      })
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await cells.last().fill('X');
+    await chooseLength(3);
+    await chooseLength(8);
+    assert.equal(await cells.last().inputValue(), '');
+    await cells.first().fill('B?K');
+    await words.filter({ hasText: 'BOK' }).waitFor();
+    await center('#pattern');
+    await page.click('#t0');
+    assert.deepEqual(await words.allTextContents(), ['NOT']);
+    await page.click('#t1');
+    await words.filter({ hasText: 'BOK' }).click();
+    assert.equal(await query.inputValue(), 'BOK');
+    await words.filter({ hasText: 'SKRIFT' }).waitFor();
+    assert.equal(await page.isHidden('#filters'), true);
+    await page.click('#reset');
+    await page.click('#t1');
+    assert.deepEqual(await cells.evaluateAll((inputs) => inputs.map((i) => i.value)), Array(5).fill(''));
+    await cells.first().fill('ZZZZZ');
+    await page.click('#findWords');
+    await page.locator('.empty').waitFor();
+    if (!offline) {
+      await cells.first().fill('XXX');
+      await page.click('#findWords');
+      await page.locator('#notice').filter({ hasText: 'Det gick inte' }).waitFor();
+      assert.equal(await page.isHidden('#answers'), true);
+    }
+    await page.click('#clean');
+    await page.click('#expand');
+    await chooseLength(10);
+    await page.keyboard.type('KANELBULLE');
+    await checkWidth();
+    await page.click('#clean');
+    await page.click('#expand');
+    await chooseLength(21);
+    await page.click('#findWords');
+    await words.first().waitFor();
+    assert.equal((await words.first().textContent()).length, 21);
+    await checkWidth();
+    await page.click('#showMore');
+    await words.nth(12).waitFor();
+    await page.click('#reset');
+    await page.click('#t0');
+    await query.fill('Snabb');
+    await page.click('#search');
+    await words.filter({ hasText: 'FORT' }).click();
+    await page.getByRole('button', { name: 'SNABB – sök som ledtråd' }).waitFor();
+    assert.equal(await query.inputValue(), 'FORT');
     await page.locator(offline ? '#forget' : '#reset').click();
-    assert.equal(await page.locator('#results').isHidden(), true);
+    assert.equal(await page.isHidden('#answers'), true);
     assert.deepEqual(errors, []);
   } finally {
     await page.context().close();
@@ -93,6 +190,7 @@ async function check(width, offline) {
 }
 
 try {
+  await checkStatistics(browser);
   for (const width of [360, 1280]) {
     await check(width, false);
     await check(width, true);
