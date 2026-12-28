@@ -259,7 +259,7 @@ $('#reset').onclick = () => {
 };
 
 const singleWords = ['SNABB', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA'];
-const phraseExamples = ['STÖRANDE LJUD', 'INTE RAK', 'BRIST PÅ ORDNING', 'GÖRA NARR AV',
+const phraseExamples = ['MYCKET FIN', 'VISA VÄGEN', 'KLARA AV', 'GÅ VIDARE',
   'BEGE SIG', 'NÅ MÅLET', 'PÅ MOMANGEN'];
 const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B?T',
   'D?G', '?US', 'B?L', 'L?S', '?ST', 'R?S', 'T?K'];
