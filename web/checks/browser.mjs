@@ -10,6 +10,25 @@ const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
 );
 
+async function checkClouds(page) {
+  const clouds = page.locator('.cloud');
+  assert.equal(await clouds.count(), 3);
+  assert.ok(await clouds.evaluateAll(nodes => nodes.every(cloud => {
+    const animation = cloud.getAnimations()[0];
+    const sky = cloud.parentElement.getBoundingClientRect();
+    const { delay, duration } = animation.effect.getTiming();
+    // Sample just inside the loop boundaries to catch a visible jump on restart.
+    animation.currentTime = duration + 1 + delay;
+    const start = cloud.getBoundingClientRect().right;
+    animation.currentTime = duration - 1 + delay;
+    const end = cloud.getBoundingClientRect().left;
+    animation.currentTime = duration * 1.5 + delay;
+    return start <= sky.left + 1 && end >= sky.right - 1 &&
+      getComputedStyle(cloud).pointerEvents === 'none';
+  })));
+  await page.locator('.sun-button').click({ trial: true });
+}
+
 async function checkSun(page) {
   const sun = page.locator('.sun');
   const active = () => sun.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
@@ -182,6 +201,7 @@ async function check(width, offline) {
     await checkShuffle();
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await checkClouds(page);
     assert.ok(await page.evaluate(() => {
       document.querySelector('#t0').click();
       return document.querySelector('.sun').getAnimations().some(a => a.animationName === 'peek');
