@@ -132,21 +132,16 @@ h1,
 .line,
 .field,
 .bottom,
-.meta,
-.subHead,
 .letterHeading,
 .items,
 .word,
 .sizes,
-#options,
 .samples {
   display: flex;
   align-items: center;
 }
 header,
 .bottom,
-.meta,
-.subHead,
 .letterHeading {
   justify-content: space-between;
 }
@@ -166,7 +161,6 @@ h1 span,
   margin-right: 9px;
 }
 #reset,
-#filter,
 #showMore {
   border: 1px solid var(--line);
   border-radius: 32px;
@@ -259,7 +253,17 @@ h1 span,
 .output {
   padding: 0 clamp(14px, 4.5vw, 30px) 12px;
 }
-.meta {
+#clueStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#total {
+  display: flex;
+  align-items: center;
   margin-top: 24px;
   min-height: 38px;
 }
@@ -269,19 +273,13 @@ h2 {
   letter-spacing: -0.9px;
   font-weight: 780;
 }
-#filter[aria-expanded='true'],
-#filter.applied {
-  background: var(--accent);
-  color: var(--paper);
-  border-color: var(--accent);
-}
 .set {
   margin-top: 18px;
 }
 .set + .set {
   margin-top: 21px;
 }
-.set h3 {
+.set :is(h2, h3) {
   justify-content: center;
   display: flex;
   align-items: center;
@@ -292,8 +290,8 @@ h2 {
   color: var(--muted);
   margin: 0 0 10px;
 }
-.set h3:before,
-.set h3:after {
+.set :is(h2, h3):before,
+.set :is(h2, h3):after {
   content: '';
   height: 1px;
   background: #c7e9de;
@@ -330,36 +328,15 @@ h2 {
 .samples button {
   text-transform: uppercase;
   letter-spacing: 0.4px;
-}
-#filters {
-  margin-top: 15px;
-  padding: 16px 18px 19px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 19px;
-}
-#options {
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-#options button,
-.samples button {
   min-width: 40px;
   padding: 0 12px;
   border-radius: 32px;
-  border: 1px solid var(--line);
-  min-height: 39px;
-  background: var(--paper);
   font-size: 15px;
-}
-.samples button {
   min-height: 42px;
   background: var(--soft);
-  border-color: #b1e4d1;
+  border: 1px solid #b1e4d1;
   color: #005947;
 }
-#options [aria-pressed='true'],
 .sizes button[aria-pressed='true'] {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -369,15 +346,6 @@ h2 {
   background: var(--accent);
   border-color: var(--accent);
 }
-.subHead h3,
-.small {
-  font-size: 15px;
-  font-weight: 660;
-}
-#known {
-  margin-top: 15px;
-}
-#undo,
 #clean {
   font-size: 14px;
   min-height: 30px;
@@ -421,9 +389,6 @@ h2 {
 #clean {
   position: absolute;
   right: 0;
-}
-#known {
-  text-align: center;
 }
 .cells {
   --gap: 7px;
@@ -510,9 +475,7 @@ h2 {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  #filter[aria-expanded='false']:not(.applied):hover,
-  #showMore:hover,
-  #options button[aria-pressed='false']:hover {
+  #showMore:hover {
     background: var(--soft);
     color: var(--ink);
   }
@@ -560,7 +523,7 @@ h2 {
   .line {
     gap: 8px;
   }
-  .meta {
+  #total {
     margin-top: 18px;
   }
   h2 {
@@ -588,9 +551,6 @@ h2 {
   .cells input {
     height: 50px;
     font-size: 21px;
-  }
-  #filters {
-    padding: 12px;
   }
   .items {
     gap: 8px;
@@ -653,13 +613,6 @@ h2 {
   }
 }
 @media (max-width: 640px) {
-  #options {
-    gap: 5px;
-  }
-  #options button {
-    min-width: 36px;
-    padding: 0 9px;
-  }
   .cells.wide input {
     border-radius: 7px;
     font-size: 19px;
@@ -670,6 +623,23 @@ h2 {
   }
 }
 @media (min-width: 641px) {
+  .set h2 {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 560;
+  }
+  .set + .set:has(h2) {
+    margin-top: 14px;
+  }
+  .set h2 + .items .word {
+    font-size: 18px;
+    font-weight: 720;
+    padding: 9px 18px;
+  }
+  .set:only-child h2 + .items .word:only-child {
+    font-size: 23px;
+    padding: 11px 26px;
+  }
   .cells input {
     height: 56px;
   }

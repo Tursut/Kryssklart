@@ -41,7 +41,6 @@ export async function checkStatistics(browser) {
   try {
     await page.goto(base + '?utm_source=PRIVATE', { waitUntil: 'networkidle' });
     await page.click('.samples button:first-child');
-    await page.click('#filter');
     await page.locator('.word').filter({ hasText: 'FORT' }).click();
     await page.locator('.word').first().waitFor();
     await page.click('#t1');
@@ -56,7 +55,6 @@ export async function checkStatistics(browser) {
         'example_used',
         'search_submitted',
         'search_results_viewed',
-        'clue_filter_opened',
         'search_submitted',
         'search_results_viewed',
         'search_mode_changed',
@@ -66,11 +64,12 @@ export async function checkStatistics(browser) {
     );
     const props = events.map((e) => e.properties);
     assert.equal(props[2].is_example, true);
-    assert.equal(props[5].search_source, 'answer');
-    assert.equal(props[6].word_length, 0);
-    assert.equal(props[8].search_mode, 'letters');
-    assert.equal(props[8].known_letter_count, 5);
-    assert.equal(props[9].error_type, 'request_failed');
+    assert.ok(props[3].result_count > 0);
+    assert.equal(props[4].search_source, 'answer');
+    assert.equal(props[5].word_length, 0);
+    assert.equal(props[7].search_mode, 'letters');
+    assert.equal(props[7].known_letter_count, 5);
+    assert.equal(props[8].error_type, 'request_failed');
     assert.doesNotMatch(JSON.stringify(props), /PRIVATE|SNABB|FORT|ZZZZZ|nyckel|current_url|referrer/);
     assert.equal(new Set(props.map((p) => p.distinct_id)).size, 1);
     await page.reload({ waitUntil: 'networkidle' });

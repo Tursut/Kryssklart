@@ -43,6 +43,6 @@ The [JSON Schema](clue-observation.v1.schema.json) and [synthetic example](examp
 
 ## Reviewed clue lookup
 
-POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 100 distinct answers of 1–21 letters sorted by distinct puzzle count. Filter lengths and known letters in the browser.
+POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 100 distinct answers of 1–21 letters sorted by distinct puzzle count. Group clue answers by length in the browser. Known letters apply only to the separate word search.
 
 The private permission `public_lookup` permits exact lookups of verified, conflict-free readings. It never qualifies for the legacy static export. New imports still start pending with unknown rights. See the [database upgrade](../database/README.md#reviewed-clue-lookup).

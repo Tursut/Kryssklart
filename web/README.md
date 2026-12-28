@@ -19,7 +19,7 @@ Run `npm start` from the repository root or use the [local quick start](../READM
 
 - Start on **Ledtråd** with no length constraint. Keep clue text uppercase and center the letter cells and answer groups. Users must be able to search by letters alone. Avoid additional required steps.
 - Preserve Swedish characters, keyboard navigation and visible focus. Test ten cells on a narrow screen and check reduced motion.
-- Prefer the latest search over stale responses. Distinguish no results, mismatched lengths and network errors.
+- Prefer the latest search over stale responses. Distinguish empty results from network errors.
 - Edit the dictionary sources and rebuild according to the [source register](../handbook/data-sources.md). Never hand-edit generated tables or the SDK bundle.
 - Use relative paths. Pages serves the site under `/Kryssklart/`. The offline build assembles files explicitly, so test new modules in that build too.
 
@@ -27,11 +27,11 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ## Reviewed puzzle answers
 
-On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Changing individual letters filters the last result locally. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
+On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
 
 ## Long words and personal files
 
-**10+** expands choices 10–21. Short patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews and local filter changes emit no analytics. Cancel pending work on edits, reset and tab changes. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
+**10+** expands choices 10–21. Short patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews emit no analytics. Cancel pending work on edits, reset and tab changes. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
 
 The standalone build retains **Egna ledtrådar** for local testing. Files stay in memory and disappear when closed or on reload. The web app requires no file. Keep personal files outside Git.
 
@@ -52,4 +52,4 @@ the current animation. Start a fresh interval on return.
 Shuffling draws three new examples from a local pool without submitting a query.
 Selecting one uses the existing example search path. Keep the first three examples
 stable for each tab and verify that new suggestions work with the offline dictionaries.
-Respect reduced motion and keep automatic previews and filter edits still.
+Respect reduced motion and keep automatic previews still.
