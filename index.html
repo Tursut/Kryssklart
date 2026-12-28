@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
   </head>
-  <body>
+  <body id="start">
     <main>
       <div class="panel">
         <div class="grid" aria-hidden="true"></div>
@@ -211,79 +211,59 @@
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
     </main>
     <footer>
-      <details id="personal" hidden>
-        <summary>Egna ledtrådar</summary>
-        <p>
-          Öppna en fil från Kryssklart (.jsonl). Den läses bara i den här fliken och försvinner när du laddar
-          om sidan. Svaren från filen prioriteras inom varje ordlängd.
-        </p>
-        <input type="file" id="collection" accept=".jsonl" aria-label="Välj ledtrådsfil" />
-        <button type="button" class="text-button" id="forget" hidden>Stäng filen</button>
-        <p id="file-status" role="status"></p>
-      </details>
-      <details id="credits" hidden>
-        <summary>Om ordlistan och statistik</summary>
-        <p>
-          Tryck på ett svar för att söka vidare med ordet som ledtråd. Du kan klistra in ett mönster som B?K i
-          första bokstavsrutan.
-        </p>
-        <p>
-          Typsnittet DM Sans används enligt
-          <a href="dmsans.txt">SIL Open Font License</a>
-          .
-        </p>
-        <p>
-          Vi har valt ut ord på 1–21 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och
-          hur vanliga de är. En del namn, förkortningar och nyare ord saknas.
-        </p>
-        <p>
-          Ordformer från
-          <a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a>
-          (Språkbanken, 2017) och frekvenser från
-          <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a>
-          (Niklas Zechner, 2025). Båda distribueras av Språkbanken under
-          <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>
-          .
-        </p>
-        <p>
-          Vid ledtrådssökning används bland annat
-          <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a>
-          (Viggo Kann, KTH). Vi har valt ut och sorterat svar ur ordlistan och lagt till några egna ledtrådar.
-          Namn kan förekomma bland ledtrådssvaren även om de saknas i ordlistan.
-        </p>
-        <p>
-          Vi har också lagt till egna korsordsfrågor och fakta om geografi, kultur och grundämnen från
-          <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata (CC0)</a>
-          . Svenska ordförklaringar från
-          <a href="https://folkets-lexikon.csc.kth.se/folkets/om.html">Folkets lexikon</a>
-          (KTH och bidragsgivare, 2024) har valts ut, normaliserats och gjorts sökbara i omvänd riktning. Både
-          originalet och vår bearbetning av ordförklaringarna omfattas av
-          <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>
-          .
-        </p>
-        <p>
-          Uppgifter om pristagare kommer från
-          <a href="https://www.nobelprize.org/about/developer-zone-2/">NobelPrize.org</a>
-          (CC0). Korta definitioner från
-          <a href="https://sv.wiktionary.org/">svenska Wiktionarys bidragsgivare</a>
-          har valts ut, normaliserats och vänts till ledtrådar. Både originalet och vår bearbetning av dessa
-          definitioner omfattas av
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>
-          . Automatiskt framtagna förslag kan vara ofullständiga eller felaktiga.
-        </p>
-        <p id="wiki-links" hidden></p>
-        <p class="online">
-          För 1–10 rutor skickas mönstret till Supabase när du pausar i inmatningen eller trycker på Sök ord.
-          Längre ord söks lokalt. När du söker på en ledtråd skickas en söknyckel (SHA-256) till Supabase.
-          Samma ledtråd ger samma nyckel. Den som känner till en ledtråd kan jämföra dess nyckel.
-        </p>
-        <p class="online">
-          Vi mäter sidvisningar och hur sökningen fungerar med Mixpanel i EU. Varje sidladdning får ett nytt
-          slumpmässigt ID. Statistiken innehåller bland annat sökläge, ordlängd, antal kända bokstäver, antal
-          träffar och svarstid. Vi skickar inga ledtrådar, bokstäver eller svar till Mixpanel. Vi respekterar
-          webbläsarens Do Not Track och Global Privacy Control.
-        </p>
-      </details>
+      <div class="footer-inner">
+        <div class="footer-intro">
+          <section>
+            <h2>Kryssklart</h2>
+            <p>Hjälp med svenska korsord. Sök på en ledtråd eller fyll i de bokstäver du kan.
+              Prova B?K för att hitta BOK. Tryck på ett svar för att söka vidare.</p>
+          </section>
+          <section>
+            <h2>Användningsvillkor</h2>
+            <p>Du får använda Kryssklart för att lösa korsord manuellt.
+              Du får inte använda tjänsten via program eller botar, automatisera sökningar
+              eller hämta innehåll genom webbskrapning.</p>
+          </section>
+        </div>
+        <details id="credits">
+          <summary>Ordlista, källor och licenser</summary>
+          <p>Ordlistan omfattar 1–21 bokstäver. Vi har tagit bort dubbletter och sorterat efter
+            grundform och frekvens. Vissa namn, förkortningar och nya ord saknas.
+            Svarsförslagen kan vara fel. För källmaterialet gäller respektive licens.</p>
+          <ul>
+            <li><a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och
+              <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025).
+              Ordformer och frekvenser från Språkbanken under
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</li>
+            <li>Egna ledtrådar och utvalda, sorterade synonymer från
+              <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a> (Viggo Kann, KTH).</li>
+            <li>Fakta från <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata</a>
+              och uppgifter om pristagare från
+              <a href="https://www.nobelprize.org/about/developer-zone-2/">NobelPrize.org</a> (båda CC0).</li>
+            <li>Ordförklaringar från <a href="https://folkets-lexikon.csc.kth.se/folkets/om.html">Folkets lexikon</a>
+              (KTH och bidragsgivare, 2024) under
+              <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>
+              och definitioner från <a href="https://sv.wiktionary.org/">svenska Wiktionarys bidragsgivare</a>
+              under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>.
+              Vi har valt ut, normaliserat och vänt dem till ledtrådar.
+              Varje licens gäller både originalet och vår bearbetning.</li>
+            <li>Typsnittet DM Sans används enligt <a href="dmsans.txt" download="OFL.txt">SIL Open Font License</a>.</li>
+          </ul>
+          <p id="wiki-links" hidden></p>
+        </details>
+        <details id="personal" hidden>
+          <summary>Egna ledtrådar</summary>
+          <p>
+            Alla sökningar sker lokalt utan statistik. För 1–10 rutor används en begränsad testordlista.
+            Öppna en fil från Kryssklart (.jsonl). Den läses bara i den här fliken och försvinner när du laddar
+            om sidan. Svaren från filen prioriteras inom varje ordlängd.
+          </p>
+          <input type="file" id="collection" accept=".jsonl" aria-label="Välj ledtrådsfil" />
+          <button type="button" class="text-button" id="forget" hidden>Stäng filen</button>
+          <p id="file-status" role="status"></p>
+        </details>
+        <a class="back-to-search" href="#start">Tillbaka till sökningen ↑</a>
+      </div>
     </footer>
   </body>
 </html>
