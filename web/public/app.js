@@ -1,7 +1,7 @@
 import { parseCollection, withCollection } from './collection.js';
 import { findClueIndex } from './clues.js';
 import { letterCells } from './cells.js';
-import { normalizeClue, rankedAnswers, match, maxLength } from './match.js';
+import { normalizeClue, rankedAnswers, maxLength } from './match.js';
 import { search, searchClue, endpoint } from './search.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -13,7 +13,6 @@ const defaultLength = 5;
 const countLabel = (n) => n + (n === 1 ? ' bokstav' : ' bokstäver');
 let collection = null;
 let mode = 'clue';
-let filterOpen = false;
 let pending = null;
 let previewTimer;
 const results = { clue: null, letters: null };
@@ -37,14 +36,6 @@ const pattern = letterCells($('#pattern'), {
   },
   onSubmit: () => $('#letterForm').requestSubmit()
 });
-const mask = letterCells($('#mask'), {
-  onChange: () => render(false),
-  onInvalid: () => {
-    notice.textContent = 'Använd A–Ö och ? inom vald ordlängd.';
-  },
-  onSubmit: () => $('#total').focus()
-});
-
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sun = $('.sun');
 const gestures = ['blink', 'rays', 'tilt', 'smile'];
@@ -179,13 +170,8 @@ $('#letterForm').onsubmit = (e) => {
   runSearch('form');
 };
 
-function clearFilters() {
-  filterOpen = false;
-  mask.resize(0);
-}
 function editClue() {
   stopSearch();
-  clearFilters();
   results.clue = null;
   $('#clear').hidden = !query.value;
   render();
@@ -240,39 +226,6 @@ $('#reset').onclick = () => {
   else query.focus();
 };
 
-function drawFilters() {
-  const show = mode === 'clue' && results.clue?.words.length > 0;
-  const filter = $('#filter');
-  filter.hidden = !show;
-  $('#filters').hidden = !show || !filterOpen;
-  if (!show) return;
-  const n = mask.values().length;
-  filter.setAttribute('aria-expanded', filterOpen);
-  filter.classList.toggle('applied', n > 0);
-  $('#filter span').textContent = n && !filterOpen ? countLabel(n) : 'Filtrera';
-  if (!filterOpen) return;
-  const sizes = new Set(results.clue.words.map((word) => word.length));
-  const options = [0, ...sizes].map((size) => {
-    const option = button(size || 'Alla', () => {
-      if (size !== n) mask.resize(size, true);
-      render();
-      if (size) mask.focus();
-      else $('#options button').focus();
-    });
-    option.setAttribute('aria-pressed', size === n);
-    option.setAttribute('aria-label', size ? countLabel(size) : 'Alla längder');
-    return option;
-  });
-  $('#options').replaceChildren(...options);
-  $('#known').hidden = $('#undo').hidden = !n;
-}
-$('#filter').onclick = () => {
-  filterOpen = !filterOpen;
-  if (filterOpen) track('clue_filter_opened');
-  drawFilters();
-};
-$('#undo').onclick = () => $('#options button').click();
-
 const clueExamples = ['SNABB', 'AVSKY', 'LJUS TID', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA',
   'KATT', 'STUGA', 'SÖT', 'LJUS', 'MJUK', 'RASK', 'SPEL', 'HAV', 'GRÖN', 'KUL'];
 const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B?T',
@@ -315,7 +268,7 @@ function showGroups(items, animate) {
       length = word.length;
       const section = document.createElement('section');
       section.className = 'set';
-      const title = document.createElement('h3');
+      const title = document.createElement(mode === 'letters' ? 'h3' : 'h2');
       title.textContent = countLabel(length);
       row = document.createElement('div');
       row.className = 'items';
@@ -333,7 +286,7 @@ function showGroups(items, animate) {
   }
 }
 
-function render(layout = true, animate = false) {
+function render(animate = false) {
   const result = results[mode];
   const letters = mode === 'letters';
   notice.textContent = result?.warning || '';
@@ -341,26 +294,24 @@ function render(layout = true, animate = false) {
   $('#answers').hidden = !result;
   $('#intro').hidden = !!result || !!pending || (!letters && !!query.value);
   if (!$('#intro').hidden) examples();
-  if (layout) drawFilters();
-  const filter = mask.values();
-  const visible = !result ? [] : letters || !filter.length ? result.words : match(result.words, filter);
-  showAttribution(visible);
+  const words = result?.words ?? [];
+  showAttribution(words);
+  $('#clueStatus').textContent = !letters && result ? words.length.toLocaleString('sv-SE') + ' svar' : '';
   if (!result) {
     $('#groups').replaceChildren();
     return;
   }
-  const total = letters ? result.total : visible.length;
-  $('#total').textContent = total.toLocaleString('sv-SE') + (letters ? ' ord' : ' svar');
-  more.hidden = !letters || visible.length >= total;
-  showGroups(visible, animate);
-  if (!visible.length) {
+  $('#total').hidden = !letters;
+  if (letters) $('#total').textContent = result.total.toLocaleString('sv-SE') + ' ord';
+  more.hidden = !letters || words.length >= result.total;
+  showGroups(words, animate);
+  if (!words.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
+    empty.tabIndex = -1;
     empty.textContent = letters
       ? 'Inget ord passar. Prova att lämna fler rutor tomma.'
-      : filter.length
-        ? 'Inget svar passar. Ändra bokstäverna eller nollställ filtret.'
-        : 'Ingen träff på ledtråden. Prova en annan formulering eller sök på bokstäver.';
+      : 'Ingen träff på ledtråden. Prova en annan formulering eller sök på bokstäver.';
     $('#groups').append(empty);
   }
 }
@@ -462,7 +413,7 @@ async function runSearch(source, offset = 0) {
     if (offset) page.words = previous.words.concat(page.words);
     if (letters && !endpoint && cells.length <= 10) page.warning = 'Sökning i den begränsade testordlistan.';
     results[mode] = { ...page, source };
-    render(true, !offset && source !== 'preview');
+    render(!offset && source !== 'preview');
     const stats = { result_count: page.total, response_time_ms: elapsed() };
     if (offset) {
       measure('more_results_viewed', { ...stats, page_number: 1 + offset / 12 });
@@ -472,9 +423,10 @@ async function runSearch(source, offset = 0) {
     } else {
       measure('search_results_viewed', stats);
       if (source !== 'preview') {
-        $('#total').focus({ preventScroll: true });
-        if ($('#total').getBoundingClientRect().bottom > innerHeight - 65)
-          $('#total').scrollIntoView({ block: 'center' });
+        const target = letters ? $('#total') : $('#groups .word, #groups .empty');
+        target.focus({ preventScroll: true });
+        if (target.getBoundingClientRect().bottom > innerHeight - 65)
+          target.scrollIntoView({ block: 'center' });
       }
     }
   } catch {

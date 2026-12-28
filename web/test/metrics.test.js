@@ -17,7 +17,7 @@ test('Sökstatistiken innehåller aldrig söktext, svar, hänvisningar eller web
 });
 
 test('Automatiska och okända händelser släpps inte igenom', () => {
-  for (const event of ['$mp_click', '$opt_in', 'unexpected']) {
+  for (const event of ['$mp_click', '$opt_in', 'unexpected', 'clue_filter_opened']) {
     assert.equal(filterEvent({event, properties:{}}), null);
   }
 });
@@ -41,8 +41,8 @@ test('Alla manuella händelser och deras talvärden bevaras', () => {
   assert.deepEqual(filterEvent(empty),empty);
 });
 
-test('Tab, filter and search attribution only use allowlisted categories', () => {
-  for (const event of ['search_mode_changed', 'clue_filter_opened', 'search_submitted']) {
+test('Tab and search attribution only use allowlisted categories', () => {
+  for (const event of ['search_mode_changed', 'search_submitted']) {
     const properties = {platform:'web', search_mode:'clue', search_source:'answer'};
     assert.deepEqual(filterEvent({event, properties}).properties, properties);
     assert.deepEqual(filterEvent({event, properties:{

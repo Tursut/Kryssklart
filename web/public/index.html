@@ -197,39 +197,9 @@
             Nya exempel
           </button>
         </div>
+        <p id="clueStatus" role="status"></p>
         <div id="answers" hidden>
-          <div class="meta">
-            <h2 tabindex="-1" aria-live="polite" id="total"></h2>
-            <button id="filter" aria-expanded="false" aria-controls="filters">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.85"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
-                <circle cx="8.5" cy="7" r="2.5" />
-                <circle cx="15.5" cy="17" r="2.5" />
-              </svg>
-              <span>Filtrera</span>
-            </button>
-          </div>
-          <div id="filters" hidden>
-            <div class="subHead">
-              <h3>Antal bokstäver</h3>
-              <button id="undo">Nollställ</button>
-            </div>
-            <div id="options" role="group" aria-label="Filtrera på antal bokstäver"></div>
-            <div id="known" hidden>
-              <div class="small">Kända bokstäver</div>
-              <div class="cells" id="mask" role="group" aria-label="Kända bokstäver i ledtrådssvaren"></div>
-            </div>
-          </div>
+          <h2 tabindex="-1" aria-live="polite" id="total" hidden></h2>
           <div id="groups"></div>
           <p id="pageError" role="status"></p>
           <button id="showMore" hidden>Visa fler ord</button>

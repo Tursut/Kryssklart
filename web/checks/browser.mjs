@@ -58,6 +58,7 @@ async function check(width, offline) {
     reducedMotion: 'reduce'
   });
   const errors = [];
+  const sample = [['MUSIK', 2], ['NOT', 1], ['TON', 4], ['LÅT', 3]];
   let lookups = 0;
   page.on('pageerror', (error) => errors.push(error.message));
   page.setDefaultTimeout(5000);
@@ -71,16 +72,8 @@ async function check(width, offline) {
       assert.match(body.nyckel, /^[a-f0-9]{64}$/);
       lookups++;
       if (lookups === 1) return route.fulfill({ status: 503, body: '' });
-      return route.fulfill({
-        json:
-          lookups === 2
-            ? [
-                { answer: 'MUSIK', puzzles: 2 },
-                { answer: 'NOT', puzzles: 1 },
-                { answer: 'TON', puzzles: 4 }
-              ]
-            : []
-      });
+      const rows = lookups === 2 ? sample : lookups === 3 ? [['DAG', 1]] : [];
+      return route.fulfill({ json: rows.map(([answer, puzzles]) => ({ answer, puzzles })) });
     }
     if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_sok')) {
       const { monster } = route.request().postDataJSON();
@@ -113,7 +106,16 @@ async function check(width, offline) {
     const words = page.locator('#groups button');
     const cells = page.locator('#pattern input');
     const chooseLength = (n) => page.click('[data-length="' + n + '"]');
-    const filterLength = (n) => page.click('#options button[aria-label="' + n + ' bokstäver"]');
+    const checkClueResults = async () => {
+      const count = await words.count();
+      assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
+      assert.equal(await page.isHidden('#total'), true);
+      assert.doesNotMatch(await page.innerText('#answers'), /Filtrera|\d+ svar|kryss/i);
+      assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), count + ' svar');
+      const target = count ? words.first() : page.locator('.empty');
+      assert.ok(await target.evaluate(el => el === document.activeElement));
+      await checkWidth();
+    };
     const center = async (selector) => {
       const delta = await page
         .locator(selector)
@@ -181,7 +183,8 @@ async function check(width, offline) {
         name: 'sample.jsonl',
         mimeType: 'text/plain',
         buffer: Buffer.from(
-          ['MUSIK', 'NOT', 'TON'].map((w, i) => JSON.stringify(['provord', w, [2, 1, 4][i]])).join('\n')
+          [...sample.map(([word, count]) => ['provord', word, count]), ['ljus tid', 'DAG', 1]]
+            .map(row => JSON.stringify(row)).join('\n')
         )
       });
       await page.locator('#forget').waitFor();
@@ -190,16 +193,22 @@ async function check(width, offline) {
     await query.fill('Provord');
     await query.press('Enter');
     await words.first().waitFor();
-    assert.deepEqual(await words.allTextContents(), ['TON', 'NOT', 'MUSIK']);
-    assert.doesNotMatch(await page.innerText('#answers'), /kryss/i);
-    await page.click('#filter');
-    await filterLength(3);
-    await page.keyboard.type('X');
-    assert.equal(await words.count(), 0);
-    await page.keyboard.press('Home');
-    await page.keyboard.type('N');
-    assert.deepEqual(await words.allTextContents(), ['NOT']);
+    assert.deepEqual(await words.allTextContents(), ['TON', 'LÅT', 'NOT', 'MUSIK']);
+    await checkClueResults();
+    assert.deepEqual(await page.locator('.set h2').allTextContents(), ['3 bokstäver', '5 bokstäver']);
+    await page.keyboard.press('Tab');
+    assert.ok(await words.nth(1).evaluate(el => el === document.activeElement));
     assert.equal(lookups, offline ? 0 : 2);
+
+    await query.fill('Ljus tid');
+    await page.click('#search');
+    await words.first().waitFor();
+    assert.deepEqual(await words.allTextContents(), ['DAG']);
+    await checkClueResults();
+    await center('.items');
+    const panel = await page.locator('.panel').boundingBox();
+    const top = await page.locator('#groups').boundingBox();
+    assert.ok(top.y - panel.y - panel.height < 30);
 
     await page.click('#t1');
     assert.equal(await cells.count(), 5);
@@ -220,13 +229,20 @@ async function check(width, offline) {
     await cells.first().fill('B?K');
     await words.filter({ hasText: 'BOK' }).waitFor();
     await center('#pattern');
+    assert.match(await page.innerText('#total'), /\d+ ord/);
+    assert.equal(await page.textContent('#clueStatus'), '');
     await page.click('#t0');
-    assert.deepEqual(await words.allTextContents(), ['NOT']);
+    assert.deepEqual(await words.allTextContents(), ['DAG']);
     await page.click('#t1');
     await words.filter({ hasText: 'BOK' }).click();
     assert.equal(await query.inputValue(), 'BOK');
     await words.filter({ hasText: 'SKRIFT' }).waitFor();
-    assert.equal(await page.isHidden('#filters'), true);
+    await checkClueResults();
+    await query.fill('ZZZZZ');
+    await query.press('Enter');
+    await page.locator('.empty').waitFor();
+    await checkClueResults();
+    assert.match(await page.innerText('.empty'), /Ingen träff på ledtråden/);
     await page.click('#reset');
     await page.click('#t1');
     assert.deepEqual(await cells.evaluateAll((inputs) => inputs.map((i) => i.value)), Array(5).fill(''));
@@ -258,6 +274,8 @@ async function check(width, offline) {
     await page.click('#t0');
     await query.fill('Snabb');
     await page.click('#search');
+    await words.first().waitFor();
+    await checkClueResults();
     await words.filter({ hasText: 'FORT' }).click();
     await page.getByRole('button', { name: 'SNABB – sök som ledtråd' }).waitFor();
     assert.equal(await query.inputValue(), 'FORT');
