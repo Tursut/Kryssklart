@@ -287,22 +287,12 @@ h2 {
   margin-top: 21px;
 }
 .set :is(h2, h3) {
-  justify-content: center;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  text-align: center;
   font-size: 14px;
-  letter-spacing: 0.02px;
-  font-weight: 610;
-  color: var(--muted);
-  margin: 0 0 10px;
-}
-.set :is(h2, h3):before,
-.set :is(h2, h3):after {
-  content: '';
-  height: 1px;
-  background: #c7e9de;
-  flex: 1;
+  letter-spacing: normal;
+  font-weight: 470;
+  color: #607770;
+  margin: 0 0 6px;
 }
 .items {
   justify-content: center;
@@ -631,9 +621,7 @@ h2 {
 }
 @media (min-width: 641px) {
   .set h2 {
-    margin-bottom: 6px;
     font-size: 13px;
-    font-weight: 560;
   }
   .set + .set:has(h2) {
     margin-top: 14px;
