@@ -58,6 +58,8 @@ the current animation. Start a fresh interval on return.
 Shuffling draws three new examples from a local pool without submitting a query.
 Selecting one uses the existing example search path. Keep the first three examples
 stable for each tab and verify that new suggestions work with the offline dictionaries.
+Show one single word and two phrases in clue mode. Choose clues with at least
+three answers and check that each answer leads to further local results.
 Respect reduced motion and keep automatic previews still.
 
 ### Sun Easter egg
