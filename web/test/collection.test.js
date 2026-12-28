@@ -16,7 +16,7 @@ test('Local answers rank by count, deduplicate and preserve masks', () => {
 });
 
 test('Reject empty files, malformed rows, invalid counts and invalid answers', () => {
-  for (const bad of ['', 'null', '[]', '["","JA",1]', '["x","JA",0]', '["x","<A>",3]']) {
+  for (const bad of ['', 'null', '[]', '["","JA",1]', '["x","JA",0]', '["x","<A>",3]', '["x","TVÅ ORD",1]']) {
     assert.throws(() => parseCollection(bad));
   }
 });
