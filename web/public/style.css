@@ -102,13 +102,19 @@ main {
   inset: 0 0 auto;
   height: 89px;
 }
-.sun {
+.sun-button {
   position: absolute;
+  pointer-events: auto;
+  aspect-ratio: 124 / 90;
   height: 84px;
   bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
 }
+.sun-button:active { transform: translateX(-50%); }
+.sun { height: 100%; pointer-events: none; }
+header { pointer-events: none; }
+header > * { pointer-events: auto; }
 .sky::before,
 .sky::after {
   content: '';
@@ -505,7 +511,7 @@ h2 {
     height: 25px;
     margin-right: 8px;
   }
-  .sun {
+  .sun-button {
     height: clamp(46px, 30vw - 54px, 77px);
     bottom: -2px;
   }
@@ -560,7 +566,7 @@ h2 {
   }
 }
 @media (max-width: 549px) {
-  .sun {
+  .sun-button {
     left: 56%;
   }
 }
@@ -584,7 +590,7 @@ h2 {
   :root {
     --pad: 15px;
   }
-  .sun {
+  .sun-button {
     height: 43px;
     bottom: 0;
   }
@@ -847,3 +853,82 @@ footer a {
 #expand {
   white-space: nowrap;
 }
+
+/* Keep the button stationary while its illustration moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .sun[data-trick] { transform-origin: 50% 70%; }
+  [data-trick="spin"] { animation: sun-spin 1.4s var(--ease); }
+  [data-trick="cool"] .shades { animation: sunglasses 2.2s var(--ease); }
+  [data-trick="cool"] .face { animation: nod 2.2s var(--ease); }
+  [data-trick="sneeze"] { animation: sneeze 1.6s ease-in-out; }
+  [data-trick="sneeze"] .eyes { animation: squint 1.6s; }
+  [data-trick="sneeze"] .rays { animation: scatter 1.6s; }
+  [data-trick="peekaboo"] { animation: hide 2.4s var(--ease); }
+  [data-trick="peekaboo"] .eyes { animation: look 2.4s; }
+  [data-trick="nova"] { animation: nova 1.7s var(--ease); }
+  [data-trick="nova"] .stars { animation: sparkle 1.7s; transform-origin: 62px 63px; }
+  .sun[data-trick="melt"] { transform-origin: bottom; animation: puddle 2s var(--ease); }
+  [data-trick="melt"] .eyes { animation: float-eyes 2s var(--ease); }
+  [data-trick="sulk"] .face { animation: turn-away 5s ease-in-out; }
+  [data-trick="sulk"] .brows { animation: frown 5s; }
+  [data-trick="sulk"] .mouth { transform-origin: 62px 66px; animation: gasp 5s; }
+}
+@keyframes sun-spin {
+  18% { rotate: -26deg; }
+  75% { rotate: 374deg; }
+  88% { rotate: 355deg; }
+  to { rotate: 360deg; }
+}
+@keyframes sunglasses {
+  from, to { translate: 0 -55px; opacity: 0; }
+  15%, 82% { translate: 0; opacity: 1; }
+  20% { translate: 0 -4px; }
+  25% { translate: 0; }
+}
+@keyframes nod {
+  28%, 73% { rotate: -10deg; }
+  40% { translate: 0 5px; }
+}
+@keyframes sneeze {
+  36% { scale: .86 1.08; rotate: -9deg; }
+  48% { scale: 1.12 .78; rotate: 8deg; }
+  63% { scale: .97 1.04; }
+}
+@keyframes squint { 32%, 56% { scale: 1 .12; } }
+@keyframes scatter {
+  36% { scale: .87; }
+  53% { scale: 1.65; opacity: 0; }
+  80% { scale: .95; opacity: 1; }
+}
+@keyframes hide {
+  22%, 68% { translate: 0 34%; clip-path: inset(0 0 32%); }
+  84% { translate: 0 -7%; clip-path: inset(0); }
+  from, to { clip-path: inset(0); }
+}
+@keyframes look {
+  30%, 39% { translate: -10px; }
+  52%, 62% { translate: 10px; }
+}
+@keyframes nova {
+  28% { scale: .72; }
+  46% { scale: 1.2; filter: drop-shadow(0 0 9px #fff584); }
+}
+@keyframes sparkle {
+  28% { scale: .5; opacity: 0; }
+  50%, 67% { opacity: 1; }
+  90% { scale: 1.3; opacity: 0; }
+}
+@keyframes puddle {
+  42%, 67% { scale: 1.24 .28; }
+  82% { scale: .88 1.12; }
+  92% { scale: 1.05 .94; }
+}
+@keyframes float-eyes { 42%, 67% { scale: .8 2.4; } }
+@keyframes turn-away {
+  5% { scale: 1.12; }
+  15% { translate: 0; }
+  22%, 82% { translate: 39px; scale: 0 1; }
+  88%, 93% { translate: 22px; scale: .55 1; }
+}
+@keyframes frown { 6%, 21% { opacity: 0; } 9%, 18% { opacity: 1; } }
+@keyframes gasp { 4% { scale: .5 1.4; } 9%, 84% { scale: 1 -1; } }
