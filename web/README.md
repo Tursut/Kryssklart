@@ -43,7 +43,12 @@ links in the credits and describe local search limits under **Egna ledtrådar** 
 
 ## Solglimt
 
-The decorative sun reacts to manual tab changes, explicit searches and **Nya exempel**.
+Every 30 seconds the visible sun randomly blinks, stretches its rays, tilts or smiles.
+Exclude the previous gesture. Typing, searching, resetting and shuffling do not trigger
+gestures or restart the interval. Keep the short peek on manual tab changes and skip
+overlapping movements. A background tab or reduced motion stops the timer and clears
+the current animation. Start a fresh interval on return.
+
 Shuffling draws three new examples from a local pool without submitting a query.
 Selecting one uses the existing example search path. Keep the first three examples
 stable for each tab and verify that new suggestions work with the offline dictionaries.
