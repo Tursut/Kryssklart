@@ -43,6 +43,8 @@ links in the credits and describe local search limits under **Egna ledtrådar** 
 
 ## Solglimt
 
+Keep the sky blue in both search modes and match the browser theme color to the panel. Use a warm off-white page and preserve contrast for white button labels.
+
 Three decorative clouds drift behind the sun at different heights and speeds.
 Each starts and ends outside the panel so the loop stays invisible. Keep the
 clouds still with reduced motion and leave pointer input to the sun and controls.
