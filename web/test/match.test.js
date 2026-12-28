@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { match, parsePattern, maxLength } from '../public/match.js';
+import { match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
 import { words } from '../public/words.js';
 
 test('Svenska bokstäver och olika Unicode-former', () => {
@@ -30,4 +30,14 @@ test('Bara giltiga tecken och längder', () => {
     const hits = match(words, parsePattern('?'.repeat(n)));
     assert.ok(hits.length > 0 && hits.every(hit=> hit.length === n));
   }
+});
+
+test('Rank each length by distinct puzzle count without exposing counts', () => {
+  const found = {
+    index:{prov:'ÄLG BOK MUS KATT GET BOK HUND ÖL'},
+    counts:new Map([['HUND',9],['KATT',3],['GET',5],['ÄLG',7]])
+  };
+  assert.deepEqual(rankedAnswers(found,'prov'),['ÖL','ÄLG','GET','BOK','MUS','HUND','KATT']);
+  assert.deepEqual(rankedAnswers(found,'constructor'),[]);
+  assert.deepEqual(rankedAnswers(null,'okänd'),[]);
 });

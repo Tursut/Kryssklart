@@ -21,12 +21,12 @@ Record commands, environment, results and gaps in the PR. See [CI](ci.md) to rep
 
 Follow the [quick start](../README.md#quick-start). Check a narrow viewport such as 360 px and a desktop viewport. Letter searches on the local server reach the public search function. Use synthetic input.
 
-1. Choose three cells. Enter B and K with the middle cell blank. Confirm BOK appears.
+1. Open **Bokstäver** and choose three cells. Enter B and K with the middle cell blank. Confirm BOK appears.
 2. Increase the length to eight, fill the last cell, shrink to three and expand again. The first three positions should remain intact and the last should be empty. Test rapid changes and reduced motion.
 3. Try `ÄP?LE`, `?ÅT`, `Ö?A` and `ZZZZZ`. All suggestions must fit the pattern. The final query should show a clear empty state. A network failure should show a distinct error.
 4. Choose ten cells and enter KANELBULLE without horizontal scrolling. **Nytt ord** should restore five empty cells and clear the clue.
-5. Search for LEK with four cells and S first. Expect SPEL and SKOJ. Enter P in the second cell. Only SPEL should remain.
-6. Try GÅS RUNT I MEKKA with four cells. KABA should match. A conflicting first letter must exclude it. Try an unknown clue and check that the app explains when only letters are used.
+5. Open **Ledtråd**, search for LEK, then select **Filtrera**, four cells and S first. Expect SPEL and SKOJ. Enter P in the second cell. Only SPEL should remain.
+6. Search for GÅS RUNT I MEKKA before selecting a length. KABA should match. A conflicting first letter must exclude it. Try an unknown clue and check for a distinct empty state. Click FORT in the SNABB results. Check for an unfiltered FORT search. Verify that rapid edits and tab switches cannot display stale results.
 
 ## Database checks
 
