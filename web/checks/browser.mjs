@@ -47,6 +47,10 @@ async function checkSun(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForSelector('.sun:not([data-motion])');
   const button = page.getByRole('button', { name: 'Lek med solen' });
+  assert.equal(await button.evaluate(el => getComputedStyle(el).webkitTapHighlightColor),
+    'rgba(0, 0, 0, 0)');
+  await button.press('Space');
+  assert.ok(await button.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
   await button.click();
   assert.equal(await sun.getAttribute('data-trick'), null);
   await page.clock.fastForward(60_000);
