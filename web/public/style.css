@@ -103,6 +103,7 @@ main {
   height: 89px;
 }
 .sun-button {
+  -webkit-tap-highlight-color: transparent;
   position: absolute;
   pointer-events: auto;
   aspect-ratio: 124 / 90;
