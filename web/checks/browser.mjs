@@ -344,6 +344,13 @@ async function check(width, offline) {
     assert.equal(await query.inputValue(), 'FORT');
     await page.locator(offline ? '#forget' : '#reset').click();
     assert.equal(await page.isHidden('#answers'), true);
+    await query.fill('Accentuering');
+    await page.click('#search');
+    await words.filter({ hasText: /^BETONING$/ }).click();
+    await words.filter({ hasText: /^ACCENTUERING$/ }).click();
+    await words.filter({ hasText: /^BETONING$/ }).waitFor();
+    assert.equal(await query.inputValue(), 'ACCENTUERING');
+    await page.click('#reset');
     await checkSun(page);
     assert.deepEqual(errors, []);
   } finally {
