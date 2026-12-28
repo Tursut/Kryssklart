@@ -29,7 +29,7 @@ Coordinate changes with both sides of each interface. Preserve the current forma
 
 ## Ingestion to web
 
-[The current builders](../handbook/data-sources.md) generate static dictionaries directly in `web/public/`. They use normalized lookup keys and space-separated answers. [The index check](../ingestion/fakta/kontroll.mjs) exercises the actual browser lookup. No puzzle observation is sent directly to the browser or written to Supabase.
+[The current builders](../handbook/data-sources.md) generate static dictionaries directly in `web/public/`. They use normalized lookup keys and space-separated answers. [The index check](../ingestion/fakta/kontroll.mjs) exercises the actual browser lookup. Private observations reside in an unexposed Supabase schema. The web app receives only answers and counts for an exact match.
 
 ## Puzzle observations v1
 
@@ -40,3 +40,9 @@ The [JSON Schema](clue-observation.v1.schema.json) and [synthetic example](examp
 - Validate length against the actual number of cells and check crossings separately. The schema checks shape and allowed values. It cannot verify provenance, matching lengths or rights.
 - Export only reviewed, complete answers of 1–10 letters with `review=verified`, `rights=public_index` and documented permission for the specific source. Keep longer readings, uncertain entries and evaluation puzzles out of the web index.
 - Keep dictionary entries, editorial suggestions and generated clues separate from observed puzzle frequencies. See the [duplicate and conflict examples](../ingestion/README.md).
+
+## Reviewed clue lookup
+
+POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 100 distinct answers of 1–21 letters sorted by distinct puzzle count. Filter lengths and known letters in the browser.
+
+The private permission `public_lookup` permits exact lookups of verified, conflict-free readings. It never qualifies for the legacy static export. New imports still start pending with unknown rights. See the [database upgrade](../database/README.md#reviewed-clue-lookup).
