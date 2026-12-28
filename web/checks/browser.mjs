@@ -85,6 +85,28 @@ async function check(width, offline) {
       assert.ok(delta < 2, selector + ' off center by ' + delta / 2);
     };
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    const checkShuffle = async () => {
+      const samples = page.locator('.samples button');
+      const before = await samples.allTextContents();
+      await page.locator('#shuffle').press('Enter');
+      const after = await samples.allTextContents();
+      assert.equal(new Set(after).size, 3);
+      assert.ok(after.every(word => !before.includes(word)));
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'shuffle');
+      assert.equal(await page.isHidden('#answers'), true);
+    };
+    await checkShuffle();
+    await page.locator('#t0').press('ArrowRight');
+    assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 't1');
+    await checkShuffle();
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    assert.ok(await page.evaluate(() => {
+      document.querySelector('#t0').click();
+      return document.querySelector('.sun').getAnimations().some(a => a.animationName === 'peek');
+    }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const checkFooter = async () => {
       const footer = await page.locator('footer').boundingBox();
       const main = await page.locator('main').boundingBox();

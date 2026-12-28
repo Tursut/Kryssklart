@@ -40,3 +40,11 @@ The standalone build retains **Egna ledtrådar** for local testing. Files stay i
 Keep the footer in normal flow after at least one full viewport of search content.
 Keep service terms separate from source licenses. Preserve the per-result Wiktionary
 links in the credits and describe local search limits under **Egna ledtrådar** offline.
+
+## Solglimt
+
+The decorative sun reacts to manual tab changes, explicit searches and **Nya exempel**.
+Shuffling draws three new examples from a local pool without submitting a query.
+Selecting one uses the existing example search path. Keep the first three examples
+stable for each tab and verify that new suggestions work with the offline dictionaries.
+Respect reduced motion and keep automatic previews and filter edits still.
