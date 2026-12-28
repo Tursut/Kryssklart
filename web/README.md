@@ -43,6 +43,10 @@ links in the credits and describe local search limits under **Egna ledtrådar** 
 
 ## Solglimt
 
+Three decorative clouds drift behind the sun at different heights and speeds.
+Each starts and ends outside the panel so the loop stays invisible. Keep the
+clouds still with reduced motion and leave pointer input to the sun and controls.
+
 Every 30 seconds the visible sun randomly blinks, stretches its rays, tilts or smiles.
 Exclude the previous gesture. Typing, searching, resetting and shuffling do not trigger
 gestures or restart the interval. Keep the short peek on manual tab changes and skip

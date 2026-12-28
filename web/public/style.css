@@ -101,6 +101,44 @@ main {
   pointer-events: none;
   inset: 0 0 auto;
   height: 89px;
+  container-type: inline-size;
+}
+.cloud {
+  position: absolute;
+  left: var(--start);
+  fill: white;
+  transform: translateX(-50%);
+}
+.cloud.far {
+  width: clamp(36px, 8%, 52px);
+  bottom: 24px;
+  --start: 40%;
+  opacity: .36;
+  --drift: 170s -69s;
+}
+.cloud.middle {
+  width: clamp(48px, 12%, 74px);
+  bottom: 8px;
+  --start: 74%;
+  opacity: .48;
+  --drift: 140s -100s;
+}
+.cloud.near {
+  width: clamp(66px, 18%, 100px);
+  bottom: -3px;
+  --start: 23%;
+  opacity: .6;
+  --drift: 115s -30s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cloud {
+    left: 0;
+    animation: drift var(--drift) linear infinite;
+  }
+}
+@keyframes drift {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100cqw); }
 }
 .sun-button {
   -webkit-tap-highlight-color: transparent;
@@ -116,24 +154,6 @@ main {
 .sun { height: 100%; pointer-events: none; }
 header { pointer-events: none; }
 header > * { pointer-events: auto; }
-.sky::before,
-.sky::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -6px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #ffffff6b;
-  box-shadow: 32px 13px #ffffff6b, 61px 26px #ffffff6b;
-  transform: translateX(-47%);
-}
-.sky::after {
-  left: auto;
-  right: 0;
-  transform: translateX(55%) scaleX(-1);
-}
 header,
 h1,
 .line,
