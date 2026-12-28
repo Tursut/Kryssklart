@@ -2,22 +2,22 @@
 
 [Home](../README.md) · [Workflow](../CONTRIBUTING.md) · [Decisions](decisions/README.md)
 
-Kryssklart accepts a Swedish clue, a letter pattern or both. All suggestions must match the length and known letters. Search must remain usable when analytics is blocked.
+Kryssklart accepts a Swedish clue or a separate letter pattern. Only pattern searches constrain length and known letters. Search must remain usable when analytics is blocked.
 
 ## Search flow
 
 ```mermaid
 flowchart TD
-  A[Letters and optional clue] --> B{Known local or reviewed clue?}
-  B -->|Yes| C[Filter suggestions by the grid]
-  C --> D[Show answers or suggest another length]
-  B -->|No or empty| E[Search by letter pattern]
-  D -->|User selects dictionary only| E
-  E --> F[Web app uses Supabase]
-  E --> G[Offline build uses a small test dictionary]
+  A[Search mode] --> B[Clue]
+  B --> C[Combine local and reviewed answers]
+  C --> D[Rank and group by length]
+  D -->|Select a word| B
+  A --> E[Letter pattern]
+  E --> F[Match words by length and known letters]
+  F -->|Select a word| B
 ```
 
-[app.js](../web/public/app.js) coordinates input and results. [match.js](../web/public/match.js) normalizes patterns and clues. [clues.js](../web/public/clues.js) loads static tables on demand. If a table fails to load, the app explains the fallback and searches by letters. A known clue with a mismatched length has a separate result state.
+[app.js](../web/public/app.js) coordinates input and results. [match.js](../web/public/match.js) normalizes patterns and clues. [clues.js](../web/public/clues.js) loads static tables on demand. The app reports reduced coverage when a source fails. Each tab retains its own search.
 
 ## Responsibilities
 

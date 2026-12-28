@@ -3,7 +3,7 @@ import { mixpanelConfig as config } from './site-config.js';
 const events = new Set([
   'page_viewed', 'example_used', 'search_submitted', 'search_results_viewed',
   'more_results_viewed', 'search_failed', 'new_word_started',
-  'search_mode_changed', 'clue_filter_opened'
+  'search_mode_changed'
 ]);
 const allowed = new Set([
   'token', 'distinct_id', '$device_id', '$insert_id', 'time', 'mp_lib', '$lib_version',

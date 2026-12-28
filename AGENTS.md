@@ -41,13 +41,12 @@ The app has no accounts. Do not call `identify`, create profiles or call `reset`
 
 ### Measurement plan
 
-All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields include `search_mode` (clue or letters), `search_source` (form, example, answer or preview), integer `word_length` and `known_letter_count` and boolean `is_example`. Clue searches start without length constraints, so both integers are zero. Automatic letter previews emit no events. Explicit pagination after a preview uses source preview. A click on a result submits a new clue with source answer. Never send the clicked word or its position. Counts and durations are numeric. Loading another page of results does not start a search.
+All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields include `search_mode` (clue or letters), `search_source` (form, example, answer or preview), integer `word_length` and `known_letter_count` and boolean `is_example`. Clue searches have no length or letter constraints, so both integers are zero. Keep the aggregate `result_count` for searches even when the UI hides it. Automatic letter previews emit no events. Explicit pagination after a preview uses source preview. A click on a result submits a new clue with source answer. Never send the clicked word or its position. Counts and durations are numeric. Loading another page of results does not start a search.
 
 | Event | Trigger | Fields beyond platform |
 | --- | --- | --- |
 | `page_viewed` | Page loads | None |
 | `search_mode_changed` | User switches tabs manually | `search_mode` |
-| `clue_filter_opened` | User opens the clue filter | None |
 | `example_used` | Example fills the form | None |
 | `search_submitted` | Explicit search starts | Search fields |
 | `search_results_viewed` | First page of an explicit search appears, including zero results | Search fields, `result_count`, `response_time_ms` |

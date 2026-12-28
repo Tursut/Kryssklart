@@ -45,9 +45,9 @@ The [web app](web/README.md), [database](database/README.md) and [ingestion tool
 
 ## Clue search
 
-Enter a word or phrase and press **Sök**. Results are grouped by length. Within each group, answers found in more distinct puzzles appear first. Counts stay internal. Use **Filtrera** to narrow results locally by length and known letters. Try **LEK**, four letters and S first. Both SPEL and SKOJ fit. Add P in the second cell to leave SPEL.
+Enter a word or phrase and press **Sök**. Results are grouped by length. Within each group, answers found in more distinct puzzles appear first. The words appear directly below the search panel. Screen readers announce the result count. Use **Bokstäver** for a separate search by length and known letters.
 
-The browser loads static files on demand. On submission it sends only a SHA-256 digest of the normalized clue to Supabase. Anyone with the same clue can reproduce the key. If the service fails, a notice explains reduced coverage. Use **Bokstäver** to look for other words. Switching tabs preserves each search. Selecting an answer opens **Ledtråd** and starts an unfiltered search for that word.
+The browser loads static files on demand. On submission it sends only a SHA-256 digest of the normalized clue to Supabase. Anyone with the same clue can reproduce the key. If the service fails, a notice explains reduced coverage. Use **Bokstäver** to look for other words. Switching tabs preserves each search. Selecting an answer opens **Ledtråd** and starts a new search for that word.
 
 The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
@@ -66,7 +66,7 @@ The [database guide](database/README.md) covers import and verification. The web
 
 ## Search analytics
 
-The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines nine events. The search funnel counts explicit searches, including answer clicks. Automatic previews and filter edits stay outside the funnel. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
+The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines eight events. The search funnel counts explicit searches, including answer clicks. Automatic previews stay outside the funnel. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
 
 To estimate the percentage of non-example searches that show at least one result in Mixpanel Insights, use **total events** over the same period and filter both series by `is_example = false`.
 
