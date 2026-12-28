@@ -433,12 +433,7 @@ async function runSearch(source, offset = 0) {
   }
 }
 more.onclick = () => runSearch(results.letters.source, results.letters.words.length);
-$('#credits').hidden = false;
-if (!endpoint) {
-  $('#personal').hidden = false;
-  $('#credits summary').textContent = 'Om ordlistan';
-  for (const paragraph of document.querySelectorAll('.online')) paragraph.hidden = true;
-}
+$('#personal').hidden = Boolean(endpoint);
 const fileInput = $('#collection');
 function setCollection(next) {
   collection = next;
