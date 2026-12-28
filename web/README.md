@@ -27,7 +27,7 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ## Reviewed puzzle answers
 
-On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
+On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
 
 ## Long words and personal files
 
