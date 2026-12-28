@@ -185,21 +185,24 @@ async function check(width, offline) {
     };
     assert.equal(await page.locator(".panel").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(220, 242, 255)");
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
-    const checkShuffle = async () => {
+    assert.deepEqual(await page.locator('.samples button').allTextContents(),
+      ['SNABB', 'STÖRANDE LJUD', 'INTE RAK']);
+    const checkShuffle = async (phraseCount) => {
       const samples = page.locator('.samples button');
       const before = await samples.allTextContents();
       await page.locator('#shuffle').press('Enter');
       const after = await samples.allTextContents();
       assert.equal(new Set(after).size, 3);
+      assert.equal(after.filter(word => word.includes(' ')).length, phraseCount);
       assert.ok(after.every(word => !before.includes(word)));
       assert.equal(await page.evaluate(() => document.activeElement.id), 'shuffle');
       assert.equal(await page.isHidden('#answers'), true);
     };
-    await checkShuffle();
+    await checkShuffle(2);
     await page.locator('#t0').press('ArrowRight');
     assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.id), 't1');
-    await checkShuffle();
+    await checkShuffle(0);
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await checkClouds(page);

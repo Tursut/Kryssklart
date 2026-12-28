@@ -258,22 +258,28 @@ $('#reset').onclick = () => {
   else query.focus();
 };
 
-const clueExamples = ['SNABB', 'AVSKY', 'LJUS TID', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA',
-  'KATT', 'STUGA', 'SÖT', 'LJUS', 'MJUK', 'RASK', 'SPEL', 'HAV', 'GRÖN', 'KUL'];
+const singleWords = ['SNABB', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA'];
+const phraseExamples = ['STÖRANDE LJUD', 'INTE RAK', 'BRIST PÅ ORDNING', 'GÖRA NARR AV',
+  'BEGE SIG', 'NÅ MÅLET', 'PÅ MOMANGEN'];
 const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B?T',
   'D?G', '?US', 'B?L', 'L?S', '?ST', 'R?S', 'T?K'];
 
 function examples(shuffle = false) {
   const letters = mode === 'letters';
-  const pool = letters ? letterExamples : clueExamples;
   const samples = $('.samples');
   const current = [...samples.children].map((item) => item.textContent);
-  const choices = shuffle ? pool.filter((word) => !current.includes(word)) : pool.slice(0, 3);
+  function draw(pool, count) {
+    if (!shuffle) return pool.slice(0, count);
+    const available = pool.filter((word) => !current.includes(word));
+    return Array.from({ length: count }, () => {
+      const index = Math.floor(Math.random() * available.length);
+      return available.splice(index, 1)[0];
+    });
+  }
+  const choices = letters ? draw(letterExamples, 3) : [...draw(singleWords, 1), ...draw(phraseExamples, 2)];
   $('#intro p').textContent = letters ? 'Prova ett mönster' : 'Prova en ledtråd';
   samples.replaceChildren();
-  for (let i = 0; i < 3; i++) {
-    const index = shuffle ? Math.floor(Math.random() * choices.length) : 0;
-    const [value] = choices.splice(index, 1);
+  for (const value of choices) {
     samples.append(
       button(value, () => {
         track('example_used');
