@@ -21,3 +21,9 @@ The script generates `web/public/synlex.js` without changing the database. It no
 ## Build the long-word module
 
 Use the same inputs and working directory as for the original extractor. Run `python3 /path/to/Kryssklart/ingestion/words/long_words.py` to create web/public/long-words.js. This separate module contains 520,194 forms of length 11–21, ordered by base status, rounded average frequency and alphabetical tie break. It leaves data.tsv and the database unchanged. Preserve both Språkbanken credits and CC BY 4.0 links in the app.
+
+### Reviewed reverse synonyms
+
+Each line of `reciprocal.txt` gives a direct clue and its answer in lowercase, separated by one space. Add a pair only after checking that the words are interchangeable in a shared sense and have matching grammatical forms. Category members, factual associations and descriptions stay directional. Remove the line to withdraw a generated reverse link on the next rebuild.
+
+The generator checks the original direction before adding any links. It appends each approved reverse answer once, preserving the original order. Run `npm test` to validate both directions and check 11–21 letter answers against the bundled long-word list. The short-word database and its length limit are unchanged.

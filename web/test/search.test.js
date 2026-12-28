@@ -40,7 +40,7 @@ test('Exact lookup sends only the UTF-8 digest and receives distinct answer coun
 test('Reject malformed counts, duplicate answers and incomplete readings', async t => {
   let rows;
   t.mock.method(globalThis, 'fetch', async () => Response.json(rows));
-  for (rows of [[{answer:'A',puzzles:0}], [{answer:'Ö?',puzzles:1}],
+  for (rows of [[{answer:'TVÅ ORD',puzzles:1}], [{answer:'A',puzzles:0}], [{answer:'Ö?',puzzles:1}],
     Array(2).fill({answer:'A',puzzles:1}), null]) {
     await assert.rejects(searchClue('prov',new AbortController().signal));
   }
