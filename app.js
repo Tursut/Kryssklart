@@ -45,6 +45,16 @@ const mask = letterCells($('#mask'), {
   onSubmit: () => $('#total').focus()
 });
 
+function animateOnce(element) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) element.classList.add('animate');
+}
+for (const element of [$('.sun'), $('#shuffle svg')]) {
+  const stop = (event) => {
+    if (event.target === element) element.classList.remove('animate');
+  };
+  element.onanimationend = element.onanimationcancel = stop;
+}
+
 function choose(next, manual = true) {
   if (mode === next) return;
   stopSearch();
@@ -56,6 +66,7 @@ function choose(next, manual = true) {
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
   });
   if (manual) {
+    animateOnce($('.sun'));
     track('search_mode_changed', { search_mode: mode });
     render();
     if (mode === 'letters' && !results.letters && pattern.values().some(Boolean)) schedulePreview();
@@ -228,14 +239,22 @@ $('#filter').onclick = () => {
 };
 $('#undo').onclick = () => $('#options button').click();
 
-function examples() {
-  const intro = $('#intro');
+const clueExamples = ['SNABB', 'AVSKY', 'LJUS TID', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA',
+  'KATT', 'STUGA', 'SÖT', 'LJUS', 'MJUK', 'RASK', 'SPEL', 'HAV', 'GRÖN', 'KUL'];
+const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B?T',
+  'D?G', '?US', 'B?L', 'L?S', '?ST', 'R?S', 'T?K'];
+
+function examples(shuffle = false) {
   const letters = mode === 'letters';
-  const prompt = document.createElement('p');
-  prompt.textContent = letters ? 'Prova ett mönster' : 'Prova en ledtråd';
-  const samples = document.createElement('div');
-  samples.className = 'samples';
-  for (const value of letters ? ['B?K', '?ÅT', 'ÄP?LE'] : ['SNABB', 'AVSKY', 'LJUS TID']) {
+  const pool = letters ? letterExamples : clueExamples;
+  const samples = $('.samples');
+  const current = [...samples.children].map((item) => item.textContent);
+  const choices = shuffle ? pool.filter((word) => !current.includes(word)) : pool.slice(0, 3);
+  $('#intro p').textContent = letters ? 'Prova ett mönster' : 'Prova en ledtråd';
+  samples.replaceChildren();
+  for (let i = 0; i < 3; i++) {
+    const index = shuffle ? Math.floor(Math.random() * choices.length) : 0;
+    const [value] = choices.splice(index, 1);
     samples.append(
       button(value, () => {
         track('example_used');
@@ -246,10 +265,14 @@ function examples() {
       })
     );
   }
-  intro.replaceChildren(prompt, samples);
 }
+$('#shuffle').onclick = () => {
+  examples(true);
+  animateOnce($('#shuffle svg'));
+  animateOnce($('.sun'));
+};
 
-function showGroups(items) {
+function showGroups(items, animate) {
   const groups = $('#groups');
   groups.replaceChildren();
   let length = 0,
@@ -268,12 +291,16 @@ function showGroups(items) {
     }
     const answer = button(word, () => submitClue(word, 'answer'));
     answer.className = 'word';
+    if (animate) {
+      answer.classList.add('rise');
+      answer.style.setProperty('--delay', Math.min(8, row.childElementCount) * 24 + 'ms');
+    }
     answer.setAttribute('aria-label', word + ' – sök som ledtråd');
     row.append(answer);
   }
 }
 
-function render(layout = true) {
+function render(layout = true, animate = false) {
   const result = results[mode];
   const letters = mode === 'letters';
   notice.textContent = result?.warning || '';
@@ -292,7 +319,7 @@ function render(layout = true) {
   const total = letters ? result.total : visible.length;
   $('#total').textContent = total.toLocaleString('sv-SE') + (letters ? ' ord' : ' svar');
   more.hidden = !letters || visible.length >= total;
-  showGroups(visible);
+  showGroups(visible, animate);
   if (!visible.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
@@ -370,6 +397,7 @@ async function runSearch(source, offset = 0) {
     if (source !== 'preview' || offset) track(event, { ...context, ...props });
   };
   if (!offset) {
+    if (source !== 'preview') animateOnce($('.sun'));
     measure('search_submitted');
     results[mode] = null;
     render();
@@ -402,7 +430,7 @@ async function runSearch(source, offset = 0) {
     if (offset) page.words = previous.words.concat(page.words);
     if (letters && !endpoint && cells.length <= 10) page.warning = 'Sökning i den begränsade testordlistan.';
     results[mode] = { ...page, source };
-    render();
+    render(true, !offset && source !== 'preview');
     const stats = { result_count: page.total, response_time_ms: elapsed() };
     if (offset) {
       measure('more_results_viewed', { ...stats, page_number: 1 + offset / 12 });
