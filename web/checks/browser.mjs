@@ -183,6 +183,7 @@ async function check(width, offline) {
         });
       assert.ok(delta < 2, selector + ' off center by ' + delta / 2);
     };
+    assert.equal(await page.locator(".panel").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(220, 242, 255)");
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
     const checkShuffle = async () => {
       const samples = page.locator('.samples button');
