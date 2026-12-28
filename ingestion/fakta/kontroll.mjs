@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { facts } from '../../web/public/facts.js';
 import { phrases } from '../../web/public/phrases.js';
@@ -7,6 +8,8 @@ import { wiktionary } from '../../web/public/wiktionary.js';
 import { formulations, findClueIndex } from '../../web/public/clues.js';
 import { normalizeClue } from '../../web/public/match.js';
 
+const approved = new Set(readFileSync(new URL('../words/reciprocal.txt', import.meta.url), 'utf8')
+  .trim().split('\n'));
 const generated = new Set();
 const combinations = new Set();
 const keys = new Set([...Object.keys(phrases), ...Object.keys(synonyms), ...Object.keys(definitions)]);
@@ -31,7 +34,11 @@ for (const key of keys) {
   assert.ok(match?.index[key], key);
   const unique = new Set(match.index[key].split(' '));
   for (const word of unique) {
-    assert.match(word, /^[A-ZÅÄÖ]{1,10}$/, key);
+    assert.match(word, /^[A-ZÅÄÖ]{1,21}$/, key);
+    if (word.length > 10) {
+      assert.ok(approved.has(word.toLowerCase() + ' ' + key), key);
+      assert.ok(synonyms[key]?.split(' ').includes(word), key);
+    }
     answers.add(word);
   }
   count += unique.size;
