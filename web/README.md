@@ -34,3 +34,9 @@ On explicit submission the web app queries [the Supabase function](../database/o
 **10+** expands choices 10–21. Short patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews and local filter changes emit no analytics. Cancel pending work on edits, reset and tab changes. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
 
 The standalone build retains **Egna ledtrådar** for local testing. Files stay in memory and disappear when closed or on reload. The web app requires no file. Keep personal files outside Git.
+
+## Footer
+
+Keep the footer in normal flow after at least one full viewport of search content.
+Keep service terms separate from source licenses. Preserve the per-result Wiktionary
+links in the credits and describe local search limits under **Egna ledtrådar** offline.

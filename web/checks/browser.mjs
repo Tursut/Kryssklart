@@ -85,11 +85,27 @@ async function check(width, offline) {
       assert.ok(delta < 2, selector + ' off center by ' + delta / 2);
     };
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    const checkFooter = async () => {
+      const footer = await page.locator('footer').boundingBox();
+      const main = await page.locator('main').boundingBox();
+      assert.ok(footer.y >= main.y + main.height - 1);
+    };
+    assert.ok((await page.locator('footer').boundingBox()).y >= 800);
+    assert.equal(await page.isVisible('footer .online'), !offline);
+    const credits = page.locator('#credits summary');
+    await credits.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('#credits a').first().evaluate(a => a === document.activeElement), true);
+    await checkWidth();
+    await credits.press('Enter');
+    await page.locator('.back-to-search').click();
     await query.fill('Gås runt i Mekka');
     assert.equal(await query.inputValue(), 'GÅS RUNT I MEKKA');
     await page.click('#search');
     await words.filter({ hasText: 'KABA' }).waitFor();
     if (!offline) assert.match(await page.textContent('#notice'), /lexikonet/);
+    await checkFooter();
     await center('.items');
     await checkWidth();
     await page.click('#reset');
@@ -174,6 +190,7 @@ async function check(width, offline) {
     await checkWidth();
     await page.click('#showMore');
     await words.nth(12).waitFor();
+    await checkFooter();
     await page.click('#reset');
     await page.click('#t0');
     await query.fill('Snabb');
