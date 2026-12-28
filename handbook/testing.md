@@ -25,8 +25,8 @@ Follow the [quick start](../README.md#quick-start). Check a narrow viewport such
 2. Increase the length to eight, fill the last cell, shrink to three and expand again. The first three positions should remain intact and the last should be empty. Test rapid changes and reduced motion.
 3. Try `ÄP?LE`, `?ÅT`, `Ö?A` and `ZZZZZ`. All suggestions must fit the pattern. The final query should show a clear empty state. A network failure should show a distinct error.
 4. Choose ten cells and enter KANELBULLE without horizontal scrolling. **Nytt ord** should restore five empty cells and clear the clue.
-5. Open **Ledtråd**, search for LEK, then select **Filtrera**, four cells and S first. Expect SPEL and SKOJ. Enter P in the second cell. Only SPEL should remain.
-6. Search for GÅS RUNT I MEKKA before selecting a length. KABA should match. A conflicting first letter must exclude it. Try an unknown clue and check for a distinct empty state. Click FORT in the SNABB results. Check for an unfiltered FORT search. Verify that rapid edits and tab switches cannot display stale results.
+5. In **Ledtråd**, try LJUS TID, FAKTISK and SNABB. Include single-answer and four-answer fixtures when the dictionaries differ. Check that the first answer receives focus, Tab reaches the next word, and the length groups appear directly below the search panel. There should be no filter controls or visible result total. Check the screen reader count and try a long word on mobile.
+6. Search for GÅS RUNT I MEKKA. KABA should match. Try an unknown clue and check for a distinct empty state. Click FORT in the SNABB results. Check for a new FORT search. Verify that rapid edits and tab switches cannot display stale results.
 
 ## Database checks
 
