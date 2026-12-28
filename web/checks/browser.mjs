@@ -132,6 +132,17 @@ async function check(width, offline) {
     const words = page.locator('#groups button');
     const cells = page.locator('#pattern input');
     const chooseLength = (n) => page.click('[data-length="' + n + '"]');
+    const checkLengthLabels = async () => {
+      const labels = page.locator('#groups .set :is(h2, h3)');
+      assert.ok(await labels.count());
+      assert.ok(await labels.evaluateAll(elements => elements.every(label => {
+        const style = getComputedStyle(label);
+        const word = label.nextElementSibling.querySelector('.word');
+        return style.textAlign === 'center' &&
+          Number(style.fontWeight) < Number(getComputedStyle(word).fontWeight) &&
+          ['::before', '::after'].every(side => getComputedStyle(label, side).content === 'none');
+      })));
+    };
     const checkClueResults = async () => {
       const count = await words.count();
       assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
@@ -221,6 +232,7 @@ async function check(width, offline) {
     await words.first().waitFor();
     assert.deepEqual(await words.allTextContents(), ['TON', 'LÅT', 'NOT', 'MUSIK']);
     await checkClueResults();
+    await checkLengthLabels();
     assert.deepEqual(await page.locator('.set h2').allTextContents(), ['3 bokstäver', '5 bokstäver']);
     await page.keyboard.press('Tab');
     assert.ok(await words.nth(1).evaluate(el => el === document.activeElement));
@@ -255,6 +267,7 @@ async function check(width, offline) {
     await cells.first().fill('B?K');
     await words.filter({ hasText: 'BOK' }).waitFor();
     await center('#pattern');
+    await checkLengthLabels();
     assert.match(await page.innerText('#total'), /\d+ ord/);
     assert.equal(await page.textContent('#clueStatus'), '');
     await page.click('#t0');
