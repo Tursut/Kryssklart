@@ -764,6 +764,37 @@ footer a {
     transform-origin: center;
     animation: blink 490ms;
   }
+  .sun {
+    --ease: cubic-bezier(.42, 0, .24, 1);
+  }
+  .sun .eyes { transform-origin: 62px 54px; }
+  .sun .rays, .sun .face { transform-origin: 62px 63px; }
+  .sun[data-motion='blink'] .eyes {
+    animation: soft-blink 450ms var(--ease);
+  }
+  .sun[data-motion='rays'] .rays {
+    animation: stretch-rays 2600ms var(--ease);
+  }
+  .sun[data-motion='tilt'] .face {
+    animation: tilt 1520ms var(--ease);
+  }
+  .sun[data-motion='tilt'] .eyes {
+    animation: glance 1220ms var(--ease) 140ms;
+  }
+  .sun[data-motion='smile'] .mouth {
+    transform-origin: 62px 67px;
+    animation: smile 1400ms var(--ease);
+  }
+  .sun[data-motion='smile'] .cheeks {
+    transform-origin: 62px 64px;
+    animation: lift-cheeks 1340ms var(--ease);
+  }
+  .sun[data-motion='smile'] .eyes {
+    animation: close-eyes 1150ms var(--ease) 80ms;
+  }
+  .sun[data-motion='smile'] .closed-eyes {
+    animation: happy-eyes 890ms var(--ease) 195ms;
+  }
   #shuffle svg.animate {
     animation: roll 450ms ease-out;
   }
@@ -791,6 +822,30 @@ footer a {
 }
 @keyframes blink {
   30%, 54% { scale: 1 0.06; }
+}
+@keyframes soft-blink {
+  38%, 47% { transform: scaleY(.14); }
+}
+@keyframes stretch-rays {
+  46% { transform: scale(1.05); }
+}
+@keyframes tilt {
+  46% { transform: rotate(-6deg) translateY(1px); }
+}
+@keyframes glance {
+  46% { transform: translate(-1px, 2.1px); }
+}
+@keyframes smile {
+  46% { transform: scale(1.32, 1.27); }
+}
+@keyframes lift-cheeks {
+  46% { transform: translateY(-1.5px) scale(1.06); }
+}
+@keyframes close-eyes {
+  30%, 58% { opacity: 0; transform: scaleY(.18); }
+}
+@keyframes happy-eyes {
+  28%, 62% { opacity: 1; }
 }
 @keyframes roll {
   to { rotate: 360deg; }

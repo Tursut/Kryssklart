@@ -10,6 +10,47 @@ const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
 );
 
+async function checkSun(page) {
+  const sun = page.locator('.sun');
+  const active = () => sun.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  const finish = () => sun.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => a.finish()));
+  await page.click('#reset');
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.clock.fastForward(29_000);
+  await page.fill('#query', 'HAV');
+  assert.deepEqual(await active(), []);
+
+  // Reuse the same draw twice to verify that consecutive gestures differ.
+  const bounds = await page.locator('#query').boundingBox();
+  for (const [draw, name, elapsed] of [
+    [0, 'soft-blink', 1_000], [0, 'stretch-rays', 30_000],
+    [0.4, 'tilt', 30_000], [0.9, 'smile', 30_000]
+  ]) {
+    await page.evaluate(value => { Math.random = () => value; }, draw);
+    await page.clock.fastForward(elapsed);
+    assert.ok((await active()).includes(name), name);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'query');
+    assert.deepEqual(await page.locator('#query').boundingBox(), bounds);
+    await finish();
+  }
+  await page.clock.fastForward(29_000);
+  await page.press('#t0', 'ArrowRight');
+  assert.ok((await active()).includes('peek'));
+  await page.clock.fastForward(1_000);
+  assert.equal(await sun.getAttribute('data-motion'), null);
+  await finish();
+  await page.clock.fastForward(30_000);
+  assert.ok((await active()).includes('tilt'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForSelector('.sun:not([data-motion])');
+  await page.clock.fastForward(60_000);
+  assert.deepEqual(await active(), []);
+  assert.equal(await sun.getAttribute('data-motion'), null);
+}
+
 async function check(width, offline) {
   const page = await browser.newPage({
     viewport: { width, height: 800 },
@@ -61,7 +102,7 @@ async function check(width, offline) {
     console.log(`Provar ${offline ? 'offlinefil' : 'webb'} vid ${width} px`);
     if (offline) {
       await page.context().setOffline(true);
-      await page.setContent(html);
+      await page.setContent(html, { timeout: 15_000 });
     } else {
       await page.goto(base);
     }
@@ -222,6 +263,7 @@ async function check(width, offline) {
     assert.equal(await query.inputValue(), 'FORT');
     await page.locator(offline ? '#forget' : '#reset').click();
     assert.equal(await page.isHidden('#answers'), true);
+    await checkSun(page);
     assert.deepEqual(errors, []);
   } finally {
     await page.context().close();
