@@ -42,8 +42,38 @@ const gestures = ['blink', 'rays', 'tilt', 'smile'];
 let sunTimer;
 let lastGesture;
 let lastPeek = -Infinity;
+const tricks = ['spin', 'cool', 'sneeze', 'peekaboo', 'nova', 'melt'];
+let remaining = [];
+let taps = [];
+
+function playSun() {
+  if (document.hidden || reducedMotion.matches || sun.dataset.trick === 'sulk') return;
+  const now = performance.now();
+  taps = taps.filter(time => now - time <= 1500);
+  taps.push(now);
+  if (taps.length === 5) {
+    taps = [];
+    sun.dataset.trick = 'sulk';
+  } else {
+    if (sun.dataset.trick) return;
+    if (!remaining.length) remaining = [...tricks];
+    const index = Math.floor(Math.random() * remaining.length);
+    sun.dataset.trick = remaining.splice(index, 1)[0];
+  }
+
+  delete sun.dataset.motion;
+  sun.classList.remove('animate');
+  const trick = sun.dataset.trick;
+  const animations = sun.getAnimations({ subtree: true });
+  Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+    if (sun.dataset.trick === trick) delete sun.dataset.trick;
+  });
+}
+$('.sun-button').addEventListener('click', playSun);
+
 
 function moveSun() {
+  if (sun.dataset.trick) return;
   const rect = sun.getBoundingClientRect();
   if (rect.top < 0 || rect.bottom > innerHeight || performance.now() - lastPeek < 2000) return;
   const choices = gestures.filter(gesture => gesture !== lastGesture);
@@ -54,6 +84,8 @@ function moveSun() {
 function scheduleSun() {
   clearInterval(sunTimer);
   if (document.hidden || reducedMotion.matches) {
+    taps = [];
+    delete sun.dataset.trick;
     delete sun.dataset.motion;
     sun.classList.remove('animate');
     return;
