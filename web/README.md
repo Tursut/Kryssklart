@@ -53,3 +53,10 @@ Shuffling draws three new examples from a local pool without submitting a query.
 Selecting one uses the existing example search path. Keep the first three examples
 stable for each tab and verify that new suggestions work with the offline dictionaries.
 Respect reduced motion and keep automatic previews still.
+
+### Sun Easter egg
+
+Click, tap or activate the sun with Enter or Space to draw one of six silent
+reactions without replacement. Five activations within 1.5 seconds interrupt
+the current trick and make the sun sulk. Other taps during a trick count
+towards the shortcut without queuing effects. Reduced motion disables tricks.
