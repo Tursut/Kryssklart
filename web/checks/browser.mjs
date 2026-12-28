@@ -46,9 +46,31 @@ async function checkSun(page) {
   assert.ok((await active()).includes('tilt'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForSelector('.sun:not([data-motion])');
+  const button = page.getByRole('button', { name: 'Lek med solen' });
+  await button.click();
+  assert.equal(await sun.getAttribute('data-trick'), null);
   await page.clock.fastForward(60_000);
   assert.deepEqual(await active(), []);
   assert.equal(await sun.getAttribute('data-motion'), null);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const seen = new Set();
+  for (let i = 0; i < 6; i++) {
+    await page.clock.fastForward(2000);
+    if (i === 0) await button.press('Enter');
+    else await button.click();
+    seen.add(await sun.getAttribute('data-trick'));
+    assert.ok((await active()).length);
+    await finish();
+    await page.waitForSelector('.sun:not([data-trick])');
+  }
+  assert.equal(seen.size, 6);
+  await page.clock.fastForward(2000);
+  await button.click({ clickCount: 5 });
+  assert.equal(await sun.getAttribute('data-trick'), 'sulk');
+  await finish();
+  await page.waitForSelector('.sun:not([data-trick])');
+  assert.deepEqual(await active(), []);
 }
 
 async function check(width, offline) {
