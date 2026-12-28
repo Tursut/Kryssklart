@@ -40,3 +40,13 @@ test('Alla manuella händelser och deras talvärden bevaras', () => {
   const empty = {event:'search_results_viewed',properties:{is_example:false, result_count:0}};
   assert.deepEqual(filterEvent(empty),empty);
 });
+
+test('Tab, filter and search attribution only use allowlisted categories', () => {
+  for (const event of ['search_mode_changed', 'clue_filter_opened', 'search_submitted']) {
+    const properties = {platform:'web', search_mode:'clue', search_source:'answer'};
+    assert.deepEqual(filterEvent({event, properties}).properties, properties);
+    assert.deepEqual(filterEvent({event, properties:{
+      search_mode:'KABA', search_source:'B?K', answer:'BOK', clue:'Mekka', nyckel:'secret'
+    }}).properties, {});
+  }
+});
