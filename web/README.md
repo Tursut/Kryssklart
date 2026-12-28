@@ -60,3 +60,4 @@ Click, tap or activate the sun with Enter or Space to draw one of six silent
 reactions without replacement. Five activations within 1.5 seconds interrupt
 the current trick and make the sun sulk. Other taps during a trick count
 towards the shortcut without queuing effects. Reduced motion disables tricks.
+Keep the native touch highlight transparent on the sun and preserve visible keyboard focus.
