@@ -178,30 +178,9 @@ function updateLengths(expanded = false) {
   expand.textContent = n > 9 ? n : '10+';
 }
 
-// Temporary tuning control for clue previews only.
-const delay = $('#delay');
-const delayKey = 'kryssklart.clueDelay';
-try {
-  const saved = localStorage.getItem(delayKey);
-  if (saved) delay.value = saved;
-} catch {}
-function displayDelay() {
-  $('#delayValue').textContent = delay.value;
-  delay.setAttribute('aria-valuetext', delay.value + ' millisekunder');
-}
-displayDelay();
-delay.oninput = () => {
-  displayDelay();
-  try { localStorage.setItem(delayKey, delay.value); } catch {}
-  if (mode === 'clue' && !pending && !results.clue) {
-    clearTimeout(previewTimer);
-    suggestClue();
-  }
-};
-
 function schedulePreview() {
-  // Only a settled pattern is sent. Previews never emit analytics.
-  previewTimer = setTimeout(() => runSearch('preview'), mode === 'clue' ? delay.valueAsNumber : 450);
+  // Only a settled clue or pattern is sent. Previews never emit analytics.
+  previewTimer = setTimeout(() => runSearch('preview'), 450);
 }
 function editLetters() {
   stopSearch();
