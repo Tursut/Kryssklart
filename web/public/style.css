@@ -236,6 +236,7 @@ h1 span,
   margin-top: 11px;
 }
 .field {
+  --focus: var(--accent);
   flex: 1;
   min-width: 0;
   background: var(--paper);
