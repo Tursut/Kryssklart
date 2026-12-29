@@ -122,16 +122,13 @@
           <label class="prompt" for="query">Din ledtråd</label>
           <div class="line">
             <div class="field">
-              <input
-                type="text"
-                id="query"
+              <textarea rows="1" id="query"
                 autocapitalize="characters"
                 placeholder="T.ex. mycket fin"
                 enterkeyhint="search"
                 autocorrect="off"
                 spellcheck="false"
-                maxlength="120"
-              />
+                maxlength="120"></textarea>
               <button type="button" aria-label="Rensa ledtråd" hidden id="clear">
                 <svg
                   width="19"
@@ -148,7 +145,7 @@
                 </svg>
               </button>
             </div>
-            <button class="primary" type="submit" id="search">
+            <button class="primary" type="submit" id="search" aria-label="Sök">
               <svg
                 width="20"
                 height="20"
@@ -166,6 +163,12 @@
               Sök
             </button>
           </div>
+          <details class="timing">
+            <summary>Testa väntetid · <span id="delayValue">450</span> ms</summary>
+            <input id="delay" aria-label="Väntetid för ledtrådar i millisekunder" type="range"
+              min="100" max="2000" step="50" value="450">
+            <p>Efter sista tecknet. Enter och sökknappen söker direkt.</p>
+          </details>
         </form>
         <form role="tabpanel" aria-labelledby="t1" id="letterForm" hidden autocomplete="off">
           <div class="prompt" id="sizeLabel">Hur många rutor?</div>

@@ -123,6 +123,7 @@ function choose(next, manual = true) {
     animateOnce(sun);
     track('search_mode_changed', { search_mode: mode });
     render();
+    suggestClue();
     if (mode === 'letters' && !results.letters && pattern.values().some(Boolean)) schedulePreview();
   }
 }
@@ -177,9 +178,30 @@ function updateLengths(expanded = false) {
   expand.textContent = n > 9 ? n : '10+';
 }
 
+// Temporary tuning control for clue previews only.
+const delay = $('#delay');
+const delayKey = 'kryssklart.clueDelay';
+try {
+  const saved = localStorage.getItem(delayKey);
+  if (saved) delay.value = saved;
+} catch {}
+function displayDelay() {
+  $('#delayValue').textContent = delay.value;
+  delay.setAttribute('aria-valuetext', delay.value + ' millisekunder');
+}
+displayDelay();
+delay.oninput = () => {
+  displayDelay();
+  try { localStorage.setItem(delayKey, delay.value); } catch {}
+  if (mode === 'clue' && !pending && !results.clue) {
+    clearTimeout(previewTimer);
+    suggestClue();
+  }
+};
+
 function schedulePreview() {
   // Only a settled pattern is sent. Previews never emit analytics.
-  previewTimer = setTimeout(() => runSearch('preview'), 450);
+  previewTimer = setTimeout(() => runSearch('preview'), mode === 'clue' ? delay.valueAsNumber : 450);
 }
 function editLetters() {
   stopSearch();
@@ -199,17 +221,42 @@ $('#letterForm').onsubmit = (e) => {
   runSearch('form');
 };
 
+const ruler = document.createElement('span');
+ruler.style.cssText = 'position:fixed;visibility:hidden;white-space:pre;left:0;top:0';
+document.body.append(ruler);
+function fitClue() {
+  const width = query.offsetWidth;
+  if (!width) return;
+  const style = getComputedStyle(query);
+  ruler.style.font = style.fontWeight + ' 20px ' + style.fontFamily;
+  ruler.style.letterSpacing = style.letterSpacing;
+  ruler.textContent = query.value || '';
+  const fits = pad => ruler.getBoundingClientRect().width <= width - pad - 3;
+  const pad = fits(30) ? 30 : 0;
+  let size = 20;
+  while (!fits(pad) && size > 16) ruler.style.fontSize = --size + 'px';
+  query.style.paddingLeft = pad + 'px';
+  query.style.fontSize = size + 'px';
+  query.style.height = fits(pad) ? '24px' : '48px';
+  ruler.textContent = '';
+}
+new ResizeObserver(fitClue).observe($('.field'));
+document.fonts.ready.then(fitClue);
+function suggestClue() {
+  if (mode === 'clue' && !results.clue && normalizeClue(query.value).length >= 2) schedulePreview();
+}
 function editClue() {
   stopSearch();
   results.clue = null;
   $('#clear').hidden = !query.value;
+  fitClue();
   render();
 }
 query.oninput = (e) => {
   if (!e.isComposing) {
-    const value = query.value,
+    const value = query.value.replace(/[\r\n]+/g, ' '),
       upper = value.toLocaleUpperCase('sv-SE');
-    if (value !== upper) {
+    if (query.value !== upper) {
       const offset = (i) => value.slice(0, i).toLocaleUpperCase('sv-SE').length;
       const start = offset(query.selectionStart),
         end = offset(query.selectionEnd);
@@ -217,9 +264,20 @@ query.oninput = (e) => {
       query.setSelectionRange(start, end);
     }
   }
+  if (!e.isComposing && normalizeClue(query.value) &&
+      (pending?.key === normalizeClue(query.value) || results.clue?.key === normalizeClue(query.value))) {
+    fitClue();
+    return;
+  }
   editClue();
+  if (!e.isComposing) suggestClue();
 };
 query.onkeydown = (e) => {
+  if (e.isComposing) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitClue(query.value, 'form');
+  }
   if (e.key === 'Escape') $('#clear').click();
 };
 $('#clear').onclick = () => {
@@ -229,6 +287,11 @@ $('#clear').onclick = () => {
 };
 function submitClue(value, source) {
   choose('clue', false);
+  const key = normalizeClue(value);
+  if (key && (pending?.key === key || results.clue?.key === key)) {
+    pending?.finish?.();
+    return;
+  }
   query.value = value.trim().toLocaleUpperCase('sv-SE');
   editClue();
   if (!normalizeClue(query.value)) {
@@ -327,8 +390,19 @@ function render(animate = false) {
   notice.textContent = result?.warning || '';
   $('#pageError').textContent = '';
   $('#answers').hidden = !result;
-  $('#intro').hidden = !!result || !!pending || (!letters && !!query.value);
-  if (!$('#intro').hidden) examples();
+  const intro = $('#intro');
+  const hide = !!result || !!pending || (!letters && !!query.value);
+  if (!hide) {
+    intro.hidden = false;
+    examples();
+    void intro.offsetHeight;
+  }
+  intro.inert = hide;
+  if (hide && !intro.hidden) {
+    Promise.allSettled(intro.getAnimations().map(a => a.finished)).then(() => {
+      if (intro.inert) intro.hidden = true;
+    });
+  }
   const words = result?.words ?? [];
   showAttribution(words);
   $('#clueStatus').textContent = !letters && result ? result.total.toLocaleString('sv-SE') + ' svar' : '';
@@ -368,6 +442,7 @@ function showAttribution(words) {
 }
 function stopSearch() {
   clearTimeout(previewTimer);
+  pending?.finish?.();
   pending?.abort();
   pending = null;
   more.disabled = false;
@@ -380,6 +455,7 @@ async function runSearch(source, offset = 0) {
   const request = new AbortController();
   pending = request;
   const letters = mode === 'letters';
+  if (!letters) request.key = normalizeClue(query.value);
   const cells = letters ? pattern.values() : [];
   const previous = results[mode];
   const context = {
@@ -396,7 +472,9 @@ async function runSearch(source, offset = 0) {
     measure('search_submitted');
     results[mode] = null;
     render();
-    notice.textContent = 'Söker…';
+    request.loading = setTimeout(() => {
+      if (pending === request) notice.textContent = 'Söker…';
+    }, 600);
   } else {
     $('#pageError').textContent = '';
     more.disabled = true;
@@ -425,8 +503,18 @@ async function runSearch(source, offset = 0) {
       page.words = previous.words.concat(page.words);
       if (!letters) page.wikiWords = [previous.wikiWords, page.wikiWords].join(' ');
     }
-    results[mode] = { ...page, source };
-    render(!offset && source !== 'preview');
+    clearTimeout(request.loading);
+    if (!letters && !offset && !page.total && source === 'preview') {
+      notice.textContent = '';
+      await new Promise(resolve => {
+        const id = setTimeout(resolve, 450);
+        request.finish = () => { clearTimeout(id); resolve(); };
+      });
+      if (pending !== request) return;
+    }
+    results[mode] = { ...page, source, key: request.key };
+    $('#answers').classList.toggle('fresh', !offset);
+    render();
     const stats = { result_count: page.total, response_time_ms: elapsed() };
     if (offset) {
       measure('more_results_viewed', { ...stats, page_number: 1 + offset / 12 });
@@ -454,6 +542,7 @@ async function runSearch(source, offset = 0) {
       : !navigator.onLine ? 'Du är offline. Anslut till internet för att söka.'
       : 'Det gick inte att hämta svar just nu. Försök igen.';
   } finally {
+    clearTimeout(request.loading);
     clearTimeout(timeout);
     if (pending === request) stopSearch();
   }
