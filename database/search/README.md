@@ -28,3 +28,27 @@ Supply licensed, trusted modules privately in the ignored database/input directo
 2. Exercise anon and authenticated via PostgREST. Confirm denied table reads and direct internal lookups. Confirm the trusted gateway appends the client address as the final X-Forwarded-For value and strips spoofed suffixes. Verify two networks receive independent quotas. **Block rollout if this is false** and configure the trusted hop or enforce limits at the gateway. Missing headers share a fallback bucket. Rate limits allow 90 successful calls per minute across both modes and the cached endpoint per hashed slot. Shared networks and hash collisions can share a quota. Test HTTP 429 and recovery. Distributed collection remains possible.
 3. After approval, repeat the reviewed database migration on the confirmed project. Smoke-test both client versions before publishing Pages. Verify the old asset URLs return 404 after cache expiry, inspect network traffic and check standalone behavior offline. Review release attachments and public forks separately. Previously published Git objects, cached files and downloaded copies cannot be recalled by this change.
 4. For rollback before Pages release, leave the old client on the compatible API. For a data regression reload the prior validated snapshot. For a client regression pause search or deploy a corrected dictionary-free client. Restoring legacy Pages would expose full dictionaries again. Restore the private database backup only after coordinated rollback of dependent clients and review of intervening writes.
+
+## Private noun and verb inflections (#26)
+
+Start from the #56 database with its private dictionary loaded. The importer reads direct reciprocal Synlex links from PostgreSQL, streams [SALDO morphology](../README.md#sources) (Språkbanken, 2017, CC BY 4.0) and writes derived rows only to the same private dictionary. It normalizes Swedish spelling, pairs noun number and definiteness or active verb tense/supine, and excludes ambiguous shared word classes, conflicting surface analyses, missing forms, competing variants and multiword entries. Homonyms within a word class can still share senses. Existing answers and observation counts are never copied into inferred rows.
+
+Precomputation uses one indexed digest lookup per search. A lookup-time join would need a retained morphology index, resolution of both lemmas and filtering on each page. Either approach can use the same matching rules. The isolated rehearsal with 16,034 reciprocal pairs yielded 37,104 inferred rows across 18,303 keys (4,087,764 bytes of row data excluding indexes and page overhead). Production coverage depends on the loaded dictionary. No forms are shipped with the browser or offline build.
+
+### Refresh procedure
+
+Use a private PostgreSQL connection configured through libpq, a verified target and a backup. Rehearse on an isolated database first. Install Python 3, lxml and psycopg 3. Verify the input version before import. The tested SALDO XML SHA-256 is `8e484c61722e6ac1b40812aa09d9bea56852c178a95754d7406e752943ea05b2`. Keep source material outside the checkout. Run from the repository root.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -c 'select current_database(), current_user, source, count(*) from kryssklart.dictionary group by source'
+psql -X -v ON_ERROR_STOP=1 -f database/search/api.sql
+python3 ingestion/words/inflections.py < "$SALDO_XML"
+```
+
+The preview runs a full transaction and rolls back. After reviewing the result, repeat with the expected row count. The importer checks that Synlex stayed unchanged during extraction. Only the inflection subset is replaced atomically. Repeat after any full dictionary refresh, which clears inferred rows.
+
+```sh
+python3 ingestion/words/inflections.py --apply-count "$REVIEWED_COUNT" < "$SALDO_XML"
+```
+
+Verify both directions through the client, including MAGARNA and HOPPAT. Confirm that HOPPATS does not acquire SKUTTAT and SPRUNGIT does not acquire GLIPAT. Run the synthetic importer tests only against disposable fixtures. For initial rollback delete only rows where source='inflection' and restore the preceding api.sql. For refresh rollback restore the prior private inflection subset in one transaction. Production changes require release authorization.

@@ -4,6 +4,10 @@ truncate kryssklart.quota;
 insert into kryssklart.dictionary(digest,answer,source)
   select repeat('a',64),word,'wiktionary' from unnest(array['ABC','BOK','ÖGA','ÅRA','ÄRA']) word;
 set local request.headers = '{"x-forwarded-for":"192.0.2.1"}';
+insert into kryssklart.dictionary(digest,answer,source) values
+  (repeat('b',64),'ÖÖÖ','sample'),
+  (repeat('b',64),'AAA','inflection'),
+  (repeat('b',64),'ÖÖÖ','inflection');
 set local role anon;
 do $$
 declare
@@ -20,6 +24,10 @@ begin
   page := public.kryssklart_answers(repeat('a',64),0);
   if page->'words' <> '["BOK","ABC","ÅRA","ÄRA","ÖGA"]'::jsonb or page->'wiki' <> page->'words' then
     raise exception 'Wrong ranking or attribution: %',page;
+  end if;
+  page := public.kryssklart_answers(repeat('b',64),0);
+  if page->'words' <> '["ÖÖÖ","AAA"]'::jsonb or page->'wiki' <> '[]'::jsonb then
+    raise exception 'Exact priority, deduplication or attribution failed: %',page;
   end if;
   page := public.kryssklart_answers(key_hash,0);
   if not (page->'words' ? 'KABA') then raise exception 'Missing KABA'; end if;
