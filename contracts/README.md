@@ -27,6 +27,8 @@ Coordinate changes with both sides of each interface. Preserve the current forma
 {"total":13,"words":["ARGON"]}
 ```
 
+Both search modes return the full match count but serve at most ten pages of twelve results. Patterns without known letters allow two pages. For example, an all-unknown pattern at offset 24 formerly returned a page when enough words matched. It now returns SQLSTATE 22023. The client asks for a narrower query instead. Cached clients can show a generic error at the boundary. All RPCs return HTTP 429 on throttling with a positive integer string in `details` giving seconds until retry. Older responses without this field use a one-minute fallback.
+
 ## Ingestion to Supabase
 
 [The current builders](../handbook/data-sources.md) generate private inputs for the [Supabase import](../database/search/README.md). They use normalized lookup keys and space-separated answers. [The index check](../ingestion/fakta/kontroll.mjs) exercises the baseline lookup. Private observations reside in an unexposed Supabase schema. The web app receives only answers and counts for an exact match.

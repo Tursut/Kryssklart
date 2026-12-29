@@ -3,22 +3,60 @@ begin;
 revoke execute on function kryssklart.sok(text,integer), kryssklart.clue_answers(text)
   from public, anon, authenticated, service_role;
 
+-- Private daily salt and bounded counters. Never store addresses or queries.
+create unlogged table if not exists kryssklart.quota_day (
+  day_id bigint primary key, salt uuid not null default gen_random_uuid()
+);
+create unlogged table if not exists kryssklart.search_usage (
+  day_id bigint not null, peer_id bytea not null, last_second bigint not null,
+  counts integer[] not null, primary key(day_id,peer_id)
+);
+alter table kryssklart.quota_day enable row level security;
+alter table kryssklart.search_usage enable row level security;
+revoke all on kryssklart.quota_day,kryssklart.search_usage from public,anon,authenticated,service_role;
+
 create or replace function kryssklart.charge() returns void
 language plpgsql volatile set search_path = '' as $$
 declare
   headers jsonb := nullif(current_setting('request.headers',true),'')::jsonb;
-  -- Use the gateway-appended hop, ignoring any client-supplied prefix.
   peer text := btrim(split_part(headers->>'x-forwarded-for', ',', -1));
-  bucket integer := hashtext(coalesce(nullif(peer,''),'unknown')) & 65535;
-  used integer;
+  tick bigint := floor(extract(epoch from transaction_timestamp()));
+  today bigint := tick/86400;
+  secret uuid;
+  token bytea;
+  prior bigint;
+  used integer[];
+  periods integer[] := array[10,60,3600,86400];
+  caps integer[] := array[15,60,600,3000];
+  delay integer := 0;
 begin
-  insert into kryssklart.quota as q values (bucket,date_trunc('minute',transaction_timestamp()),1)
-  on conflict (slot) do update set minute=excluded.minute,
-    calls=case when q.minute=excluded.minute then q.calls+1 else 1 end
-  returning calls into used;
-  if used > 90 then
-    raise sqlstate 'PT429' using message='För många sökningar. Försök igen om en minut.';
+  select salt into secret from kryssklart.quota_day where day_id=today;
+  if not found then
+    insert into kryssklart.quota_day(day_id) values(today) on conflict do nothing;
+    select salt into strict secret from kryssklart.quota_day where day_id=today;
   end if;
+  -- Bounded cleanup on demand, including late commits across midnight.
+  delete from kryssklart.search_usage where ctid in
+    (select ctid from kryssklart.search_usage where day_id<today limit 64 for update skip locked);
+  delete from kryssklart.quota_day where day_id<today;
+  token := sha256(convert_to(secret::text || coalesce(nullif(peer,''),'unknown'),'UTF8'));
+  insert into kryssklart.search_usage values(today,token,tick,array[0,0,0,0])
+    on conflict do nothing;
+  select last_second, counts into strict prior, used from kryssklart.search_usage
+    where day_id=today and peer_id=token for update;
+  tick := greatest(tick,prior);
+  for i in 1..4 loop
+    if prior/periods[i] <> tick/periods[i] then used[i] := 0; end if;
+    used[i] := used[i]+1;
+    if used[i]>caps[i] then
+      delay := greatest(delay,periods[i] - tick%periods[i]);
+    end if;
+  end loop;
+  if delay>0 then
+    raise sqlstate 'PT429' using message='För många sökningar.', detail=delay::text;
+  end if;
+  update kryssklart.search_usage set last_second=tick, counts=used
+    where day_id=today and peer_id=token;
 end;
 $$;
 
@@ -30,7 +68,8 @@ declare
   page jsonb;
 begin
   if pattern is null or octet_length(pattern)>42 or pattern collate "C" !~ '^[A-ZÅÄÖ?]{1,21}$'
-     or skip_rows is null or skip_rows not between 0 and 520194 then
+     or skip_rows is null or skip_rows not between 0 and 108 or skip_rows%12<>0
+     or (skip_rows>=24 and pattern !~ '[^?]') then
     raise exception 'Invalid pattern or offset' using errcode='22023';
   end if;
   perform kryssklart.charge();
@@ -52,7 +91,7 @@ create or replace function kryssklart.answer_page(key_hash text, skip_rows integ
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 begin
   if key_hash is null or octet_length(key_hash)<>64 or key_hash collate "C" !~ '^[a-f0-9]{64}$'
-     or skip_rows is null or skip_rows not between 0 and 10000 then
+     or skip_rows is null or skip_rows not between 0 and 108 or skip_rows%12<>0 then
     raise exception 'Invalid key or offset' using errcode='22023';
   end if;
   perform kryssklart.charge();

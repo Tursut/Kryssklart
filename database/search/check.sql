@@ -1,6 +1,6 @@
 -- Run only against an isolated copy. Changes are rolled back.
 begin;
-truncate kryssklart.quota;
+truncate kryssklart.search_usage, kryssklart.quota_day;
 insert into kryssklart.dictionary(digest,answer,source)
   select repeat('a',64),word,'wiktionary' from unnest(array['ABC','BOK','ÖGA','ÅRA','ÄRA']) word;
 set local request.headers = '{"x-forwarded-for":"192.0.2.1"}';
@@ -41,9 +41,22 @@ begin
     raise exception 'Invalid mask accepted';
   exception when invalid_parameter_value then null; end;
   perform public.kryssklart_ledtrad(key_hash);
+  begin
+    perform public.kryssklart_sok('???',24);
+    raise exception 'Broad page accepted';
+  exception when invalid_parameter_value then null; end;
+  begin
+    perform public.kryssklart_sok('B??',109);
+    raise exception 'Offset accepted';
+  exception when invalid_parameter_value then null; end;
+  begin
+    perform public.kryssklart_answers(key_hash,120);
+    raise exception 'Deep page accepted';
+  exception when invalid_parameter_value then null; end;
 end $$;
 reset role;
-update kryssklart.quota set calls=90;
+-- Shared network: 7 prior calls, then 8 more previews in a single burst.
+select kryssklart.charge() from generate_series(1,8);
 set local request.headers = '{"x-forwarded-for":"198.51.100.2, 192.0.2.1"}';
 set local role authenticated;
 do $$
@@ -53,5 +66,31 @@ begin
     perform public.kryssklart_sok('B?K',0);
     raise exception 'Missing rate limit';
   exception when sqlstate 'PT429' then null; end;
+end $$;
+reset role;
+do $$
+declare
+  caps integer[] := array[15,60,600,3000];
+  seconds integer[] := array[10,60,3600,86400];
+  delay text;
+begin
+  for i in 1..4 loop
+    update kryssklart.search_usage set counts=array[0,0,0,0];
+    update kryssklart.search_usage set counts[i]=caps[i];
+    begin
+      perform public.kryssklart_answers(repeat('a',64),0);
+      raise exception 'Missing cap %',i;
+    exception when sqlstate 'PT429' then
+      get stacked diagnostics delay = pg_exception_detail;
+      if delay::int not between 1 and seconds[i] then raise exception 'Invalid wait'; end if;
+    end;
+    update kryssklart.search_usage set last_second=last_second-seconds[i];
+    perform public.kryssklart_ledtrad(repeat('a',64));
+  end loop;
+  update kryssklart.search_usage set counts=array[15,60,600,3000];
+  -- Mobile network change receives its own budget.
+  perform set_config('request.headers','{"x-forwarded-for":"192.0.2.9"}',true);
+  perform public.kryssklart_sok('B?K',0);
+  if (select count(*) from kryssklart.search_usage)<>2 then raise exception 'Network isolation failed'; end if;
 end $$;
 rollback;
