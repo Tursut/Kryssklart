@@ -1,4 +1,4 @@
-"""Build private noun and verb lookups from a SALDO stream and reciprocal Synlex rows."""
+"""Build private noun, verb and adjective lookups from a SALDO stream and reciprocal Synlex rows."""
 import argparse
 from collections import defaultdict
 from hashlib import sha256
@@ -13,6 +13,11 @@ from extrahera import features, normalize
 WORD = re.compile('[a-zåäö]{1,21}')
 TAGS = {
     'nn': {'sg def nom', 'pl indef nom', 'pl def nom'},
+    'av': {
+        'pos indef sg n nom', 'pos indef pl nom', 'pos def pl nom',
+        'pos def sg no_masc nom', 'pos def sg masc nom', 'komp nom',
+        'super indef nom', 'super def no_masc nom', 'super def masc nom',
+    },
     'vb': {'pres ind aktiv', 'pret ind aktiv', 'sup aktiv'},
 }
 
@@ -63,11 +68,20 @@ def analyze(stream, wanted):
 
 def generate(pairs, analyses):
     classes, forms, owners = analyses
+    # Require independent support for the meaning of an adjective pair.
+    # A shared neighbor never creates a new base edge.
+    neighbors = defaultdict(set)
+    for a, b in pairs:
+        if classes[a] & classes[b] == {'av'}:
+            neighbors[a].add(b)
+            neighbors[b].add(a)
     for a, b in pairs:
         shared = classes[a] & classes[b]
         if len(shared) != 1:
             continue
         pos = next(iter(shared))
+        if pos == 'av' and neighbors[a].isdisjoint(neighbors[b]):
+            continue
         for tag in TAGS.get(pos, ()):
             left, right = forms[a][tag], forms[b][tag]
             if len(left) != 1 or len(right) != 1:
