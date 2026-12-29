@@ -55,19 +55,27 @@ Wait for the Pages run to succeed. Reload the website and try KABA, B?K and **Ny
 
 Pause other releases. Find the last working **main commit** and its **Pages commit** in the release issue. Pages stores the website at its root. Main stores it under `web/public/`. Check compatibility with the current search function. For a small isolated regression, reverting the offending change in a PR may suffice.
 
-The commands below also handle releases from before the move, when the source lived under `docs/`. To restore the entire site, set `GOOD_MAIN` and `GOOD_PAGES` to the two verified full commit IDs. Run from a repository checkout. Use an unused branch name with the issue number. Stop if any command fails.
+Use a fresh clone from the current origin. Keep imports, exports and backups outside the checkout. Never merge an old clone, restore a historical build archive or publish a client with embedded dictionaries. Port individual code changes onto current main and use synthetic fixtures. If no compatible dictionary-free version exists, pause search or fix forward.
+
+Set `GOOD_MAIN` and `GOOD_PAGES` to reviewed full commit IDs from a dictionary-free release. Inspect the candidate file list and content for bulk data, including inline data. Stop on any failure or unexpected file. Use an unused branch name with the issue number.
 
 ```sh
 git fetch origin main gh-pages
-site=web/public
-git cat-file -e "${GOOD_MAIN:?Set the working main commit}:$site" 2>/dev/null || site=docs
-git diff --exit-code "$GOOD_MAIN:$site" "${GOOD_PAGES:?Set the corresponding Pages commit}^{tree}"
+git merge-base --is-ancestor "${GOOD_MAIN:?Set the working main commit}" origin/main
+git merge-base --is-ancestor "${GOOD_PAGES:?Set the corresponding Pages commit}" origin/gh-pages
+git diff --exit-code "$GOOD_MAIN:web/public" "$GOOD_PAGES^{tree}"
+git ls-tree -rl "$GOOD_PAGES"
+git diff origin/main:web/public "$GOOD_PAGES^{tree}"
 git worktree add --no-track -b fix/42-restore-web ../kryssklart-restore origin/main
 cd ../kryssklart-restore
-git diff --binary --no-renames HEAD:web/public "$GOOD_PAGES^{tree}" | git apply --index --directory=web/public
+git restore --source="$GOOD_MAIN" --staged --worktree -- web/public
 git diff --cached --stat
 git diff --exit-code "$GOOD_PAGES^{tree}" "$(git write-tree):web/public"
+node --test web/test/assets.test.js
+npm test
 ```
+
+If the trees already match the deployed site, no website rollback is needed. Investigate the API or data separately. Never relax the asset checks to pass a rollback.
 
 Review the diff, test and open a rollback PR. After review and merge, follow the usual release procedure above. Preserve `gh-pages` history. Document the failure and the checks confirming recovery.
 
