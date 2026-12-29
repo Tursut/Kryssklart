@@ -96,10 +96,11 @@ main {
   overflow: hidden;
 }
 .tagline {
-  margin: 4px 0 0;
-  color: var(--ink);
+  margin: 2px 0 0;
+  color: #105c83;
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.4;
   text-wrap: balance;
 }
