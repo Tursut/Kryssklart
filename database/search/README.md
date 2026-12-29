@@ -20,7 +20,7 @@ psql -X -v ON_ERROR_STOP=1 -f "$dir/load.sql"
 psql -X -v ON_ERROR_STOP=1 -f database/search/api.sql
 ```
 
-The test bootstrap restores missing legacy modules from the last public main snapshot 643eeb7 into ignored database/input. Use trusted inputs only. The sample words and empty reviewed map are regression fixtures only. The existing permission-filtered observation function remains authoritative. Never commit generated inputs or SQL exports. Preserve the [source notices](../../handbook/data-sources.md) and article attribution. Future refreshes regenerate the affected inputs and repeat the export and load steps only. Review expected totals in export.mjs for each new data version. A failed COPY or count check rolls back the transaction. Concurrent readers see the previous version until commit.
+Supply licensed, trusted modules privately in the ignored database/input directory before running npm run test:private or exporting. Keep the three ignored editorial source files in private storage. Public CI uses sample.sql and never downloads production dictionaries. The sample words and empty reviewed map are regression fixtures only. The existing permission-filtered observation function remains authoritative. Never commit generated inputs or SQL exports. Preserve the [source notices](../../handbook/data-sources.md) and article attribution. Future refreshes regenerate the affected inputs and repeat the export and load steps only. Review expected totals in export.mjs for each new data version. A failed COPY or count check rolls back the transaction. Concurrent readers see the previous version until commit.
 
 ## Cutover
 

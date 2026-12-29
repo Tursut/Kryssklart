@@ -17,7 +17,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 
 Open [localhost](http://127.0.0.1:3000/), type **Gås runt i Mekka** in the **Ledtråd** field. Click **Sök** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-All searches require Supabase. The standalone HTML contains the UI only. See the [database upgrade](database/search/README.md) before deploying. Run `npm test` from a full clone to prepare the regression inputs.
+All searches require Supabase. The standalone HTML contains the UI only. See the [database upgrade](database/search/README.md) before deploying. Run `npm test` for public tests. Dataset regression tests require private inputs.
 
 ## Project guide
 

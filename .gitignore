@@ -4,3 +4,6 @@ node_modules/
 .env*
 __pycache__/
 /database/input/
+/ingestion/fakta/komplement.tsv
+/ingestion/fraser/egna.tsv
+/ingestion/words/reciprocal.txt

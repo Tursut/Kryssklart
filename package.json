@@ -5,7 +5,7 @@
   "scripts": {
     "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory web/public",
     "deploy": "node publish.mjs",
-    "pretest": "node database/search/prepare.mjs",
+    "test:private": "node --test web/regression/*.mjs && node ingestion/fakta/kontroll.mjs",
     "test": "node --test",
     "bundle-mixpanel": "node web/bundle-mixpanel.mjs",
     "test:browser": "node web/standalone.mjs && node web/checks/browser.mjs"

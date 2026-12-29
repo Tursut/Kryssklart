@@ -16,3 +16,10 @@ test('Only reviewed application assets ship on Pages', () => {
     assert.doesNotMatch(source,/database\/input|longWords|findClueIndex|synlex\.js/);
   }
 });
+
+test('Git history contains no dictionary files or editorial source tables', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const paths = execFileSync('git', ['log','HEAD','--format=','--name-only'], {encoding:'utf8'});
+  assert.doesNotMatch(paths, /^(?:.*\/)?(?:(?:long-words|words|reviewed|synlex|facts|definitions|phrases|wiktionary)\.js|komplement\.tsv|egna\.tsv|reciprocal\.txt)$/m);
+  assert.doesNotMatch(paths, /^database\/input\//m);
+});
