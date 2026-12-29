@@ -111,6 +111,8 @@ async function check(width, offline) {
     bok: ['SKRIFT'], snabb: ['FORT', ...Array.from('ABCDEFGHIJKL', c => 'TEST'+c)], fort: ['SNABB'], accentuering: ['BETONING'], betoning: ['ACCENTUERING']
   }).map(([key, words]) => [createHash('sha256').update(key).digest('hex'), words]));
   let lookups = 0;
+  let letterCalls = 0;
+  let throttle = false;
   page.on('pageerror', (error) => errors.push(error.message));
   page.setDefaultTimeout(5000);
 
@@ -122,11 +124,13 @@ async function check(width, offline) {
       assert.deepEqual(Object.keys(body), ['nyckel', 'start_rad']);
       assert.match(body.nyckel, /^[a-f0-9]{64}$/);
       lookups++;
+      if (throttle) return route.fulfill({ status: 429, json: { details: '1' } });
       const all = answers.get(body.nyckel) || [];
       const words = all.slice(body.start_rad,body.start_rad+12);
       return route.fulfill({ json: { words, total: all.length, wiki: [] } });
     }
     if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_sok')) {
+      letterCalls++;
       const { monster, start_rad } = route.request().postDataJSON();
       if (monster === '?'.repeat(21)) {
         const words = Array.from('ABCDEFGHIJKLM', c => c + 'A'.repeat(20));
@@ -294,6 +298,10 @@ async function check(width, offline) {
     assert.equal(await cells.last().inputValue(), '');
     await cells.first().fill('B?K');
     await words.filter({ hasText: 'BOK' }).waitFor();
+    const beforeEnter = letterCalls;
+    await cells.last().press('Enter');
+    await page.waitForTimeout(500);
+    assert.equal(letterCalls, beforeEnter);
     await center('#pattern');
     await checkLengthLabels();
     assert.match(await page.innerText('#total'), /\d+ ord/);
@@ -343,6 +351,16 @@ async function check(width, offline) {
     await page.locator('#answers').waitFor();
     assert.equal(await query.evaluate(el => el === document.activeElement), true);
     await words.first().waitFor();
+    const beforeSubmit = lookups;
+    await query.press('Enter');
+    throttle = true;
+    await page.click('#showMore');
+    await page.locator('#pageError').filter({ hasText: '1 sekund' }).waitFor();
+    assert.equal(await words.count(), 12);
+    await page.click('#showMore');
+    assert.equal(lookups, beforeSubmit + 1);
+    throttle = false;
+    await page.locator('#pageError').filter({ hasText: 'Nu kan du söka igen' }).waitFor();
     await page.click('#showMore');
     await words.nth(12).waitFor();
     await checkClueResults(12);

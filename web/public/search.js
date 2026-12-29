@@ -17,6 +17,15 @@ export function validatePage(data, mask, offset) {
   return data;
 }
 
+async function checkResponse(response) {
+  if (response.status !== 429) return;
+  const body = await response.json().catch(() => null);
+  const seconds = Number(body?.details);
+  const error = new Error('För många sökningar');
+  error.retrySeconds = Number.isInteger(seconds) && seconds > 0 && seconds <= 86400 ? seconds : 60;
+  throw error;
+}
+
 export async function search(mask, offset, signal) {
   const response = await fetch(endpoint + '/rest/v1/rpc/kryssklart_sok', {
     method: 'POST',
@@ -26,6 +35,7 @@ export async function search(mask, offset, signal) {
     credentials: 'omit',
     referrerPolicy: 'no-referrer'
   });
+  await checkResponse(response);
   if (!response.ok) throw new Error('Sökning misslyckades');
   return validatePage(await response.json(), mask, offset);
 }
@@ -46,6 +56,7 @@ export async function searchClue(key, signal, offset = 0) {
     referrerPolicy: 'no-referrer',
     cache: 'no-store'
   });
+  await checkResponse(response);
   if (!response.ok) throw new Error('Ledtrådssökningen misslyckades');
   const data = await response.json();
   const { words, total, wiki } = data;
@@ -57,4 +68,11 @@ export async function searchClue(key, signal, offset = 0) {
     throw new Error('Ogiltigt söksvar');
   }
   return { words, total, wikiWords: wiki.join(' ') };
+}
+
+// Leave headroom for explicit submits. The server enforces the shared quota.
+export function previewDelay(calls, now) {
+  return Math.max(450,
+    calls.length >= 12 ? calls.at(-12) + 10000 - now : 0,
+    calls.length >= 48 ? calls.at(-48) + 60000 - now : 0);
 }

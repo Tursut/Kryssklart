@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePattern } from '../public/match.js';
 import { createHash } from 'node:crypto';
-import { search, searchClue, validatePage } from '../public/search.js';
+import { search, searchClue, validatePage, previewDelay } from '../public/search.js';
 
 test('Sökning skickar rätt mönster och startposition till Supabase', async t => {
   const page = {total:13, words:['ARGON']};
@@ -44,4 +44,16 @@ test('Reject malformed pages, duplicates and invalid attribution', async t => {
     {words:[],total:1,wiki:[]}, {words:[],total:0,wiki:['A']}, null]) {
     await assert.rejects(searchClue('prov',new AbortController().signal));
   }
+});
+
+test('Paus efter varje tecken lämnar utrymme för Enter', () => {
+  const calls = [];
+  for (let t = 0; t < 60000; t += 500) {
+    const delay = previewDelay(calls, t);
+    if (calls.length < 12) assert.equal(delay, 450);
+    if (delay < 500) calls.push(t + delay);
+    assert.ok(calls.filter(at => at > t + 450 - 10000).length <= 12);
+  }
+  assert.equal(calls.length, 48);
+  assert.equal(previewDelay(calls, 60000), 450);
 });

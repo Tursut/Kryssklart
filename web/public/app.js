@@ -1,6 +1,6 @@
 import { letterCells } from './cells.js';
 import { normalizeClue, maxLength } from './match.js';
-import { search, searchClue, endpoint } from './search.js';
+import { search, searchClue, endpoint, previewDelay } from './search.js';
 
 const $ = (selector) => document.querySelector(selector);
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -178,9 +178,11 @@ function updateLengths(expanded = false) {
   expand.textContent = n > 9 ? n : '10+';
 }
 
+const recentCalls = [];
 function schedulePreview() {
   // Only a settled clue or pattern is sent. Previews never emit analytics.
-  previewTimer = setTimeout(() => runSearch('preview'), 450);
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => runSearch('preview'), previewDelay(recentCalls, performance.now()));
 }
 function editLetters() {
   stopSearch();
@@ -197,6 +199,14 @@ $('#clean').onclick = () => {
 $('#letterForm').onsubmit = (e) => {
   e.preventDefault();
   document.activeElement.blur();
+  if (pending) {
+    pending.focusTotal = true;
+    return;
+  }
+  if (results.letters) {
+    $('#total').focus();
+    return;
+  }
   runSearch('form');
 };
 
@@ -391,7 +401,13 @@ function render(animate = false) {
   }
   $('#total').hidden = !letters;
   if (letters) $('#total').textContent = result.total.toLocaleString('sv-SE') + ' ord';
-  more.hidden = words.length >= result.total;
+  const limit = letters && !pattern.values().some(Boolean) ? 24 : 120;
+  more.hidden = words.length >= Math.min(result.total, limit);
+  if (words.length >= limit && result.total > limit) {
+    $('#pageError').textContent = letters
+      ? 'Det finns fler ord. Fyll i ytterligare en bokstav för att begränsa sökningen.'
+      : 'Det finns fler svar. Prova en mer specifik ledtråd.';
+  }
   showGroups(words, animate);
   if (!words.length) {
     const empty = document.createElement('p');
@@ -429,7 +445,19 @@ function stopSearch() {
   $('#answers').removeAttribute('aria-busy');
 }
 
+let retryAt = 0;
+function showPause(target) {
+  const seconds = Math.ceil((retryAt - Date.now()) / 1000);
+  const wait = seconds >= 120 ? Math.ceil(seconds / 60) + ' minuter'
+    : seconds === 1 ? '1 sekund' : seconds + ' sekunder';
+  target.textContent = 'Många sökningar från samma nätverk. Försök igen om ' + wait + '.';
+}
+
 async function runSearch(source, offset = 0) {
+  if (Date.now() < retryAt) {
+    showPause(offset ? $('#pageError') : notice);
+    return;
+  }
   stopSearch();
   const request = new AbortController();
   pending = request;
@@ -465,6 +493,8 @@ async function runSearch(source, offset = 0) {
   let timeout;
   try {
     if (!navigator.onLine) throw new Error('offline');
+    recentCalls.push(performance.now());
+    if (recentCalls.length > 48) recentCalls.shift();
     const task = letters
       ? search(cells, offset, request.signal)
       : searchClue(normalizeClue(query.value), request.signal, offset);
@@ -502,15 +532,26 @@ async function runSearch(source, offset = 0) {
       first?.scrollIntoView({ block: 'nearest' });
     } else {
       measure('search_results_viewed', stats);
-      if (source !== 'preview') {
+      if (source !== 'preview' || request.focusTotal) {
         const target = letters ? $('#total') : $('#groups .word, #groups .empty');
         target.focus({ preventScroll: true });
         if (target.getBoundingClientRect().bottom > innerHeight - 65)
           target.scrollIntoView({ block: 'center' });
       }
     }
-  } catch {
+  } catch (error) {
     if (pending !== request) return;
+    if (error.retrySeconds) {
+      retryAt = Date.now() + error.retrySeconds * 1000;
+      const target = offset ? $('#pageError') : notice;
+      showPause(target);
+      setTimeout(() => {
+        if (Date.now() >= retryAt && target.textContent.startsWith('Många sökningar')) {
+          target.textContent = 'Nu kan du söka igen.';
+        }
+      }, error.retrySeconds * 1000);
+      return;
+    }
     measure('search_failed', {
       page_number: 1 + offset / 12,
       response_time_ms: elapsed(),
