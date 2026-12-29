@@ -58,14 +58,14 @@ begin
   perform kryssklart.charge();
   return (
     with candidates as (
-      select answer,0::bigint as puzzles,source='wiktionary' as wiki
+      select answer,0::bigint as puzzles,source='wiktionary' as wiki,source='inflection' as inferred
         from kryssklart.dictionary where digest=key_hash
       union all
-      select answer,puzzles,false from kryssklart.clue_answers(key_hash)
+      select answer,puzzles,false,false from kryssklart.clue_answers(key_hash)
     ), ranked as materialized (
       select answer,bool_or(wiki) as wiki,
         -- A-Z sort before lowercase a,b,c in C, giving Swedish Å,Ä,Ö order.
-        row_number() over (order by char_length(answer),max(puzzles) desc,translate(answer,'ÅÄÖ','abc') collate "C") as n
+        row_number() over (order by char_length(answer),max(puzzles) desc,bool_and(inferred),translate(answer,'ÅÄÖ','abc') collate "C") as n
       from candidates group by answer
     ), page as (
       select * from ranked where n>skip_rows and n<=skip_rows+12

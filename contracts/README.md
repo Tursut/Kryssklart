@@ -48,3 +48,7 @@ POST to `/rest/v1/rpc/kryssklart_answers` with `nyckel` and zero-based `start_ra
 Cached clients POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 12 distinct answers of 1–21 letters sorted by distinct puzzle count. Group clue answers by length in the browser. Known letters apply only to the separate word search.
 
 The private permission `public_lookup` permits exact lookups of verified, conflict-free readings. It never qualifies for the legacy static export. New imports still start pending with unknown rights. See the [database upgrade](../database/README.md#reviewed-clue-lookup).
+
+### Private inflection lookup
+
+The dictionary source `inflection` is reserved for [generated single-word forms](../database/search/README.md#private-noun-and-verb-inflections-26). The existing digest, answer, source key, RPCs and response formats remain unchanged. Within each final answer length, reviewed frequencies rank first, then exact dictionary answers, then inferred answers. Duplicate answers retain exact priority and original attribution. No puzzle frequency is inferred. Neither the offline client nor the separate letter index receives a generated dictionary.
