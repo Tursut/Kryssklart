@@ -63,3 +63,14 @@ test('Categories, phrases and indirect links stay directional', () => {
   assert.deepEqual(find('människans bästa vän', '????').words, ['HUND']);
   assert.ok(!synonyms.eftertryck?.includes('ACCENTUERING'));
 });
+
+test('Reverse direct synonyms without turning examples or different word forms into synonyms', () => {
+  for (const [a, b] of [['mjölksocker', 'laktos'], ['naturligtvis', 'givetvis'], ['stup', 'bråddjup']]) {
+    assert.ok(find(a, '?'.repeat(b.length)).words.includes(b.toUpperCase()));
+    assert.ok(find(b, '?'.repeat(a.length)).words.includes(a.toUpperCase()));
+  }
+  for (const [clue, answer] of [['motorfordon', 'bil'], ['fulländning', 'perfekt'], ['lek', 'kortlek']]) {
+    assert.ok(find(clue, '?'.repeat(answer.length)).words.includes(answer.toUpperCase()));
+    assert.ok(!find(answer, '?'.repeat(clue.length)).words.includes(clue.toUpperCase()));
+  }
+});
