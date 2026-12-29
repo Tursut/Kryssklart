@@ -1,7 +1,5 @@
-import { parseCollection, withCollection } from './collection.js';
-import { findClueIndex } from './clues.js';
 import { letterCells } from './cells.js';
-import { normalizeClue, rankedAnswers, maxLength } from './match.js';
+import { normalizeClue, maxLength } from './match.js';
 import { search, searchClue, endpoint } from './search.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -11,7 +9,7 @@ const notice = $('#notice');
 const more = $('#showMore');
 const defaultLength = 5;
 const countLabel = (n) => n + (n === 1 ? ' bokstav' : ' bokstäver');
-let collection = null;
+
 let mode = 'clue';
 let pending = null;
 let previewTimer;
@@ -22,7 +20,6 @@ const statistics = endpoint
   : null;
 
 function track(event, properties) {
-  if (collection) return;
   statistics?.then((send) => send?.(event, properties)).catch(() => {});
 }
 
@@ -334,14 +331,14 @@ function render(animate = false) {
   if (!$('#intro').hidden) examples();
   const words = result?.words ?? [];
   showAttribution(words);
-  $('#clueStatus').textContent = !letters && result ? words.length.toLocaleString('sv-SE') + ' svar' : '';
+  $('#clueStatus').textContent = !letters && result ? result.total.toLocaleString('sv-SE') + ' svar' : '';
   if (!result) {
     $('#groups').replaceChildren();
     return;
   }
   $('#total').hidden = !letters;
   if (letters) $('#total').textContent = result.total.toLocaleString('sv-SE') + ' ord';
-  more.hidden = !letters || words.length >= result.total;
+  more.hidden = words.length >= result.total;
   showGroups(words, animate);
   if (!words.length) {
     const empty = document.createElement('p');
@@ -369,29 +366,6 @@ function showAttribution(words) {
     box.append(link, ' ');
   }
 }
-async function searchLong(mask, offset) {
-  const { longWords } = await import('./long-words.js');
-  const words = longWords[mask.length].filter((word) => mask.every((c, i) => !c || word[i] === c));
-  return { total: words.length, words: words.slice(offset, offset + 12) };
-}
-
-async function lookupClue(key, signal) {
-  const [base, counts] = await Promise.all([
-    findClueIndex(key).catch(() => null),
-    endpoint ? searchClue(key, signal).catch(() => null) : null
-  ]);
-  if (!base && !counts?.size && !collection?.has(key)) throw new Error('Lookup unavailable');
-  const data = withCollection(key, base, counts?.size ? new Map([[key, counts]]) : collection);
-  const words = rankedAnswers(data, key);
-  const warning =
-    endpoint && !counts
-      ? 'Korsordssvaren kunde inte hämtas. Visar bara träffar i lexikonet.'
-      : !base
-        ? 'Alla lexikon kunde inte läsas. Visar tillgängliga svar.'
-        : '';
-  return { words, total: words.length, warning, wikiWords: data?.wikiWords };
-}
-
 function stopSearch() {
   clearTimeout(previewTimer);
   pending?.abort();
@@ -433,11 +407,10 @@ async function runSearch(source, offset = 0) {
   const elapsed = () => Math.round(performance.now() - started);
   let timeout;
   try {
-    const task = !letters
-      ? lookupClue(normalizeClue(query.value), request.signal)
-      : cells.length > 10
-        ? searchLong(cells, offset)
-        : search(cells, offset, request.signal);
+    if (!navigator.onLine) throw new Error('offline');
+    const task = letters
+      ? search(cells, offset, request.signal)
+      : searchClue(normalizeClue(query.value), request.signal, offset);
     const page = await Promise.race([
       task,
       new Promise((_, reject) => {
@@ -448,8 +421,10 @@ async function runSearch(source, offset = 0) {
       })
     ]);
     if (pending !== request) return;
-    if (offset) page.words = previous.words.concat(page.words);
-    if (letters && !endpoint && cells.length <= 10) page.warning = 'Sökning i den begränsade testordlistan.';
+    if (offset) {
+      page.words = previous.words.concat(page.words);
+      if (!letters) page.wikiWords = [previous.wikiWords, page.wikiWords].join(' ');
+    }
     results[mode] = { ...page, source };
     render(!offset && source !== 'preview');
     const stats = { result_count: page.total, response_time_ms: elapsed() };
@@ -476,43 +451,14 @@ async function runSearch(source, offset = 0) {
     });
     (offset ? $('#pageError') : notice).textContent = request.signal.aborted
       ? 'Sökningen tog för lång tid. Försök igen.'
+      : !navigator.onLine ? 'Du är offline. Anslut till internet för att söka.'
       : 'Det gick inte att hämta svar just nu. Försök igen.';
   } finally {
     clearTimeout(timeout);
     if (pending === request) stopSearch();
   }
 }
-more.onclick = () => runSearch(results.letters.source, results.letters.words.length);
-$('#personal').hidden = Boolean(endpoint);
-const fileInput = $('#collection');
-function setCollection(next) {
-  collection = next;
-  $('#forget').hidden = !next;
-  $('#file-status').textContent = next
-    ? next.size.toLocaleString('sv-SE') + ' ledtrådar i den här fliken.'
-    : '';
-  fileInput.value = '';
-  editClue();
-}
-$('#forget').addEventListener('click', () => setCollection(null));
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
-  if (!file) return;
-  fileInput.disabled = true;
-  $('#forget').disabled = true;
-  try {
-    if (file.size > 8000000) throw new Error('För stor fil');
-    setCollection(parseCollection(await file.text()));
-  } catch {
-    fileInput.value = '';
-    $('#file-status').textContent =
-      'Välj en giltig .jsonl-fil på högst 8 MB.' +
-      (collection ? ' Den tidigare filen används fortfarande.' : '');
-  } finally {
-    fileInput.disabled = false;
-    $('#forget').disabled = false;
-  }
-});
+more.onclick = () => runSearch(results[mode].source, results[mode].words.length);
 
 initLengths();
 pattern.resize(defaultLength);

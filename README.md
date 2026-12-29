@@ -17,7 +17,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 
 Open [localhost](http://127.0.0.1:3000/), type **Gås runt i Mekka** in the **Ledtråd** field. Click **Sök** and look for KABA. Stop the server with Ctrl+C. If port 3000 is busy, change it in both the command and URL. The alternative `npm start` listens on all network interfaces.
 
-The web app uses Supabase for short word searches and reviewed clues. For fully offline use, run `node web/standalone.mjs` from the repository root and open `Kryssklart.html`. It includes the local clue dictionaries and a smaller test dictionary of 1,208 short words plus the long-word module. It makes no network requests.
+All searches require Supabase. The standalone HTML contains the UI only. See the [database upgrade](database/search/README.md) before deploying. Run `npm test` from a full clone to prepare the regression inputs.
 
 ## Project guide
 
@@ -47,22 +47,22 @@ The [web app](web/README.md), [database](database/README.md) and [ingestion tool
 
 Enter a word or phrase and press **Sök**. Results are grouped by length. Within each group, answers found in more distinct puzzles appear first. The words appear directly below the search panel. Screen readers announce the result count. Use **Bokstäver** for a separate search by length and known letters.
 
-The browser loads static files on demand. On submission it sends only a SHA-256 digest of the normalized clue to Supabase. Anyone with the same clue can reproduce the key. If the service fails, a notice explains reduced coverage. Use **Bokstäver** to look for other words. Switching tabs preserves each search. Selecting an answer opens **Ledtråd** and starts a new search for that word.
+On submission it sends a page offset and a SHA-256 digest of the normalized clue to Supabase. Anyone with the same clue can reproduce the key. If the service fails, a notice asks you to retry. Use **Bokstäver** to look for other words. Switching tabs preserves each search. Selecting an answer opens **Ledtråd** and starts a new search for that word.
 
-The current index contains 112,980 searchable formulations and 42,230 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
+The current index contains 113,375 searchable formulations and 43,368 distinct answers. Of those formulations, 99,271 contain multiple words and 59,045 come from templates. Several formulations can describe one fact. Measure real-world accuracy separately. Generated suggestions may contain errors. Search uses no AI service.
 
 See the [phrase sources](ingestion/fraser/README.md) and [facts and Wiktionary guide](ingestion/fakta/README.md). Run `node ingestion/fakta/kontroll.mjs` to validate and count normalized formulations.
 
 ## Word search and data credits
 
-The web app searches 313,912 word forms of 1–10 letters via Supabase and 520,194 word forms of 11–21 letters in a local module. Select **10+** for lengths 10–21. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
+The web app searches 313,912 word forms of 1–10 letters via Supabase and 520,194 word forms of 11–21 letters via Supabase. Select **10+** for lengths 10–21. We normalize and deduplicate entries, exclude multiword expressions and certain tagged proper names, and average frequencies across fiction, newspapers and web forums. Base forms come first, followed by inflections. Higher frequency ranks first within each group.
 
 Språkbanken provides both sources under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - Språkbanken (2017). [SALDOs morfologi](https://doi.org/10.23695/agcm-ny22).
 - Zechner, Niklas (2025). [Frekvenslexikonet Flex](https://doi.org/10.23695/7kq9-6n10).
 
-The [database guide](database/README.md) covers import and verification. The web app uses a Supabase publishable key. The server validates the pattern and returns up to twelve words per request. A network error displays a separate message. Only the offline version uses the small test dictionary.
+The [database guide](database/README.md) covers import and verification. The web app uses a Supabase publishable key. The server validates the pattern and returns up to twelve words per request. A network error displays a separate message.
 
 ## Search analytics
 

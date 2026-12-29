@@ -17,7 +17,7 @@ Coordinate changes with both sides of each interface. Preserve the current forma
 
 ## Database to web
 
-[The web client](../web/public/search.js) calls [kryssklart_sok](../database/03-sok.sql) with a 1–10 character pattern using A–Z, Å, Ä, Ö and ? for unknown letters. The offset starts at zero and increases by 12. The response includes the total across all pages. The [client tests](../web/test/search.test.js) use this synthetic final page.
+[The web client](../web/public/search.js) calls [kryssklart_sok](../database/search/api.sql) with a 1–21 character pattern using A–Z, Å, Ä, Ö and ? for unknown letters. The offset starts at zero and increases by 12. The response includes the total across all pages. The [client tests](../web/test/search.test.js) use this synthetic final page.
 
 ```json
 {"monster":"A?G??","start_rad":12}
@@ -27,9 +27,9 @@ Coordinate changes with both sides of each interface. Preserve the current forma
 {"total":13,"words":["ARGON"]}
 ```
 
-## Ingestion to web
+## Ingestion to Supabase
 
-[The current builders](../handbook/data-sources.md) generate static dictionaries directly in `web/public/`. They use normalized lookup keys and space-separated answers. [The index check](../ingestion/fakta/kontroll.mjs) exercises the actual browser lookup. Private observations reside in an unexposed Supabase schema. The web app receives only answers and counts for an exact match.
+[The current builders](../handbook/data-sources.md) generate private inputs for the [Supabase import](../database/search/README.md). They use normalized lookup keys and space-separated answers. [The index check](../ingestion/fakta/kontroll.mjs) exercises the baseline lookup. Private observations reside in an unexposed Supabase schema. The web app receives only answers and counts for an exact match.
 
 ## Puzzle observations v1
 
@@ -43,6 +43,8 @@ The [JSON Schema](clue-observation.v1.schema.json) and [synthetic example](examp
 
 ## Reviewed clue lookup
 
-POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 100 distinct answers of 1–21 letters sorted by distinct puzzle count. Group clue answers by length in the browser. Known letters apply only to the separate word search.
+POST to `/rest/v1/rpc/kryssklart_answers` with `nyckel` and zero-based `start_rad`. Each page returns up to twelve ordered words, a total and a wiki array for attribution. Example response is `{"total":1,"words":["KABA"],"wiki":[]}`.
+
+Cached clients POST to `/rest/v1/rpc/kryssklart_ledtrad` with a single field `nyckel`. Use lowercase hex SHA-256 of UTF-8 bytes from normalizeClue. Example response for a synthetic lookup is `[{"answer":"MUSIK","puzzles":2}]`. Unknown keys yield an empty array. Wildcards, null and malformed keys are invalid. The response has up to 12 distinct answers of 1–21 letters sorted by distinct puzzle count. Group clue answers by length in the browser. Known letters apply only to the separate word search.
 
 The private permission `public_lookup` permits exact lookups of verified, conflict-free readings. It never qualifies for the legacy static export. New imports still start pending with unknown rights. See the [database upgrade](../database/README.md#reviewed-clue-lookup).

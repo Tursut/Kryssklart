@@ -9,7 +9,7 @@ Kryssklart accepts a Swedish clue or a separate letter pattern. Only pattern sea
 ```mermaid
 flowchart TD
   A[Search mode] --> B[Clue]
-  B --> C[Combine local and reviewed answers]
+  B --> C[Combine dictionary and reviewed answers in Supabase]
   C --> D[Rank and group by length]
   D -->|Select a word| B
   A --> E[Letter pattern]
@@ -17,13 +17,13 @@ flowchart TD
   F -->|Select a word| B
 ```
 
-[app.js](../web/public/app.js) coordinates input and results. [match.js](../web/public/match.js) normalizes patterns and clues. [clues.js](../web/public/clues.js) loads static tables on demand. The app reports reduced coverage when a source fails. Each tab retains its own search.
+[app.js](../web/public/app.js) coordinates input and results. [match.js](../web/public/match.js) normalizes patterns and clues. Supabase returns one page per request. Network errors are distinct from empty results. Each tab retains its own search.
 
 ## Responsibilities
 
 | Area | Owns | Interface |
 | --- | --- | --- |
-| [Web](../web/README.md) | UI, search logic, analytics and offline build | Reads static tables and calls the search function |
+| [Web](../web/README.md) | UI, search logic, analytics and offline build | Calls paged search functions |
 | [Database](../database/README.md) | SQL, table access and Postgres imports | Returns pattern matches and reviewed clue answers |
 | [Ingestion](../ingestion/README.md) | Source selection, licenses, processing and quality | Supplies word data or reviewed tables for the web app |
 
@@ -31,8 +31,8 @@ The [shared contracts](../contracts/README.md) cover the word file, search respo
 
 ## Current interfaces
 
-- **Letters.** [search.js](../web/public/search.js) sends a POST request to `/rest/v1/rpc/kryssklart_sok` with a body such as `{"monster":"B?K","start_rad":0}`. Each page contains `total` and `words`. The next page starts at offset 12. The [SQL function](../database/03-sok.sql) validates input and returns at most twelve matches.
-- **Clues.** The browser checks local dictionaries and submits an exact digest to the [clue lookup](../contracts/README.md#reviewed-clue-lookup). Several answers can share a clue. Table URLs are fixed. See the [source register](data-sources.md) for build instructions.
+- **Letters.** [search.js](../web/public/search.js) sends a POST request to `/rest/v1/rpc/kryssklart_sok` with a body such as `{"monster":"B?K","start_rad":0}`. Each page contains `total` and `words`. The next page starts at offset 12. The [SQL function](../database/search/api.sql) validates input and returns at most twelve matches.
+- **Clues.** The browser submits an exact digest to the [clue lookup](../contracts/README.md#reviewed-clue-lookup). Several answers can share a clue. See the [source register](data-sources.md) for build instructions.
 - **Analytics.** The [measurement plan](../AGENTS.md#measurement-plan) defines the events. Mixpanel must never receive clue text, answers or patterns. Displaying a result does not establish that it was correct.
 
 ## Planned work

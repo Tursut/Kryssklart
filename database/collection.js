@@ -1,4 +1,4 @@
-import { normalizeClue } from './match.js';
+import { normalizeClue } from '../web/public/match.js';
 import { combineReviewed } from './clues.js';
 
 // The optional personal collection exists only in this page's memory.

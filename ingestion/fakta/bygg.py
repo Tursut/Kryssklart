@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-PUBLIC = Path(__file__).resolve().parents[2] / 'web' / 'public'
+PUBLIC = Path(__file__).resolve().parents[2] / 'database' / 'input'
 facts = defaultdict(lambda: defaultdict(set))
 
 

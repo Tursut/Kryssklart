@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-PUBLIC = Path(__file__).resolve().parents[2] / 'web' / 'public'
+PUBLIC = Path(__file__).resolve().parents[2] / 'database' / 'input'
 BAD = re.compile(r'böjning|avledning|gammalstavning|nedsättande|vulgärt|kränkande|ålderdomligt|föråldrat|rasistisk|dialektalt|ovanligt|mindre brukligt|felstavning|variant av|stavning av|stavning för|se även|förkortning för|förkortning av|uttryck för|personnamn|egennamn|dödform', re.I)
 START = re.compile(r'^(?:etc|och|eller|som även|men|eftersom|medan|vilket|vilken|vilka|också|bland annat|samt|särskilt|oftast|vanligen|främst|exempelvis|exempel på|jämför|se ovan|denna|detta|dessa|sådan|sådant|sådana|det vill säga|ofta|i synnerhet|speciellt|ibland|även|alltså|som sådan|något av dessa)\b')
 END = re.compile(r' (?:som|och|eller|samt|med|till|vilket|för|det|ett|en|av|att|än|genom|om|i|på|vid|från|över|mellan|inom|under|efter|detta|dessa|denna|denne|enligt|viss|vissa|något av|sådan|sådant|sådana|dylikt|typ av|exempelvis|o dyl)$')
