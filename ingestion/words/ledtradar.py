@@ -59,7 +59,7 @@ def build():
 
 
 def write_index(index, notice):
-    target = Path(__file__).resolve().parents[2] / 'web' / 'public' / 'synlex.js'
+    target = Path(__file__).resolve().parents[2] / 'database' / 'input' / 'synlex.js'
     with target.open('w', encoding='utf8') as out:
         print(f'''/* Copyright {notice}
 Modified by Kryssklart: normalized, filtered against the Swedish word list,

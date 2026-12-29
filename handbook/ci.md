@@ -19,9 +19,9 @@ npm run test:browser
 
 1. The Node.js tests passed.
 2. The dictionary check found the indexed clues and validated their keys and answers. The word count alone says nothing about accuracy.
-3. The offline build succeeded. Playwright tested the local web files under `/Kryssklart/` and the generated HTML at widths of 360 and 1280 pixels. An unrestricted **Gås runt i Mekka** search must return KABA. Tests cover grouped clue answers, screen reader feedback, ranking without visible counts, click-through from either tab, resize motion, reduced motion and long-word pagination. The layout must fit the screen. **Nytt ord** must clear the clue and restore five empty cells. The test rejects external requests.
+3. The offline build succeeded. Playwright tested the local web files under `/Kryssklart/` and the generated HTML at widths of 360 and 1280 pixels. Offline search must show a connection notice. In the web build an unrestricted **Gås runt i Mekka** search must return KABA. Tests cover grouped clue answers, screen reader feedback, ranking without visible counts, click-through from either tab, resize motion, reduced motion and long-word pagination. The layout must fit the screen. **Nytt ord** must clear the clue and restore five empty cells. The test rejects external requests.
 
-The browser checks use local data and intercepted requests. They simulate the production origin to verify the EU endpoint, fixed dimensions, a fresh identity on reload and search with the SDK blocked. Verify database permissions, production releases and analytics delivery separately when your change affects them.
+CI also imports the dictionary into disposable PostgreSQL and checks role access, ranking and quotas. The browser checks use synthetic data and intercepted requests. They simulate the production origin to verify the EU endpoint, fixed dimensions, a fresh identity on reload and search with the SDK blocked. Verify database permissions, production releases and analytics delivery separately when your change affects them.
 
 ## Troubleshooting
 

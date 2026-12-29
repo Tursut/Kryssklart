@@ -9,7 +9,7 @@ Run `npm test` from the repository root with Node.js 20 or later. This invokes `
 | Change | Additional checks |
 | --- | --- |
 | Documentation | Follow changed instructions from a clean clone. Verify links, examples and the absence of internal documents in `web/public/`. |
-| Web app or search logic | Run the browser checks below and `node web/standalone.mjs`. Open the offline file and repeat a clue search without network access. |
+| Web app or search logic | Run the browser checks below and `node web/standalone.mjs`. Open the offline file and verify the offline notice without network access. |
 | Phrases or tables | Run `node ingestion/fakta/kontroll.mjs`. Review counts and diffs. Try matching and conflicting letters and test the offline build. |
 | Analytics | Run `node --test web/test/metrics.test.js`. Follow the [measurement plan](../AGENTS.md#measurement-plan) with intercepted traffic. Test with tracking blocked. |
 | SQL, imports or permissions | Use an isolated database and test client roles as described below. |

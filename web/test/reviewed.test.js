@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combineReviewed } from '../public/clues.js';
+import { combineReviewed } from '../../database/clues.js';
 import { clueMatches, parsePattern, normalizeClue } from '../public/match.js';
-import { reviewed } from '../public/reviewed.js';
+import { reviewed } from '../../database/input/reviewed.js';
 
 test('Observed answers rank first, respect cell masks and preserve attribution', () => {
   const base = { index: { husdjur: 'KATT HUND MUS' }, wikiWords: 'MUS' };

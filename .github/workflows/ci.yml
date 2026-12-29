@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
@@ -36,3 +37,14 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Bygg offlinefil och prova webb och offline i Chrome
         run: npm run test:browser
+      - name: Test dictionary upgrade on disposable PostgreSQL
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          dir=$(mktemp -d)
+          initdb -D "$dir/db" --locale=C -E UTF8
+          pg_ctl -D "$dir/db" -l "$dir/log" -o "-h '' -k $dir" -w start
+          trap 'pg_ctl -D "$dir/db" -m fast stop' EXIT
+          export PGHOST="$dir" PGDATABASE=postgres
+          psql -X -v ON_ERROR_STOP=1 -f database/search/fixture.sql -f database/search/schema.sql
+          node database/search/export.mjs > "$dir/load.sql"
+          psql -X -v ON_ERROR_STOP=1 -f "$dir/load.sql" -f database/search/api.sql -f database/search/check.sql

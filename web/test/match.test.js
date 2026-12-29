@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
-import { words } from '../public/words.js';
+import { words } from '../../database/input/words.js';
 
 test('Svenska bokstäver och olika Unicode-former', () => {
   assert.deepEqual(parsePattern('a\u030aäö'), ['Å', 'Ä', 'Ö']);
