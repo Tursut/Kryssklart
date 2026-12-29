@@ -340,7 +340,8 @@ async function check(width, offline) {
     await page.click('#reset');
     await page.click('#t0');
     await query.fill('Snabb');
-    await page.click('#search');
+    await page.locator('#answers').waitFor();
+    assert.equal(await query.evaluate(el => el === document.activeElement), true);
     await words.first().waitFor();
     await page.click('#showMore');
     await words.nth(12).waitFor();
