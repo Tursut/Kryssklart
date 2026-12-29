@@ -7,11 +7,11 @@ Each guide lists terms, transformations and build commands. Verify the terms for
 | Source | Use and output | Terms and build instructions |
 | --- | --- | --- |
 | Språkbanken SALDO and Flex | Word forms and frequency via `data.tsv` into Supabase | [CC BY 4.0 and import](../database/README.md) |
-| KTH Synlex | Swedish synonyms in `web/public/synlex.js` | [Synlex terms and processing](../ingestion/words/README.md#rebuild-the-synonym-index). Retain the copyright notice. |
-| Original phrases and Wikidata | Custom clues, capitals and elements in `web/public/phrases.js` | [Phrase guide](../ingestion/fraser/README.md). Wikidata structured data is CC0. Verify original contributions separately. |
-| Folkets lexikon | Definitions in `web/public/definitions.js` | [CC BY-SA 2.5 and build steps](../ingestion/fraser/README.md) |
-| Wikidata and NobelPrize.org | Factual relationships in `web/public/facts.js` | [CC0 and service terms](../ingestion/fakta/README.md) |
-| Swedish Wiktionary | Definitions in `web/public/wiktionary.js` | [CC BY-SA 4.0 and build steps](../ingestion/fakta/README.md) |
+| KTH Synlex | Swedish synonyms in `database/input/synlex.js` | [Synlex terms and processing](../ingestion/words/README.md#rebuild-the-synonym-index). Retain the copyright notice. |
+| Original phrases and Wikidata | Custom clues, capitals and elements in `database/input/phrases.js` | [Phrase guide](../ingestion/fraser/README.md). Wikidata structured data is CC0. Verify original contributions separately. |
+| Folkets lexikon | Definitions in `database/input/definitions.js` | [CC BY-SA 2.5 and build steps](../ingestion/fraser/README.md) |
+| Wikidata and NobelPrize.org | Factual relationships in `database/input/facts.js` | [CC0 and service terms](../ingestion/fakta/README.md) |
+| Swedish Wiktionary | Definitions in `database/input/wiktionary.js` | [CC BY-SA 4.0 and build steps](../ingestion/fakta/README.md) |
 
 ## Before adding a source
 

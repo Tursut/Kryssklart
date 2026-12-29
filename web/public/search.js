@@ -10,7 +10,7 @@ export function validatePage(data, mask, offset) {
   const rows = data?.words;
   if (!Number.isSafeInteger(count) || count < 0 ||
       !Array.isArray(rows) || rows.length !== Math.max(0, Math.min(pageSize, count - offset)) ||
-      rows.some(word => typeof word !== 'string' || !/^[A-ZÅÄÖ]{1,10}$/.test(word)) ||
+      rows.some(word => typeof word !== 'string' || !/^[A-ZÅÄÖ]{1,21}$/.test(word)) ||
       match(rows, mask).length !== rows.length) {
     throw new Error('Oväntat söksvar');
   }
@@ -32,14 +32,14 @@ export async function search(mask, offset, signal) {
 
 // A repeatable lookup key keeps raw clue text out of HTTP requests.
 // This is not a secret. The same clue always gives the same digest.
-export async function searchClue(key, signal) {
+export async function searchClue(key, signal, offset = 0) {
   const bytes = new TextEncoder().encode(key);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const nyckel = Array.from(digest, c => c.toString(16).padStart(2, '0')).join('');
-  const response = await fetch(endpoint + '/rest/v1/rpc/kryssklart_ledtrad', {
+  const response = await fetch(endpoint + '/rest/v1/rpc/kryssklart_answers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: publishableKey },
-    body: JSON.stringify({ nyckel }),
+    body: JSON.stringify({ nyckel, start_rad: offset }),
     signal: AbortSignal.any && AbortSignal.timeout
       ? AbortSignal.any([signal, AbortSignal.timeout(4500)]) : signal,
     credentials: 'omit',
@@ -48,14 +48,13 @@ export async function searchClue(key, signal) {
   });
   if (!response.ok) throw new Error('Ledtrådssökningen misslyckades');
   const data = await response.json();
-  if (!Array.isArray(data) || data.length > 100) throw new Error('Ogiltigt söksvar');
-  const counts = new Map();
-  for (const { answer, puzzles } of data) {
-    if (typeof answer !== 'string' || !/^[A-ZÅÄÖ]{1,21}$/.test(answer) ||
-        !Number.isSafeInteger(puzzles) || puzzles < 1 || counts.has(answer)) {
-      throw new Error('Ogiltigt söksvar');
-    }
-    counts.set(answer, puzzles);
+  const { words, total, wiki } = data;
+  if (!Number.isSafeInteger(total) || total < 0 || !Array.isArray(words) ||
+      words.length !== Math.max(0, Math.min(pageSize, total - offset)) ||
+      new Set(words).size !== words.length ||
+      words.some(word => typeof word !== 'string' || !/^[A-ZÅÄÖ]{1,21}$/.test(word)) ||
+      !Array.isArray(wiki) || wiki.some(word => !words.includes(word))) {
+    throw new Error('Ogiltigt söksvar');
   }
-  return counts;
+  return { words, total, wikiWords: wiki.join(' ') };
 }

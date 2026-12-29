@@ -27,21 +27,21 @@ test('Ett avbrott i tjänsten räknas inte som noll träffar', async t => {
   await assert.rejects(search(parsePattern('Å??'),0));
 });
 
-test('Exact lookup sends only the UTF-8 digest and receives distinct answer counts', async t => {
+test('Exact lookup sends only the UTF-8 digest and receives ranked words and attribution', async t => {
   const key = 'syntetisk fråga åäö';
   t.mock.method(globalThis, 'fetch', async (url, opts) => {
-    assert.ok(url.endsWith('/rest/v1/rpc/kryssklart_ledtrad'));
+    assert.ok(url.endsWith('/rest/v1/rpc/kryssklart_answers'));
     assert.equal(opts.method, 'POST');
-    assert.deepEqual(JSON.parse(opts.body), {nyckel: createHash('sha256').update(key).digest('hex')});
-    return Response.json([{answer:'ÅRA',puzzles:3},{answer:'Ö',puzzles:1}]);
+    assert.deepEqual(JSON.parse(opts.body), {nyckel: createHash('sha256').update(key).digest('hex'), start_rad:0});
+    return Response.json({words:['Ö','ÅRA'],total:2,wiki:['ÅRA']});
   });
-  assert.deepEqual([...await searchClue(key, new AbortController().signal)], [['ÅRA',3],['Ö',1]]);
+  assert.deepEqual(await searchClue(key, new AbortController().signal), {words:['Ö','ÅRA'],total:2,wikiWords:'ÅRA'});
 });
-test('Reject malformed counts, duplicate answers and incomplete readings', async t => {
-  let rows;
-  t.mock.method(globalThis, 'fetch', async () => Response.json(rows));
-  for (rows of [[{answer:'TVÅ ORD',puzzles:1}], [{answer:'A',puzzles:0}], [{answer:'Ö?',puzzles:1}],
-    Array(2).fill({answer:'A',puzzles:1}), null]) {
+test('Reject malformed pages, duplicates and invalid attribution', async t => {
+  let page;
+  t.mock.method(globalThis, 'fetch', async () => Response.json(page));
+  for (page of [{words:['A','A'],total:2,wiki:[]}, {words:['Ö?'],total:1,wiki:[]},
+    {words:[],total:1,wiki:[]}, {words:[],total:0,wiki:['A']}, null]) {
     await assert.rejects(searchClue('prov',new AbortController().signal));
   }
 });

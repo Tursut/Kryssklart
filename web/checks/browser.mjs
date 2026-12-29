@@ -1,4 +1,5 @@
 import { checkStatistics } from './statistics.mjs';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +7,8 @@ import { chromium } from 'playwright-core';
 
 const base = 'http://127.0.0.1/Kryssklart/';
 const html = await readFile('Kryssklart.html', 'utf8');
+assert.ok(html.length < 180000);
+assert.doesNotMatch(html, /longWords|findClueIndex|synlex\.js|const dictionaries/);
 const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
 );
@@ -103,7 +106,10 @@ async function check(width, offline) {
     reducedMotion: 'reduce'
   });
   const errors = [];
-  const sample = [['MUSIK', 2], ['NOT', 1], ['TON', 4], ['LÅT', 3]];
+  const answers = new Map(Object.entries({
+    'gås runt i mekka': ['KABA'], provord: ['TON','LÅT','NOT','MUSIK'], 'ljus tid': ['DAG'],
+    bok: ['SKRIFT'], snabb: ['FORT', ...Array.from('ABCDEFGHIJKL', c => 'TEST'+c)], fort: ['SNABB'], accentuering: ['BETONING'], betoning: ['ACCENTUERING']
+  }).map(([key, words]) => [createHash('sha256').update(key).digest('hex'), words]));
   let lookups = 0;
   page.on('pageerror', (error) => errors.push(error.message));
   page.setDefaultTimeout(5000);
@@ -111,17 +117,21 @@ async function check(width, offline) {
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
   await page.route('**/*', async (route) => {
     const url = route.request().url();
-    if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_ledtrad')) {
+    if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_answers')) {
       const body = route.request().postDataJSON();
-      assert.deepEqual(Object.keys(body), ['nyckel']);
+      assert.deepEqual(Object.keys(body), ['nyckel', 'start_rad']);
       assert.match(body.nyckel, /^[a-f0-9]{64}$/);
       lookups++;
-      if (lookups === 1) return route.fulfill({ status: 503, body: '' });
-      const rows = lookups === 2 ? sample : lookups === 3 ? [['DAG', 1]] : [];
-      return route.fulfill({ json: rows.map(([answer, puzzles]) => ({ answer, puzzles })) });
+      const all = answers.get(body.nyckel) || [];
+      const words = all.slice(body.start_rad,body.start_rad+12);
+      return route.fulfill({ json: { words, total: all.length, wiki: [] } });
     }
     if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_sok')) {
-      const { monster } = route.request().postDataJSON();
+      const { monster, start_rad } = route.request().postDataJSON();
+      if (monster === '?'.repeat(21)) {
+        const words = Array.from('ABCDEFGHIJKLM', c => c + 'A'.repeat(20));
+        return route.fulfill({ json: { total: 13, words: words.slice(start_rad, start_rad + 12) } });
+      }
       if (monster === 'B?K') return route.fulfill({ json: { total: 1, words: ['BOK'] } });
       if (monster === 'ZZZZZ') return route.fulfill({ json: { total: 0, words: [] } });
       return route.fulfill({ status: 503, body: '' });
@@ -162,13 +172,13 @@ async function check(width, offline) {
           ['::before', '::after'].every(side => getComputedStyle(label, side).content === 'none');
       })));
     };
-    const checkClueResults = async () => {
+    const checkClueResults = async (focused = 0) => {
       const count = await words.count();
       assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
       assert.equal(await page.isHidden('#total'), true);
       assert.doesNotMatch(await page.innerText('#answers'), /Filtrera|\d+ svar|kryss/i);
       assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), count + ' svar');
-      const target = count ? words.first() : page.locator('.empty');
+      const target = count ? words.nth(focused) : page.locator('.empty');
       assert.ok(await target.evaluate(el => el === document.activeElement));
       await checkWidth();
     };
@@ -218,7 +228,7 @@ async function check(width, offline) {
       assert.ok(footer.y >= main.y + main.height - 1);
     };
     assert.ok((await page.locator('footer').boundingBox()).y >= 800);
-    assert.equal(await page.locator('footer summary:visible').count(), offline ? 2 : 1);
+    assert.equal(await page.locator('footer summary:visible').count(), 1);
     const credits = page.locator('#credits summary');
     await credits.focus();
     await page.keyboard.press('Enter');
@@ -230,27 +240,20 @@ async function check(width, offline) {
     await query.fill('Gås runt i Mekka');
     assert.equal(await query.inputValue(), 'GÅS RUNT I MEKKA');
     await page.click('#search');
+    if (offline) {
+      await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
+      assert.equal(await words.count(), 0);
+      assert.deepEqual(errors, []);
+      return;
+    }
     await words.filter({ hasText: 'KABA' }).waitFor();
-    if (!offline) assert.match(await page.textContent('#notice'), /lexikonet/);
+
     await checkFooter();
     await center('.items');
     await checkWidth();
     await page.click('#reset');
     assert.equal(await query.inputValue(), '');
     assert.equal(await page.isHidden('#answers'), true);
-
-    if (offline) {
-      await page.locator('#personal summary').click();
-      await page.locator('#collection').setInputFiles({
-        name: 'sample.jsonl',
-        mimeType: 'text/plain',
-        buffer: Buffer.from(
-          [...sample.map(([word, count]) => ['provord', word, count]), ['ljus tid', 'DAG', 1]]
-            .map(row => JSON.stringify(row)).join('\n')
-        )
-      });
-      await page.locator('#forget').waitFor();
-    } else assert.equal(await page.locator('#personal').isHidden(), true);
 
     await query.fill('Provord');
     await query.press('Enter');
@@ -261,7 +264,7 @@ async function check(width, offline) {
     assert.deepEqual(await page.locator('.set h2').allTextContents(), ['3 bokstäver', '5 bokstäver']);
     await page.keyboard.press('Tab');
     assert.ok(await words.nth(1).evaluate(el => el === document.activeElement));
-    assert.equal(lookups, offline ? 0 : 2);
+    assert.equal(lookups, 2);
 
     await query.fill('Ljus tid');
     await page.click('#search');
@@ -313,7 +316,7 @@ async function check(width, offline) {
     await cells.first().fill('ZZZZZ');
     await page.click('#findWords');
     await page.locator('.empty').waitFor();
-    if (!offline) {
+    {
       await cells.first().fill('XXX');
       await page.click('#findWords');
       await page.locator('#notice').filter({ hasText: 'Det gick inte' }).waitFor();
@@ -339,11 +342,13 @@ async function check(width, offline) {
     await query.fill('Snabb');
     await page.click('#search');
     await words.first().waitFor();
-    await checkClueResults();
+    await page.click('#showMore');
+    await words.nth(12).waitFor();
+    await checkClueResults(12);
     await words.filter({ hasText: 'FORT' }).click();
     await page.getByRole('button', { name: 'SNABB – sök som ledtråd' }).waitFor();
     assert.equal(await query.inputValue(), 'FORT');
-    await page.locator(offline ? '#forget' : '#reset').click();
+    await page.locator('#reset').click();
     assert.equal(await page.isHidden('#answers'), true);
     await query.fill('Accentuering');
     await page.click('#search');

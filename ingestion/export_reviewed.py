@@ -24,7 +24,7 @@ def main():
     parser.add_argument("destination", type=Path, help="New candidate file outside the repository")
     path = parser.parse_args().destination
     if Path(__file__).resolve().parents[1] in path.resolve().parents:
-        parser.error("Review the snapshot outside the repository before copying it into web/public")
+        parser.error("Review the snapshot outside the repository before importing it into Supabase")
     import psycopg
 
     with psycopg.connect() as conn:

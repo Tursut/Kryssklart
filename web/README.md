@@ -10,7 +10,7 @@ Run `npm start` from the repository root or use the [local quick start](../READM
 | --- | --- |
 | Structure, typography, motion and narrow screens | [index.html](public/index.html) and [style.css](public/style.css) |
 | Focus, paste, reset and loading states | [app.js](public/app.js) and [cells.js](public/cells.js) |
-| Matching and length suggestions | [match.js](public/match.js) and [clues.js](public/clues.js) |
+| Matching and length suggestions | [match.js](public/match.js) and [clues.js](../database/clues.js) |
 | Pagination and database responses | [search.js](public/search.js) |
 | Analytics and privacy | [metrics.js](public/metrics.js) and the [measurement plan](../AGENTS.md#measurement-plan) |
 | Standalone HTML | [standalone.mjs](standalone.mjs) |
@@ -27,19 +27,19 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ## Reviewed puzzle answers
 
-On explicit submission the web app queries [the Supabase function](../database/observations/002_clue_lookup.sql) alongside its static dictionaries. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app reports reduced coverage and continues with the local dictionaries. No reviewed dataset is bundled in either build.
+On explicit submission the web app queries [Supabase](../database/search/api.sql) for a page of answers. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app asks the user to retry. No reviewed dataset is bundled in either build.
 
 ## Long words and personal files
 
-**10+** expands choices 10–21. Short patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews emit no analytics. Cancel pending work on edits, reset and tab changes. The browser only requests the long-word module for longer dictionary searches. It never submits these patterns to the 1–10 cell API. The offline build embeds that module.
+**10+** expands choices 10–21. All patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews emit no analytics. Cancel pending work on edits, reset and tab changes. All lengths use the same paginated API.
 
-The standalone build retains **Egna ledtrådar** for local testing. Files stay in memory and disappear when closed or on reload. The web app requires no file. Keep personal files outside Git.
+Standalone search requires internet access. Neither build contains dictionary data. Keep personal files outside Git.
 
 ## Footer
 
 Keep the footer in normal flow after at least one full viewport of search content.
 Keep service terms separate from source licenses. Preserve the per-result Wiktionary
-links in the credits and describe local search limits under **Egna ledtrådar** offline.
+links in the credits.
 
 ## Solglimt
 
@@ -57,9 +57,9 @@ the current animation. Start a fresh interval on return.
 
 Shuffling draws three new examples from a local pool without submitting a query.
 Selecting one uses the existing example search path. Keep the first three examples
-stable for each tab and verify that new suggestions work with the offline dictionaries.
+stable for each tab and verify that new suggestions work with the Supabase search.
 Show one single word and two phrases in clue mode. Choose clues with at least
-three answers and check that each answer leads to further local results.
+three answers and check that each answer leads to further results.
 Respect reduced motion and keep automatic previews still.
 
 ### Sun Easter egg

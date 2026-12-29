@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { longWords } from "../public/long-words.js";
+import { longWords } from "../../database/input/long-words.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeClue, clueMatches, parsePattern } from '../public/match.js';
-import { synonyms } from '../public/synlex.js';
+import { synonyms } from '../../database/input/synlex.js';
 
 const find = (text, pattern) => clueMatches(synonyms, normalizeClue(text), parsePattern(pattern));
 

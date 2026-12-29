@@ -1,5 +1,7 @@
 # Importing the Kryssklart word list
 
+For the existing installation follow the [dictionary upgrade](search/README.md).
+
 The initial import has already run in Kryssklart. This procedure targets a fresh database with the Supabase roles `anon` and `authenticated`. It stops if the application schema exists.
 
 Read the [database rules](AGENTS.md) before making changes. See the [ingestion guide](../ingestion/README.md) for new clue sources.

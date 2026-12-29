@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCollection, withCollection } from '../public/collection.js';
-import { longWords } from '../public/long-words.js';
+import { parseCollection, withCollection } from '../../database/collection.js';
+import { longWords } from '../../database/input/long-words.js';
 import { parsePattern, clueMatches, maxLength } from '../public/match.js';
 
-test('Local answers rank by count, deduplicate and preserve masks', () => {
+test('Imported answers rank by count, deduplicate and preserve masks', () => {
   const local = parseCollection('["Test?", "DJUR", 1]\n["test", "HUND", 3]\n["test", "HUND", 1]');
   const base = { index: {test: 'DJUR KATT'} };
   const hints = withCollection('test', base, local);
@@ -21,7 +21,7 @@ test('Reject empty files, malformed rows, invalid counts and invalid answers', (
   }
 });
 
-test('The local word list covers every length above the server limit', () => {
+test('The import covers all lengths above ten', () => {
   assert.equal(maxLength, 21);
   let count = 0;
   for (let n = 11; n <= maxLength; n++) {
