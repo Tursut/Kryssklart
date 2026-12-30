@@ -7,7 +7,7 @@ test('Only reviewed application assets ship on Pages', () => {
   const files = readdirSync(root,{recursive:true}).filter(name => statSync(new URL(name,root)).isFile());
   assert.deepEqual(files.sort(), [
     '.nojekyll','app.js','cells.js','dmsans.txt','dmsans.woff2','index.html','kryss.svg','mark.svg',
-    'match.js','metrics.js','report.js','search.js','site-config.js','style.css','synlex-license.txt',
+    'match.js','metrics.js','observations.js','report.js','search.js','site-config.js','style.css','synlex-license.txt',
     'vendor/mixpanel-LICENSE.txt','vendor/mixpanel.js'
   ].sort());
   for (const name of files.filter(f => /\.(js|html)$/.test(f) && !f.startsWith('vendor/'))) {

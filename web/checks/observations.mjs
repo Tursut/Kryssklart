@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { mixpanelConfig } from '../public/site-config.js';
+
+export async function checkObservations(browser) {
+  const page = await browser.newPage({serviceWorkers:'block', viewport:{width:360,height:800}});
+  const base = mixpanelConfig.origin + mixpanelConfig.path;
+  const sent = [], errors = [];
+  let block = false;
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => {
+    const req = route.request();
+    const url = req.url();
+    if (url.startsWith(base)) {
+      const file = url.slice(base.length) || 'index.html';
+      if (file === 'site-config.js') {
+        const config = readFileSync('web/public/site-config.js','utf8');
+        return route.fulfill({ contentType:'text/javascript',
+          body:config.replace(/export const searchPrivacyContact = .*;/, "export const searchPrivacyContact = 'test@example.invalid';") });
+      }
+      if (block && file === 'observations.js') return route.abort();
+      return route.fulfill({ path: join('web','public',file) });
+    }
+    if (url.endsWith('/observe_search')) {
+      sent.push(req.postDataJSON());
+      return route.fulfill({status:503, body:''});
+    }
+    if (url.endsWith('/kryssklart_sok')) {
+      return route.fulfill({json:{total:0,words:[]}});
+    }
+    if (url.endsWith('/kryssklart_answers')) {
+      const offset=req.postDataJSON().start_rad;
+      return route.fulfill({json:{total:13,words:[...'ABCDEFGHIJKLM'].slice(offset,offset+12),wiki:[]}});
+    }
+    return route.abort();
+  });
+  const input = page.locator('#query');
+  const first = page.locator('#groups .word').first();
+  const consent = page.locator('#shareSearches');
+  try {
+    await page.goto(base);
+    await input.fill('Test');
+    await input.press('Enter');
+    await first.waitFor();
+    await page.waitForLoadState('networkidle');
+    assert.equal(sent.length,0);
+    await consent.check();
+    await input.fill('Prov');
+    await first.waitFor();
+    await input.fill('Provfråga');
+    await first.waitFor();
+    await input.press('Enter');
+    await page.click('#showMore');
+    await page.locator('#groups .word').nth(12).waitFor();
+    await page.waitForLoadState('networkidle');
+    assert.equal(sent.length,1);
+    assert.deepEqual(Object.keys(sent[0]).sort(),['elapsed_ms','event_id','kind','matches','method','outcome','term']);
+    assert.equal(sent[0].term,'provfråga');
+    assert.equal(sent[0].method,'form');
+    assert.equal(sent[0].matches,13);
+    await page.click('#t1');
+    await page.locator('#pattern input').first().fill('B?K');
+    await page.locator('.empty').waitFor();
+    await page.waitForTimeout(2250);
+    assert.equal(sent.length,2);
+    assert.equal(sent[1].term,'B?K');
+    assert.equal(sent[1].matches,0);
+    assert.equal(sent[1].method,'preview');
+    await consent.uncheck();
+    await page.click('#reset');
+    await page.click('#findWords');
+    await page.locator('.empty').waitFor();
+    await page.waitForLoadState('networkidle');
+    assert.equal(sent.length,2);
+    block=true;
+    await page.reload({waitUntil:'networkidle'});
+    await input.fill('Test');
+    await input.press('Enter');
+    await first.waitFor();
+    assert.equal(await consent.isVisible(),false);
+    block=false;
+    await page.addInitScript(() => Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
+    await page.reload({waitUntil:'networkidle'});
+    assert.equal(await consent.isVisible(),false);
+    assert.deepEqual(errors,[]);
+  } finally { await page.context().close(); }
+}
