@@ -73,3 +73,7 @@ Keep the native touch highlight transparent on the sun and preserve visible keyb
 ### Answer boundaries
 
 Accept a complete single word of 1–21 Swedish letters per answer. Reject invalid personal and remote rows before packing answers into space-delimited indexes. Spaces in those indexes separate distinct answers. Keep multiword clues intact, omit the clue itself from its results and deduplicate answers across sources. Only [reviewed synonym pairs](../ingestion/words/README.md#reviewed-reverse-synonyms) generate extra reverse links.
+
+## Search introduction
+
+When the index changes, add the searchable formulations and both word-form counts from the main README. Round down to ten thousands in the static tagline. Use “minst” for an exact multiple. Avoid counting clue answers again.
