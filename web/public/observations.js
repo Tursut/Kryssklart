@@ -1,4 +1,3 @@
-export { searchPrivacyContact } from './site-config.js';
 export { sendObservation } from './search.js';
 
 // One page-local pending result. The UUID identifies a delivery, never a visitor.
