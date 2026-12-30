@@ -270,8 +270,9 @@ async function check(width, offline) {
     assert.equal(await page.inputValue('#reportNote'), 'Testförslag');
     await page.click('#reportSend');
     await page.locator('#reportThanks').waitFor();
-    assert.equal(await page.innerText('#reportTitle'), 'Tack för hjälpen!');
-    assert.equal(await page.innerText('#reportThanks'), 'Vi har tagit emot din rapport.');
+    assert.deepEqual(await page.locator('#reportDialog h2:visible').allTextContents(), ['Tack för hjälpen!']);
+    assert.ok(await page.getByRole('dialog', { name: 'Tack för hjälpen!' }).isVisible());
+    assert.equal(await page.innerText('#reportThanks p'), 'Vi har tagit emot din rapport.');
     assert.deepEqual(reports[0], { kind: 'clue', term: 'gås runt i mekka', choice: 'KABA', note: 'Testförslag', page_start: 0 });
     assert.deepEqual(reports[0], reports[1]);
     await page.click('#reportClose');
@@ -405,6 +406,7 @@ async function check(width, offline) {
     await checkClueResults(12);
     await page.click('#report');
     assert.equal(await page.innerText('#reportTitle'), formTitle);
+    assert.ok(await page.getByRole('dialog', { name: formTitle }).isVisible());
     assert.equal(await page.evaluate(() => document.activeElement.id), 'reportTitle');
     assert.equal(await page.inputValue('#reportAnswer'), '');
     await page.keyboard.press('Tab');

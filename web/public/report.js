@@ -5,6 +5,12 @@ export function reportDialog(trigger, dialog) {
   if (!trigger || !dialog) return () => {};
   const title = dialog.querySelector('#reportTitle');
   const formTitle = title.textContent;
+  const thanksTitle = dialog.querySelector('#reportThanksTitle');
+  function labelDialog(sent) {
+    // Older cached HTML has one shared heading.
+    if (thanksTitle) dialog.setAttribute('aria-labelledby', sent ? thanksTitle.id : title.id);
+    else title.textContent = sent ? 'Tack för hjälpen!' : formTitle;
+  }
   const form = dialog.querySelector('form');
   const answer = form.querySelector('select');
   const note = form.querySelector('textarea');
@@ -39,7 +45,7 @@ export function reportDialog(trigger, dialog) {
         answer.prepend(new Option('Välj svar', ''));
         answer.value = '';
       }
-      title.textContent = formTitle;
+      labelDialog(false);
       form.hidden = false;
       thanks.hidden = true;
       error.textContent = '';
@@ -64,7 +70,7 @@ export function reportDialog(trigger, dialog) {
           await sendReport(report, request.signal);
           if (active !== request) return;
           form.hidden = true;
-          title.textContent = 'Tack för hjälpen!';
+          labelDialog(true);
           thanks.hidden = false;
           close.focus();
         } catch (reason) {
