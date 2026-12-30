@@ -45,4 +45,31 @@ The separate operations workflow accepts a boolean from the owner's private moni
 
 For an incident, identify the affected service privately. Compare traffic with recent normal periods and exclude the synthetic agent. Inspect 429 rates separately from server errors. Confirm capacity and organization-wide usage against the provider billing dashboard before changing plans. For backup issues, preserve the last verified copy and consult the owner before changing retention or restoring data. Escalate unresolved incidents to the owner, check the next private report for recovery and verify a successful dispatch. Test the mail route with the drill input. Keep failure-only notifications enabled and expect repeat mail for repeated failed dispatches.
 
-GitHub retains only generic workflow outcomes under repository retention settings. Disable the watchdog and private schedule together to stop checks. These jobs do not deploy, open issues or require external mail services.
+GitHub retains only generic workflow outcomes under repository retention settings. To retire monitoring, remove the reporting step from the private morning task and disable the watchdog together. Preserve the backup schedule. These jobs do not deploy, open issues or require external mail services.
+
+## Monitoring history and handover (#64)
+
+On 2026-12-30 we chose GitHub Actions failure notifications for the first release. The owner confirmed email delivery. A failed drill is expected. Check which step failed before treating a red run as a service incident.
+
+| Change | Evidence |
+| --- | --- |
+| [#81](https://github.com/Tursut/Kryssklart/pull/81) added the public probes | [Simulated failure](https://github.com/Tursut/Kryssklart/actions/runs/52692097715) followed by a [successful live check](https://github.com/Tursut/Kryssklart/actions/runs/52692141470) |
+| [#82](https://github.com/Tursut/Kryssklart/pull/82) added the [private signal receiver](../.github/workflows/operations.yml) | [The drill](https://github.com/Tursut/Kryssklart/actions/runs/52693157471) triggered a failure email. It skipped the private checks. |
+| [#83](https://github.com/Tursut/Kryssklart/pull/83) aligned the watchdog with daily reporting | The earlier three-hour interval would have alerted between normal daily reports. The watchdog now checks once a day. |
+
+### What runs outside GitHub
+
+The owner added the private review to the existing ChatGPT backup task. Times below use Europe/Stockholm. A fresh clone alone cannot recreate this task.
+
+- **02:00** — The nightly job creates an encrypted backup. On the first day of each month it also attempts an isolated restore.
+- **08:00** — The morning job independently checks the date, checksum metadata, size and sharing of the copy, the source archive and the backup program checksum. On the first of the month it also requires explicit restore confirmation. A file alone cannot prove recoverability.
+- **During the same morning review** — The job examines 24 hours of aggregate search traffic in 15-minute intervals, including throttling, server errors and response latency. It samples database size and connections. It sends a single alert flag to GitHub. Keep the underlying report private.
+
+A missing copy during an early check prompted a follow-up at the morning review. Verify the dated file and the job result separately before deciding whether a backup failed. Keep incident details in the private record.
+
+### What still needs verification
+
+At handover, [#64](https://github.com/Tursut/Kryssklart/issues/64) remained open for two checks.
+
+1. Match the first unattended morning report to its dispatch and verify recovery after an alert. The watchdog accepts both failed and successful dispatches, including drills. A green scheduled watchdog alone proves neither backup success nor successful delivery of the morning report. A drill can mask a missing dispatch for up to 26 hours.
+2. Compare the traffic estimate against Supabase Usage. The review multiplies observed daily response lengths by 30. Some responses lack lengths and other projects can consume the same allowance. Check the billing period and organization totals before drawing conclusions about available quota.
