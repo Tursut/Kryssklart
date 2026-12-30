@@ -224,7 +224,7 @@
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
     </main>
     <dialog id="reportDialog" aria-labelledby="reportTitle">
-      <h2 id="reportTitle">Rapportera fel</h2>
+      <h2 id="reportTitle" tabindex="-1" autofocus>Hjälp oss förbättra Kryssklart</h2>
       <form id="reportForm" autocomplete="off">
         <p id="reportContext"></p>
         <label for="reportAnswer">Vilket svar är fel?</label>
@@ -235,7 +235,7 @@
         <p id="reportError" role="alert"></p>
         <button class="primary" id="reportSend">Skicka rapport</button>
       </form>
-      <p id="reportThanks" role="status" hidden>Tack! Vi har tagit emot din rapport.</p>
+      <p id="reportThanks" role="status" hidden>Vi har tagit emot din rapport.</p>
       <button id="reportClose" type="button">Avbryt</button>
     </dialog>
     <footer>
