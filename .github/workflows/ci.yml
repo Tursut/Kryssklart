@@ -48,6 +48,11 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f database/search/sample.sql -f database/search/api.sql -f database/search/check.sql
           psql -X -v ON_ERROR_STOP=1 -f database/reports/install.sql -f database/reports/check.sql
           psql -X -v ON_ERROR_STOP=1 -f database/analytics/install.sql -f database/analytics/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/fixture.sql -f database/observations/002_clue_lookup.sql -f database/search/api.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/install.sql -f database/access/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/observations/test_lookup.sql -f database/reports/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/rollback.sql -f database/access/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/install.sql -f database/access/check.sql
           python3 -m venv "$dir/venv"
           "$dir/venv/bin/python" -m pip install 'psycopg[binary]>=3.2,<4' 'lxml>=5,<7'
           "$dir/venv/bin/python" database/reports/notify_test.py
