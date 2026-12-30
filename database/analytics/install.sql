@@ -31,9 +31,9 @@ create table search_stats.search_daily (
   constraint daily_group unique nulls not distinct (day,kind,method,outcome,matches,engine,dictionary)
 );
 create table search_stats.search_terms_daily (
-  day date, kind text, term text, matches integer, engine text, dictionary text,
+  day date, kind text, term text, method text, matches integer, engine text, dictionary text,
   searches bigint not null,
-  primary key(day,kind,term,matches,engine,dictionary)
+  primary key(day,kind,term,method,matches,engine,dictionary)
 );
 -- Independent global write budget, no link to the address-based search quota.
 create table search_stats.budget (
@@ -75,6 +75,13 @@ begin
     (item.day,item.kind,item.method,item.outcome,item.matches,item.engine,item.dictionary,1,item.elapsed_ms)
   on conflict on constraint daily_group do update
     set searches=d.searches+1, elapsed_sum_ms=d.elapsed_sum_ms+excluded.elapsed_sum_ms;
+
+  -- Only newly accepted events reach this point. Keep exact match buckets for weighted averages.
+  if item.outcome='ok' then
+    insert into search_stats.search_terms_daily as t values
+      (item.day,item.kind,item.term,item.method,item.matches,item.engine,item.dictionary,1)
+    on conflict on constraint search_terms_daily_pkey do update set searches=t.searches+1;
+  end if;
 exception when check_violation or not_null_violation then
   return;
 end $$;
@@ -90,24 +97,8 @@ grant usage on schema search_stats to anon,authenticated;
 grant execute on function public.observe_search(uuid,text,text,text,text,integer,integer)
   to anon,authenticated;
 
--- The owner approves a reviewed group by example UUID. No automatic free-text promotion.
-create function search_stats.retain_reviewed(example uuid) returns void
-language sql set search_path='' as $$
-  insert into search_stats.search_terms_daily
-  select e.day,e.kind,e.term,e.matches,e.engine,e.dictionary,count(*)
-  from search_stats.search_events e join search_stats.search_events sample
-    on sample.event_id=example and (e.kind,e.term)=(sample.kind,sample.term)
-  where e.outcome='ok' and e.method<>'example'
-    and e.day < (now() at time zone 'Europe/Stockholm')::date
-    and e.received_at > now()-interval '30 days'
-  group by e.day,e.kind,e.term,e.matches,e.engine,e.dictionary having count(*)>=5
-  on conflict(day,kind,term,matches,engine,dictionary) do update set searches=excluded.searches
-$$;
-
 create function search_stats.purge() returns void language sql set search_path='' as $$
   delete from search_stats.search_events where received_at<=now()-interval '719 hours';
-  delete from search_stats.search_terms_daily
-    where day<=((now() at time zone 'Europe/Stockholm')::date-interval '24 months')::date
 $$;
 revoke all on all functions in schema search_stats from public,anon,authenticated,service_role;
 grant execute on function search_stats.record_event(uuid,text,text,text,text,integer,integer)

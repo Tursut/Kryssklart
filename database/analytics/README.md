@@ -16,8 +16,22 @@ The browser sends normalized text or letter patterns directly to Supabase. No pe
 
 - The owner alone reviews events. RLS and revoked table grants deny client access. Keep the schema out of the Data API schema list. Public clients only need the write RPC.
 - Record receipt time on the server and group by Europe/Stockholm date. Letter patterns determine length and known count. Clues have no length constraint. The hourly purge starts expiry after 719 hours to allow one hour before 30 days. Monitor failed jobs.
-- Keep text-free daily counts and response-time sums indefinitely. Preserve the exact match distribution. Only the owner may promote a reviewed safe term using `select search_stats.retain_reviewed($1::uuid)` with a bound example ID. This retains completed days with at least five non-example occurrences in the same result and version group. Five events need not be five people. Groups expire 24 months from their search day.
+- Keep text-free totals and daily term counts indefinitely. Each successful search increments a bucket for its Stockholm day, mode, normalized term, method, exact match count and versions in the same transaction. Even single searches persist. Aggregation does not anonymize free text. Review retention and storage growth regularly.
 - For erasure, restrict access to the owner, confirm the scope privately and delete matching rows from both text-bearing tables in a transaction using bound parameters. Do not copy requests or terms into public issues. Text-free totals remain. Exclude the analytics schema from application backups, review provider retention and repeat purging and erasure before reopening any restored database.
+
+## Daily trends
+
+Run privately as owner. This example excludes built-in examples and answer clicks. For longer periods, group by month or year and weight each bucket by its count as below. Keep query output private.
+
+```sql
+select day, kind, term, sum(searches) as searches,
+       sum(case when matches=0 then searches else 0 end) as zero_hits,
+       round(sum(matches * searches) / sum(searches), 2) as average_matches
+from search_stats.search_terms_daily
+where method in ('form','preview')
+group by day, kind, term
+order by day desc, searches desc;
+```
 
 ## Installation and verification
 
@@ -25,4 +39,4 @@ The browser sends normalized text or letter patterns directly to Supabase. No pe
 2. Run `psql -X -v ON_ERROR_STOP=1 -f database/analytics/install.sql -f database/analytics/check.sql` **only** on the disposable CI fixture. Run `npm test` and `npm run test:browser`. Browser tests intercept requests with synthetic data. Compare a repeat across two dates and check errors, zero matches, denied reads and expiry.
 3. For an authorized release take a private backup, install once as the database owner and apply schedule.sql with pg_cron available. Verify the job and successful execution via cron.job_run_details. Test a synthetic write on staging and confirm client reads fail. Check the real public route with the prior client. Use actual release labels by updating the engine and dictionary column defaults at each corresponding release. Baseline labels only describe this initial series.
 4. Publish through the normal release procedure. Verify network payloads with and without browser privacy signals and confirm searches survive a failed delivery. No dashboard or public listing is included.
-5. Roll back by reverting the client change and republishing, then revoke execution of both write functions from anon and authenticated to stop cached clients. Keep the purge scheduled until all retained text expires. Do not drop existing statistics during rollback.
+5. Roll back by reverting the client change and republishing, then revoke execution of both write functions from anon and authenticated to stop cached clients. Keep the purge scheduled until raw events expire and handle indefinite term retention separately. Do not drop existing statistics during rollback.
