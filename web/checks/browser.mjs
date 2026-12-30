@@ -110,6 +110,7 @@ async function check(width, offline) {
     'gås runt i mekka': ['KABA'], provord: ['TON','LÅT','NOT','MUSIK'], 'ljus tid': ['DAG'],
     bok: ['SKRIFT'], snabb: ['FORT', ...Array.from('ABCDEFGHIJKL', c => 'TEST'+c)], fort: ['SNABB'], accentuering: ['BETONING'], betoning: ['ACCENTUERING']
   }).map(([key, words]) => [createHash('sha256').update(key).digest('hex'), words]));
+  const reports = [];
   let lookups = 0;
   let letterCalls = 0;
   let throttle = false;
@@ -119,6 +120,11 @@ async function check(width, offline) {
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
   await page.route('**/*', async (route) => {
     const url = route.request().url();
+    if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_report')) {
+      reports.push(route.request().postDataJSON());
+      if (reports.length === 1) return route.fulfill({ status: 503, body: '' });
+      return route.fulfill({ json: true });
+    }
     if (!offline && url.endsWith('/rest/v1/rpc/kryssklart_answers')) {
       const body = route.request().postDataJSON();
       assert.deepEqual(Object.keys(body), ['nyckel', 'start_rad']);
@@ -251,6 +257,22 @@ async function check(width, offline) {
       return;
     }
     await words.filter({ hasText: 'KABA' }).waitFor();
+    await page.click('#report');
+    assert.equal(await page.innerText('#reportContext'), 'Ledtråd: gås runt i mekka');
+    assert.equal(await page.inputValue('#reportAnswer'), 'KABA');
+    await page.fill('#reportNote', 'Testförslag');
+    await checkWidth();
+    await page.click('#reportSend');
+    await page.locator('#reportError').filter({ hasText: 'Försök igen' }).waitFor();
+    assert.equal(await page.inputValue('#reportNote'), 'Testförslag');
+    await page.click('#reportSend');
+    await page.locator('#reportThanks').waitFor();
+    assert.deepEqual(reports[0], { kind: 'clue', term: 'gås runt i mekka', choice: 'KABA', note: 'Testförslag', page_start: 0 });
+    assert.deepEqual(reports[0], reports[1]);
+    await page.click('#reportClose');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'report');
+    assert.equal(await query.inputValue(), 'GÅS RUNT I MEKKA');
+    assert.deepEqual(await words.allTextContents(), ['KABA']);
 
     await checkFooter();
     await center('.items');
@@ -298,6 +320,17 @@ async function check(width, offline) {
     assert.equal(await cells.last().inputValue(), '');
     await cells.first().fill('B?K');
     await words.filter({ hasText: 'BOK' }).waitFor();
+    await page.click('#report');
+    assert.equal(await page.innerText('#reportContext'), 'Bokstäver: B?K');
+    assert.equal(await page.inputValue('#reportNote'), '');
+    await page.keyboard.press('Escape');
+    await page.locator('#reportDialog').waitFor({ state: 'hidden' });
+    assert.equal(reports.length, 2);
+    await page.click('#report');
+    await page.click('#reportSend');
+    await page.locator('#reportThanks').waitFor();
+    assert.deepEqual(reports[2], { kind: 'letters', term: 'B?K', choice: 'BOK', note: '', page_start: 0 });
+    await page.click('#reportClose');
     const beforeEnter = letterCalls;
     await cells.last().press('Enter');
     await page.waitForTimeout(500);
@@ -317,6 +350,7 @@ async function check(width, offline) {
     await query.press('Enter');
     await page.locator('.empty').waitFor();
     await checkClueResults();
+    assert.ok(await page.isHidden('#report'));
     assert.match(await page.innerText('.empty'), /Ingen träff på ledtråden/);
     await page.click('#reset');
     await page.click('#t1');
@@ -364,6 +398,14 @@ async function check(width, offline) {
     await page.click('#showMore');
     await words.nth(12).waitFor();
     await checkClueResults(12);
+    await page.click('#report');
+    assert.equal(await page.inputValue('#reportAnswer'), '');
+    await page.selectOption('#reportAnswer', 'TESTL');
+    await page.click('#reportSend');
+    await page.locator('#reportThanks').waitFor();
+    assert.deepEqual(reports[3], { kind: 'clue', term: 'snabb', choice: 'TESTL', note: '', page_start: 12 });
+    await page.click('#reportClose');
+    assert.equal(await words.count(), 13);
     await words.filter({ hasText: 'FORT' }).click();
     await page.getByRole('button', { name: 'SNABB – sök som ledtråd' }).waitFor();
     assert.equal(await query.inputValue(), 'FORT');

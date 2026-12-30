@@ -54,3 +54,13 @@ The private permission `public_lookup` permits exact lookups of verified, confli
 ### Private inflection lookup
 
 The dictionary source `inflection` is reserved for [generated single-word forms](../database/search/README.md#private-inflections-26-and-69). The existing digest, answer, source key, RPCs and response formats remain unchanged. Within each final answer length, reviewed frequencies rank first, then exact dictionary answers, then inferred answers. Duplicate answers retain exact priority and original attribution. No puzzle frequency is inferred. Neither the offline client nor the separate letter index receives a generated dictionary.
+
+## Voluntary error reports
+
+Ordinary lookups keep the existing request and response. For example, a letter lookup still sends `{"monster":"B?K","start_rad":0}`. Only explicit confirmation in the report dialog posts the following JSON to `public.kryssklart_report`.
+
+```json
+{"kind":"letters","term":"B?K","choice":"BOK","note":"","page_start":0}
+```
+
+For `clue`, send the displayed normalized lookup key as plain text, e.g. `gås runt i mekka`, with `KABA`. The server recomputes the digest. Use the original zero-based page offset for the selected answer. Notes are optional strings of up to 400 characters. Only JSON `true` confirms storage. A stale or unrelated answer returns false. Use the existing 429 retry convention. See [private review and expiry](../database/reports/README.md).

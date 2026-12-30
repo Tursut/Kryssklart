@@ -1,3 +1,4 @@
+import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
 import { normalizeClue, maxLength } from './match.js';
 import { search, searchClue, endpoint, previewDelay } from './search.js';
@@ -373,6 +374,8 @@ function showGroups(items, animate) {
   }
 }
 
+const updateReport = reportDialog($('#report'), $('#reportDialog'));
+
 function render(animate = false) {
   const result = results[mode];
   const letters = mode === 'letters';
@@ -393,6 +396,7 @@ function render(animate = false) {
     });
   }
   const words = result?.words ?? [];
+  updateReport(words, mode, letters ? pattern.values().map(c => c || '?').join('') : result?.key);
   showAttribution(words);
   $('#clueStatus').textContent = !letters && result ? result.total.toLocaleString('sv-SE') + ' svar' : '';
   if (!result) {

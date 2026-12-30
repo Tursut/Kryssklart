@@ -47,3 +47,7 @@ After review, append decisions for the exact authorized observations and source 
 Only a normalized lookup digest is sent in the request body. It is deterministic and can identify known queries. Do not log keys in analytics or treat them as anonymous. The public endpoint does not expose a list of clues. Repeated individual searches are possible.
 
 For rollback, revoke execute on public.kryssklart_ledtrad(text) and kryssklart.clue_answers(text) from anon and authenticated in a transaction. Reload the API schema and restore the previous Pages tree. Retain the permission history, schema and index. To withdraw specific answers append superseding decisions after checking the latest state. Never overwrite newer decisions.
+
+## Voluntary error reports
+
+After the search upgrade, follow the separate [report queue migration and private job guide](reports/README.md) for #72.
