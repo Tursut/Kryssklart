@@ -972,3 +972,38 @@ footer a {
   .field {padding-inline:10px 0}
   #clear {width:40px}
 }
+
+#report, #reportClose {
+  display: flex;
+  margin: 12px auto 0;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#reportDialog {
+  width: min(420px, 94vw);
+  padding: clamp(16px, 5vw, 28px);
+  border: none;
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#reportDialog::backdrop { background: rgb(20 49 67 / 45%); }
+#reportDialog h2 { font-size: 22px; margin-bottom: 12px; }
+#reportForm label { display: block; font-weight: 680; margin: 16px 0 6px; }
+#reportAnswer, #reportNote {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  resize: vertical;
+}
+.reportPrivacy { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+#reportError:not(:empty) { margin-top: 12px; color: #983019; }
+#reportSend { width: 100%; margin-top: 18px; min-height: 48px; }

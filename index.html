@@ -218,10 +218,26 @@
           <div id="groups"></div>
           <p id="pageError" role="status"></p>
           <button id="showMore" hidden>Visa fler ord</button>
+          <button id="report" type="button" aria-haspopup="dialog" hidden>Rapportera fel</button>
         </div>
       </section>
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
     </main>
+    <dialog id="reportDialog" aria-labelledby="reportTitle">
+      <h2 id="reportTitle">Rapportera fel</h2>
+      <form id="reportForm" autocomplete="off">
+        <p id="reportContext"></p>
+        <label for="reportAnswer">Vilket svar är fel?</label>
+        <select id="reportAnswer" required></select>
+        <label for="reportNote">Förklaring eller rätt svar (valfritt)</label>
+        <textarea id="reportNote" rows="3" maxlength="400" spellcheck="false"></textarea>
+        <p class="reportPrivacy">När du skickar sparas sökningen, svaret och din kommentar privat hos Supabase i upp till 30 dagar för att vi ska kunna rätta fel. Undvik personuppgifter.</p>
+        <p id="reportError" role="alert"></p>
+        <button class="primary" id="reportSend">Skicka rapport</button>
+      </form>
+      <p id="reportThanks" role="status" hidden>Tack! Vi har tagit emot din rapport.</p>
+      <button id="reportClose" type="button">Avbryt</button>
+    </dialog>
     <footer>
       <div class="footer-inner">
         <div class="footer-intro">
