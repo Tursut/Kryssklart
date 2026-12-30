@@ -1,3 +1,4 @@
+# For probe coverage and test history see handbook/ci.md (issue #64).
 name: Kryssklart – driftkontroll
 on:
   schedule:
