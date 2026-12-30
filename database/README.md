@@ -1,5 +1,7 @@
 # Importing the Kryssklart word list
 
+See the [runtime role matrix and reversible access upgrade](access/README.md) before changing function ownership or grants.
+
 Before running SQL, see the [Supabase tour, ER diagram and worked searches](../handbook/database-map.md) and [Swedish offline guide](../handbook/sa-fungerar-kryssklart.html).
 
 For the existing installation follow the [dictionary upgrade](search/README.md).

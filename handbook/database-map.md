@@ -1,5 +1,7 @@
 # A first tour of Supabase
 
+For proposed runtime ownership and the grants needed at each boundary, see the [access guide](../database/access/README.md). Check deployed state separately.
+
 [Start here](first-change.md) · [Swedish offline guide](sa-fungerar-kryssklart.html) · [Import instructions](../database/README.md)
 
 Kryssklart runs a static website. Supabase runs PostgreSQL, the database that actually finds words. A clue asks **what this phrase can mean**. A pattern asks **which words fit the squares**. They use different indexes. The first example below does not require the solver to know a length.
