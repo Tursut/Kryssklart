@@ -90,3 +90,15 @@ export async function sendReport(report, signal) {
   await checkResponse(response);
   if (!response.ok || await response.json() !== true) throw new Error('Rapporten kunde inte skickas');
 }
+
+export function sendObservation(event) {
+  return fetch(endpoint + '/rest/v1/rpc/observe_search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: publishableKey },
+    body: JSON.stringify(event),
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    keepalive: true
+  });
+}
