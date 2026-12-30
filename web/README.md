@@ -76,7 +76,7 @@ Accept a complete single word of 1–21 Swedish letters per answer. Reject inval
 
 ## Search introduction
 
-When the index changes, add the searchable formulations and both word-form counts from the main README. Round down to ten thousands in the static tagline. Use “minst” for an exact multiple. Avoid counting clue answers again.
+After a crossword or Synlex import, follow the [counting guide](../database/README.md#refresh-the-homepage-counts). The static tagline in [index.html](public/index.html) shows reviewed crossword clues and synonyms separately. Keep the digits together with `&nbsp;` and check wrapping on mobile.
 
 ## Reporting a result
 
