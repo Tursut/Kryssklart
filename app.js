@@ -3,6 +3,7 @@ import { letterCells } from './cells.js';
 import { normalizeClue, maxLength } from './match.js';
 import { search, searchClue, endpoint, previewDelay } from './search.js';
 
+
 const $ = (selector) => document.querySelector(selector);
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const query = $('#query');
@@ -25,6 +26,20 @@ function track(event, properties) {
 }
 
 track('page_viewed');
+
+// Require the matching notice so cached pages never silently change behavior.
+const searchNotice = $('#automaticSearchNotice');
+const permitted = () => location.origin === 'https://tursut.github.io'
+  && location.pathname.startsWith('/Kryssklart/') && !navigator.globalPrivacyControl
+  && !['1', 'yes'].includes(navigator.doNotTrack) && window.doNotTrack !== '1';
+let observations;
+if (searchNotice && permitted()) {
+  searchNotice.hidden = false;
+  import('./observations.js').then(({ observeSearches, sendObservation }) => {
+    observations = observeSearches(permitted, sendObservation);
+  }).catch(() => {});
+  window.addEventListener('pagehide', () => observations?.cancel());
+}
 
 const pattern = letterCells($('#pattern'), {
   flexible: true,
@@ -112,6 +127,7 @@ for (const element of [sun, $('#shuffle svg')]) {
 
 function choose(next, manual = true) {
   if (mode === next) return;
+  observations?.cancel();
   stopSearch();
   mode = next;
   tabs.forEach((tab) => {
@@ -186,6 +202,7 @@ function schedulePreview() {
   previewTimer = setTimeout(() => runSearch('preview'), previewDelay(recentCalls, performance.now()));
 }
 function editLetters() {
+  observations?.cancel();
   stopSearch();
   results.letters = null;
   updateLengths();
@@ -201,10 +218,12 @@ $('#letterForm').onsubmit = (e) => {
   e.preventDefault();
   document.activeElement.blur();
   if (pending) {
+    pending.explicit = true;
     pending.focusTotal = true;
     return;
   }
   if (results.letters) {
+    observations?.commit('form');
     $('#total').focus();
     return;
   }
@@ -236,6 +255,7 @@ function suggestClue() {
   if (mode === 'clue' && !results.clue && normalizeClue(query.value).length >= 2) schedulePreview();
 }
 function editClue() {
+  observations?.cancel();
   stopSearch();
   results.clue = null;
   $('#clear').hidden = !query.value;
@@ -276,9 +296,12 @@ $('#clear').onclick = () => {
   query.focus();
 };
 function submitClue(value, source) {
+  if (source === 'answer') observations?.commit();
   choose('clue', false);
   const key = normalizeClue(value);
   if (key && (pending?.key === key || results.clue?.key === key)) {
+    if (pending) pending.explicit = true;
+    observations?.commit('form');
     pending?.finish?.();
     return;
   }
@@ -297,6 +320,7 @@ $('#clueForm').onsubmit = (e) => {
   submitClue(query.value, 'form');
 };
 $('#reset').onclick = () => {
+  observations?.commit();
   pattern.resize(defaultLength, true);
   results.letters = null;
   updateLengths();
@@ -458,6 +482,8 @@ function showPause(target) {
 }
 
 async function runSearch(source, offset = 0) {
+  if (offset) observations?.commit();
+  else observations?.cancel();
   if (Date.now() < retryAt) {
     showPause(offset ? $('#pageError') : notice);
     return;
@@ -494,6 +520,16 @@ async function runSearch(source, offset = 0) {
   $('#answers').setAttribute('aria-busy', 'true');
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
+  const eligible = !offset && permitted();
+  const observe = (outcome, total, ms) => {
+    if (!eligible) return;
+    observations?.complete({
+      kind: context.search_mode,
+      term: outcome === 'ok' ? (letters ? cells.map(c => c || '?').join('') : request.key) : null,
+      method: request.explicit ? 'form' : source,
+      outcome, matches: total, elapsed_ms: ms
+    });
+  };
   let timeout;
   try {
     if (!navigator.onLine) throw new Error('offline');
@@ -512,6 +548,7 @@ async function runSearch(source, offset = 0) {
       })
     ]);
     if (pending !== request) return;
+    const responseMs = elapsed();
     if (offset) {
       page.words = previous.words.concat(page.words);
       if (!letters) page.wikiWords = [previous.wikiWords, page.wikiWords].join(' ');
@@ -528,6 +565,7 @@ async function runSearch(source, offset = 0) {
     results[mode] = { ...page, source, key: request.key };
     $('#answers').classList.toggle('fresh', !offset);
     render();
+    observe('ok', page.total, responseMs);
     const stats = { result_count: page.total, response_time_ms: elapsed() };
     if (offset) {
       measure('more_results_viewed', { ...stats, page_number: 1 + offset / 12 });
@@ -545,6 +583,7 @@ async function runSearch(source, offset = 0) {
     }
   } catch (error) {
     if (pending !== request) return;
+    observe(error.retrySeconds ? 'limited' : request.signal.aborted ? 'timeout' : 'error', null, elapsed());
     if (error.retrySeconds) {
       retryAt = Date.now() + error.retrySeconds * 1000;
       const target = offset ? $('#pageError') : notice;
