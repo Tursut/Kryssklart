@@ -76,3 +76,17 @@ export function previewDelay(calls, now) {
     calls.length >= 12 ? calls.at(-12) + 10000 - now : 0,
     calls.length >= 48 ? calls.at(-48) + 60000 - now : 0);
 }
+
+export async function sendReport(report, signal) {
+  const response = await fetch(endpoint + '/rest/v1/rpc/kryssklart_report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: publishableKey },
+    body: JSON.stringify(report),
+    signal,
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store'
+  });
+  await checkResponse(response);
+  if (!response.ok || await response.json() !== true) throw new Error('Rapporten kunde inte skickas');
+}

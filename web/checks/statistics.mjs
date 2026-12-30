@@ -19,6 +19,7 @@ export async function checkStatistics(browser) {
       if (blocked && name === 'vendor/mixpanel.js') return route.abort();
       return route.fulfill({ path: join('web', 'public', name) });
     }
+    if (url.pathname === '/rest/v1/rpc/kryssklart_report') return route.fulfill({ json: true });
     if (url.pathname === '/rest/v1/rpc/kryssklart_answers') return route.fulfill({ json: { words: ['FORT','KABA'], total: 2, wiki: [] } });
     if (url.pathname === '/rest/v1/rpc/kryssklart_sok') return route.fulfill({ status: 503, body: '' });
     if (url.origin === 'https://api-eu.mixpanel.com' && url.pathname === '/track/') {
@@ -41,6 +42,12 @@ export async function checkStatistics(browser) {
   try {
     await page.goto(base + '?utm_source=PRIVATE', { waitUntil: 'networkidle' });
     await page.click('.samples button:first-child');
+    await page.click('#report');
+    await page.selectOption('#reportAnswer', 'FORT');
+    await page.fill('#reportNote', 'PRIVATE');
+    await page.click('#reportSend');
+    await page.locator('#reportThanks').waitFor();
+    await page.click('#reportClose');
     await page.locator('.word').filter({ hasText: 'FORT' }).click();
     await page.locator('.word').first().waitFor();
     await page.click('#t1');

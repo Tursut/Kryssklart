@@ -77,3 +77,7 @@ Accept a complete single word of 1–21 Swedish letters per answer. Reject inval
 ## Search introduction
 
 When the index changes, add the searchable formulations and both word-form counts from the main README. Round down to ten thousands in the static tagline. Use “minst” for an exact multiple. Avoid counting clue answers again.
+
+## Reporting a result
+
+[report.js](public/report.js) opens a native dialog below nonempty results. Confirming sends the selected result and the visible search text using the [report contract](../contracts/README.md). Never track the dialog or its contents. Before releasing this UI, complete the [database and owner job setup](../database/reports/README.md).
