@@ -19,6 +19,7 @@ export async function checkStatistics(browser) {
       if (blocked && name === 'vendor/mixpanel.js') return route.abort();
       return route.fulfill({ path: join('web', 'public', name) });
     }
+    if (url.pathname === '/rest/v1/rpc/observe_search') return route.fulfill({ status: 204 });
     if (url.pathname === '/rest/v1/rpc/kryssklart_report') return route.fulfill({ json: true });
     if (url.pathname === '/rest/v1/rpc/kryssklart_answers') return route.fulfill({ json: { words: ['FORT','KABA'], total: 2, wiki: [] } });
     if (url.pathname === '/rest/v1/rpc/kryssklart_sok') return route.fulfill({ status: 503, body: '' });

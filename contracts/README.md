@@ -65,9 +65,9 @@ Ordinary lookups keep the existing request and response. For example, a letter l
 
 For `clue`, send the displayed normalized lookup key as plain text, e.g. `gås runt i mekka`, with `KABA`. The server recomputes the digest. Use the original zero-based page offset for the selected answer. Notes are optional strings of up to 400 characters. Only JSON `true` confirms storage. A stale or unrelated answer returns false. Use the existing 429 retry convention. See [private review and expiry](../database/reports/README.md).
 
-## Optional search statistics (#35)
+## Automatic search statistics (#35)
 
-[Search pages](../web/public/search.js) keep their current shape. Previously, a clue preview produced only a lookup digest. With explicit participation a settled result also sends a separate POST to `observe_search`. This RPC has no result data. For example, a completed letter search can send
+[Search pages](../web/public/search.js) keep their current shape. On the published site, unless DNT or GPC is enabled, a settled result also sends a separate POST to `observe_search`. This RPC has no result data. For example, a completed letter search can send
 
 ```json
 {"event_id":"00000000-0000-4000-8000-000000000001","kind":"letters","term":"B?K","method":"form","outcome":"ok","matches":0,"elapsed_ms":125}

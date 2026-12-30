@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mixpanelConfig } from '../public/site-config.js';
 
@@ -15,11 +14,6 @@ export async function checkObservations(browser) {
     const url = req.url();
     if (url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
-      if (file === 'site-config.js') {
-        const config = readFileSync('web/public/site-config.js','utf8');
-        return route.fulfill({ contentType:'text/javascript',
-          body:config.replace(/export const searchPrivacyContact = .*;/, "export const searchPrivacyContact = 'test@example.invalid';") });
-      }
       if (block && file === 'observations.js') return route.abort();
       return route.fulfill({ path: join('web','public',file) });
     }
@@ -38,15 +32,11 @@ export async function checkObservations(browser) {
   });
   const input = page.locator('#query');
   const first = page.locator('#groups .word').first();
-  const consent = page.locator('#shareSearches');
+  const notice = page.locator('#automaticSearchNotice');
   try {
-    await page.goto(base);
-    await input.fill('Test');
-    await input.press('Enter');
-    await first.waitFor();
-    await page.waitForLoadState('networkidle');
-    assert.equal(sent.length,0);
-    await consent.check();
+    await page.goto(base, {waitUntil:'networkidle'});
+    assert.equal(await notice.isVisible(),true);
+    assert.equal(await page.locator('#shareSearches, #privacyContact').count(),0);
     await input.fill('Prov');
     await first.waitFor();
     await input.fill('Provfråga');
@@ -68,22 +58,26 @@ export async function checkObservations(browser) {
     assert.equal(sent[1].term,'B?K');
     assert.equal(sent[1].matches,0);
     assert.equal(sent[1].method,'preview');
-    await consent.uncheck();
-    await page.click('#reset');
-    await page.click('#findWords');
-    await page.locator('.empty').waitFor();
-    await page.waitForLoadState('networkidle');
-    assert.equal(sent.length,2);
     block=true;
     await page.reload({waitUntil:'networkidle'});
     await input.fill('Test');
     await input.press('Enter');
     await first.waitFor();
-    assert.equal(await consent.isVisible(),false);
+    assert.equal(sent.length,2);
     block=false;
-    await page.addInitScript(() => Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
-    await page.reload({waitUntil:'networkidle'});
-    assert.equal(await consent.isVisible(),false);
+    for (const [signal,value] of [['globalPrivacyControl',true],['doNotTrack','1']]) {
+      await page.addInitScript(([key,v]) => {
+        if (sessionStorage.getItem('signal') === key) Object.defineProperty(navigator,key,{value:v});
+      }, [signal,value]);
+      await page.evaluate(key => sessionStorage.setItem('signal',key),signal);
+      await page.reload({waitUntil:'networkidle'});
+      await input.fill('Test');
+      await input.press('Enter');
+      await first.waitFor();
+      await page.waitForLoadState('networkidle');
+      assert.equal(await notice.isVisible(),false);
+      assert.equal(sent.length,2);
+    }
     assert.deepEqual(errors,[]);
   } finally { await page.context().close(); }
 }

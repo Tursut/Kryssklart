@@ -27,32 +27,18 @@ function track(event, properties) {
 
 track('page_viewed');
 
-const optIn = $('#shareSearches');
+// Require the matching notice so cached pages never silently change behavior.
+const searchNotice = $('#automaticSearchNotice');
 const permitted = () => location.origin === 'https://tursut.github.io'
   && location.pathname.startsWith('/Kryssklart/') && !navigator.globalPrivacyControl
   && !['1', 'yes'].includes(navigator.doNotTrack) && window.doNotTrack !== '1';
-const sharing = () => !!optIn?.checked && permitted();
 let observations;
-let consentVersion = 0;
-if (optIn && permitted()) {
-  optIn.checked = false;
-  import('./observations.js').then(({ observeSearches, sendObservation, searchPrivacyContact }) => {
-    if (!searchPrivacyContact) return;
-    const link = $('#privacyContact');
-    link.href = 'mailto:' + searchPrivacyContact;
-    link.textContent = searchPrivacyContact;
-    observations = observeSearches(sharing, sendObservation);
-    $('#searchPrivacy').hidden = false;
+if (searchNotice && permitted()) {
+  searchNotice.hidden = false;
+  import('./observations.js').then(({ observeSearches, sendObservation }) => {
+    observations = observeSearches(permitted, sendObservation);
   }).catch(() => {});
-  optIn.onchange = () => {
-    consentVersion++;
-    observations?.cancel();
-  };
-  window.addEventListener('pagehide', () => {
-    optIn.checked = false;
-    consentVersion++;
-    observations?.cancel();
-  });
+  window.addEventListener('pagehide', () => observations?.cancel());
 }
 
 const pattern = letterCells($('#pattern'), {
@@ -534,9 +520,9 @@ async function runSearch(source, offset = 0) {
   $('#answers').setAttribute('aria-busy', 'true');
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
-  const consent = sharing() ? consentVersion : null;
+  const eligible = !offset && permitted();
   const observe = (outcome, total, ms) => {
-    if (offset || consent !== consentVersion) return;
+    if (!eligible) return;
     observations?.complete({
       kind: context.search_mode,
       term: outcome === 'ok' ? (letters ? cells.map(c => c || '?').join('') : request.key) : null,

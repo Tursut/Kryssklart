@@ -36,7 +36,7 @@ test('Confirm once, ignore pagination and count a new intentional repeat', () =>
   assert.equal(f.calls[0].method,'form');
   assert.notEqual(f.calls[0].event_id,f.calls[1].event_id);
 });
-test('Consent withdrawal cancels delivery and reporting errors are isolated', () => {
+test('A privacy signal cancels delivery and reporting errors are isolated', () => {
   let enabled=true, sent=0;
   const f=observeSearches(()=>enabled,()=>{sent++;throw Error('offline')});
   f.complete(preview);
