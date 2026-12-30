@@ -41,7 +41,7 @@ No analytics client runs. Exclude Kryssklart-Health/1.0 from aggregate user repo
 
 ## Private checks and alert delivery
 
-The separate operations workflow accepts a boolean from the owner's private monitor. No metric values, identifiers, backup locations, raw logs or administrative credentials belong here. A failure is an instruction to inspect the private report. A successful signal means the monitor reported healthy. Never dispatch a successful signal manually during an incident. The scheduled watchdog checks for a completed dispatch in the preceding 26 hours daily at 09:43 UTC. A missing daily report should trigger the next watchdog run, subject to scheduler delays. Keep Actions enabled and review scheduled runs weekly.
+The separate operations workflow accepts a boolean from the owner's private monitor. No metric values, identifiers, backup locations, raw logs or administrative credentials belong here. A failure is an instruction to inspect the private report. A successful signal means the monitor reported healthy. Never dispatch a successful signal manually during an incident. The scheduled watchdog checks for a completed dispatch since 06:00 Stockholm time on the same day at 07:00 Stockholm time. A missing daily report should trigger the next watchdog run, subject to scheduler delays. Keep Actions enabled and review scheduled runs weekly.
 
 For an incident, identify the affected service privately. Compare traffic with recent normal periods and exclude the synthetic agent. Inspect 429 rates separately from server errors. Confirm capacity and organization-wide usage against the provider billing dashboard before changing plans. For backup issues, preserve the last verified copy and consult the owner before changing retention or restoring data. Escalate unresolved incidents to the owner, check the next private report for recovery and verify a successful dispatch. Test the mail route with the drill input. Keep failure-only notifications enabled and expect repeat mail for repeated failed dispatches.
 
@@ -61,9 +61,13 @@ On 2026-12-30 we chose GitHub Actions failure notifications for the first releas
 
 The owner added the private review to the existing ChatGPT backup task. Times below use Europe/Stockholm. A fresh clone alone cannot recreate this task.
 
-- **02:00** — The nightly job creates an encrypted backup. On the first day of each month it also attempts an isolated restore.
-- **08:00** — The morning job independently checks the date, checksum metadata, size and sharing of the copy, the source archive and the backup program checksum. On the first of the month it also requires explicit restore confirmation. A file alone cannot prove recoverability.
+- **06:00** — One daily start. Independently check for pending reports (#72) and email the owner only when needed. Create the encrypted backup.
+- **After the backup attempt** — Independently verify the Drive copy, date, checksum metadata, size, sharing, source archive and program checksum. On the first day of each month, test an isolated restore after verification. Require explicit evidence of success.
 - **During the same morning review** — The job examines 24 hours of aggregate search traffic in 15-minute intervals, including throttling, server errors and response latency. It samples database size and connections. It sends a single alert flag to GitHub. Keep the underlying report private.
+- **07:00** — GitHub checks for the morning signal. A late start or a run exceeding the one-hour allowance may trigger an alert. Check private results before retrying.
+- **Continuous checks** — The public probe runs every quarter hour including 06:00. Both Supabase expiry jobs stay hourly at minute 17 to preserve retention limits. GitHub may delay scheduled runs.
+
+
 
 A missing copy during an early check prompted a follow-up at the morning review. Verify the dated file and the job result separately before deciding whether a backup failed. Keep incident details in the private record.
 
@@ -71,5 +75,5 @@ A missing copy during an early check prompted a follow-up at the morning review.
 
 At handover, [#64](https://github.com/Tursut/Kryssklart/issues/64) remained open for two checks.
 
-1. Match the first unattended morning report to its dispatch and verify recovery after an alert. The watchdog accepts both failed and successful dispatches, including drills. A green scheduled watchdog alone proves neither backup success nor successful delivery of the morning report. A drill can mask a missing dispatch for up to 26 hours.
+1. Match the first unattended morning report to its dispatch and verify recovery after an alert. The watchdog accepts both failed and successful dispatches, including drills. A green scheduled watchdog alone proves neither backup success nor successful delivery of the morning report. A drill can mask a missing dispatch for that morning.
 2. Compare the traffic estimate against Supabase Usage. The review multiplies observed daily response lengths by 30. Some responses lack lengths and other projects can consume the same allowance. Check the billing period and organization totals before drawing conclusions about available quota.
