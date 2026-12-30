@@ -197,7 +197,7 @@ function updateLengths(expanded = false) {
 
 const recentCalls = [];
 function schedulePreview() {
-  // Only a settled clue or pattern is sent. Previews never emit analytics.
+  // Previews skip Mixpanel. A displayed result can still settle in observations.js.
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => runSearch('preview'), previewDelay(recentCalls, performance.now()));
 }

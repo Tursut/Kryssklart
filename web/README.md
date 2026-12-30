@@ -27,11 +27,11 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ## Reviewed puzzle answers
 
-On explicit submission the web app queries [Supabase](../database/search/api.sql) for a page of answers. It groups by length, then ranks by descending distinct puzzle count. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app asks the user to retry. No reviewed dataset is bundled in either build.
+On a settled preview or explicit submission the web app queries [Supabase](../database/search/api.sql) for a page of answers. The server ranks by length, distinct puzzle count, inference and spelling. The browser groups by length. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app asks the user to retry. No reviewed dataset is bundled in either build.
 
 ## Long words and personal files
 
-**10+** expands choices 10–21. All patterns use the existing RPC after a 450 ms pause or on submission. Automatic previews emit no analytics. Cancel pending work on edits, reset and tab changes. All lengths use the same paginated API.
+**10+** expands choices 10–21. A pattern with at least one known letter can trigger a preview after at least 450 ms. Submit an empty pattern explicitly. Automatic previews skip Mixpanel. A settled preview can still count in [private search statistics](../database/analytics/README.md). Cancel pending work on edits, reset and tab changes. All lengths use the same paginated API.
 
 Standalone search requires internet access. Neither build contains dictionary data. Keep personal files outside Git.
 

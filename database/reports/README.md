@@ -1,5 +1,7 @@
 # Private review of incorrect answers (#72)
 
+**Current notification path.** The private [morning automation](../../handbook/ci.md) checks pending reports. The SMTP job below is an alternative. Avoid duplicate reminders. Hourly expiry is independent of email delivery.
+
 ## Installation and verification
 
 1. Start from the search service in [search/api.sql](../search/api.sql). Back up privately. Keep only the public schema exposed to the Data API. Review the [contract](../../contracts/README.md) and privacy settings before enabling submissions.

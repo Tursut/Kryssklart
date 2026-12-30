@@ -1,5 +1,7 @@
 # Importing the Kryssklart word list
 
+Before running SQL, see the [Supabase tour, ER diagram and worked searches](../handbook/database-map.md) and [Swedish offline guide](../handbook/sa-fungerar-kryssklart.html).
+
 For the existing installation follow the [dictionary upgrade](search/README.md).
 
 The initial import has already run in Kryssklart. This procedure targets a fresh database with the Supabase roles `anon` and `authenticated`. It stops if the application schema exists.

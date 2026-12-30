@@ -1,5 +1,7 @@
 # Architecture and ownership
 
+[First change and design decisions](first-change.md) · [Verified schema and end-to-end search paths](database-map.md)
+
 [Home](../README.md) · [Workflow](../CONTRIBUTING.md) · [Decisions](decisions/README.md)
 
 Kryssklart accepts a Swedish clue or a separate letter pattern. Only pattern searches constrain length and known letters. Search must remain usable when analytics is blocked.
