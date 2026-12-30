@@ -1,0 +1,50 @@
+name: Kryssklart – privat driftkontroll
+on:
+  workflow_dispatch:
+    inputs:
+      alert:
+        description: 'Kräver privat kontroll'
+        type: boolean
+        required: true
+      drill:
+        description: 'Testlarm'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '43 */3 * * *'
+
+permissions:
+  actions: read
+
+jobs:
+  status:
+    if: github.repository == 'Tursut/Kryssklart' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Kontrollera signal
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ALERT: ${{ inputs.alert }}
+          DRILL: ${{ inputs.drill }}
+        run: |
+          if [ "$DRILL" = true ]; then
+            echo "::error::Simulerat driftlarm"
+            exit 1
+          fi
+          if [ "$ALERT" != false ]; then
+            echo "::error::Kontrollera den privata driftrapporten i ChatGPT."
+            exit 1
+          fi
+          echo "Kontroll mottagen"
+      - name: Kontrollera att rapporteringen körs
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api 'repos/Tursut/Kryssklart/actions/workflows/operations.yml/runs?event=workflow_dispatch&branch=main&status=completed&per_page=20' \
+            --jq '[.workflow_runs[] | select(.actor.login=="Tursut" and (.conclusion=="success" or .conclusion=="failure"))][0].created_at')
+          if [ -z "$latest" ] || [ "$latest" = null ] || (( $(date +%s) - $(date -d "$latest" +%s) > 10800 )); then
+            echo "::error::Ingen aktuell driftsignal. Kontrollera schemat i ChatGPT."
+            exit 1
+          fi
