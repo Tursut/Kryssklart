@@ -13,7 +13,8 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '43 9 * * *'
+    - cron: '0 7 * * *'
+      timezone: 'Europe/Stockholm'
 
 permissions:
   actions: read
@@ -46,7 +47,9 @@ jobs:
         run: |
           latest=$(gh api 'repos/Tursut/Kryssklart/actions/workflows/operations.yml/runs?event=workflow_dispatch&branch=main&status=completed&per_page=20' \
             --jq '[.workflow_runs[] | select(.actor.login=="Tursut" and (.conclusion=="success" or .conclusion=="failure"))][0].created_at')
-          if [ -z "$latest" ] || [ "$latest" = null ] || (( $(date +%s) - $(date -d "$latest" +%s) > 93600 )); then
+          export TZ=Europe/Stockholm
+          morning=$(date -d 'today 06:00' +%s)
+          if [ -z "$latest" ] || [ "$latest" = null ] || (( $(date -d "$latest" +%s) < morning )); then
             echo "::error::Ingen aktuell driftsignal. Kontrollera schemat i ChatGPT."
             exit 1
           fi
