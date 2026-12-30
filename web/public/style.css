@@ -983,6 +983,7 @@ footer a {
   text-underline-offset: 3px;
 }
 #reportDialog {
+  --focus: var(--search);
   width: min(420px, 94vw);
   padding: clamp(16px, 5vw, 28px);
   border: none;
@@ -993,6 +994,11 @@ footer a {
 }
 #reportDialog::backdrop { background: rgb(20 49 67 / 45%); }
 #reportDialog h2 { font-size: 22px; margin-bottom: 12px; }
+#reportTitle:focus { outline: none; }
+#reportAnswer:focus {
+  outline: 3px solid var(--search);
+  outline-offset: 2px;
+}
 #reportForm label { display: block; font-weight: 680; margin: 16px 0 6px; }
 #reportAnswer, #reportNote {
   width: 100%;

@@ -265,9 +265,13 @@ async function check(width, offline) {
     await checkWidth();
     await page.click('#reportSend');
     await page.locator('#reportError').filter({ hasText: 'Försök igen' }).waitFor();
+    const formTitle = 'Hjälp oss förbättra Kryssklart';
+    assert.equal(await page.innerText('#reportTitle'), formTitle);
     assert.equal(await page.inputValue('#reportNote'), 'Testförslag');
     await page.click('#reportSend');
     await page.locator('#reportThanks').waitFor();
+    assert.equal(await page.innerText('#reportTitle'), 'Tack för hjälpen!');
+    assert.equal(await page.innerText('#reportThanks'), 'Vi har tagit emot din rapport.');
     assert.deepEqual(reports[0], { kind: 'clue', term: 'gås runt i mekka', choice: 'KABA', note: 'Testförslag', page_start: 0 });
     assert.deepEqual(reports[0], reports[1]);
     await page.click('#reportClose');
@@ -400,7 +404,13 @@ async function check(width, offline) {
     await words.nth(12).waitFor();
     await checkClueResults(12);
     await page.click('#report');
+    assert.equal(await page.innerText('#reportTitle'), formTitle);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'reportTitle');
     assert.equal(await page.inputValue('#reportAnswer'), '');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'reportAnswer');
+    assert.equal(await page.locator('#reportAnswer').evaluate(el => getComputedStyle(el).outlineColor),
+      'rgb(0, 127, 144)');
     await page.selectOption('#reportAnswer', 'TESTL');
     await page.click('#reportSend');
     await page.locator('#reportThanks').waitFor();

@@ -3,6 +3,8 @@ import { sendReport } from './search.js';
 export function reportDialog(trigger, dialog) {
   // A cached page can still have the previous markup.
   if (!trigger || !dialog) return () => {};
+  const title = dialog.querySelector('#reportTitle');
+  const formTitle = title.textContent;
   const form = dialog.querySelector('form');
   const answer = form.querySelector('select');
   const note = form.querySelector('textarea');
@@ -37,6 +39,7 @@ export function reportDialog(trigger, dialog) {
         answer.prepend(new Option('Välj svar', ''));
         answer.value = '';
       }
+      title.textContent = formTitle;
       form.hidden = false;
       thanks.hidden = true;
       error.textContent = '';
@@ -61,6 +64,7 @@ export function reportDialog(trigger, dialog) {
           await sendReport(report, request.signal);
           if (active !== request) return;
           form.hidden = true;
+          title.textContent = 'Tack för hjälpen!';
           thanks.hidden = false;
           close.focus();
         } catch (reason) {
