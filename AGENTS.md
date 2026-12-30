@@ -1,5 +1,7 @@
 # Working on Kryssklart
 
+Start with the [task-to-file guide and decision history](handbook/first-change.md) and [verified database map](handbook/database-map.md). The [Swedish owner tour](handbook/sa-fungerar-kryssklart.html) is a reader-facing language exception. Keep it self-contained outside web/public.
+
 Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue](https://github.com/Tursut/Kryssklart/issues). Use the personal account **Tursut** for this repository. Verify the account and both remote URLs before writing to GitHub. Never use the company account.
 
 **Write all project documentation in English.** This includes README files, agent instructions, technical decisions, test guides and GitHub templates. Keep the product UI, crossword content and literal examples of user input in Swedish. Preserve source titles, identifiers and required license notices.

@@ -1,10 +1,10 @@
 # Multiword crossword clues
 
-This initial selection includes short definitions originally written for dictionaries. Each wording variant counts as a separate lookup. The app does not collect clues automatically from visitors or crossword websites.
+This initial selection includes short definitions originally written for dictionaries. Each wording variant counts as a separate lookup. The editorial index does not automatically ingest visitor queries. [Search statistics](../../database/analytics/README.md) are stored separately.
 
 ## Add a clue
 
-Add one line per answer to [egna.tsv](egna.tsv). Write the answer in 1–10 uppercase Swedish letters, a tab, then one or more phrases separated by `|`. Multiple answers may share a clue. Use original wording or material cleared for publication. The project owner supplied the Mekka example. Other variants are editorial suggestions. List alternate spellings such as Mecka and Mekka explicitly.
+Add one line per answer to the private, Git-ignored file `ingestion/fraser/egna.tsv`. Write the answer in 1–10 uppercase Swedish letters, a tab, then one or more phrases separated by `|`. Multiple answers may share a clue. Use original wording or material cleared for publication. The project owner supplied the Mekka example. Other variants are editorial suggestions. List alternate spellings such as Mecka and Mekka explicitly.
 
 Rebuild the files below, then run `node --test` and `node web/standalone.mjs` in the repository root. Check both matching and conflicting letters. Answers may include proper names missing from SALDO. They do not automatically enter the database for letter-only search.
 

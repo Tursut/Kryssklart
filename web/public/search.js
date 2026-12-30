@@ -40,7 +40,7 @@ export async function search(mask, offset, signal) {
   return validatePage(await response.json(), mask, offset);
 }
 
-// A repeatable lookup key keeps raw clue text out of HTTP requests.
+// Only the lookup uses a digest. Observations and reports can send normalized text.
 // This is not a secret. The same clue always gives the same digest.
 export async function searchClue(key, signal, offset = 0) {
   const bytes = new TextEncoder().encode(key);
