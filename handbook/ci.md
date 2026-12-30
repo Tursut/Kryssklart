@@ -28,3 +28,13 @@ CI also imports synthetic fixtures into disposable PostgreSQL and checks role ac
 Open **Checks** on the PR or [Actions](https://github.com/Tursut/Kryssklart/actions/workflows/ci.yml). Select the latest run for your commit and reproduce the first failing step locally. For installation errors, check the npm log and lockfile. For browser failures, check the last logged build and viewport, repeat the search manually and inspect the test's local file routing for new paths or file types.
 
 Push the fix to the same branch. Review is still required after a passing run. Repository rules determine whether a failing check prevents a merge.
+
+## Availability and search alerts
+
+[Driftkontroll](../.github/workflows/health.yml) checks the public page, two known answers and the latest completed Pages deployment. A failed HTTP check is repeated once after 15 seconds. The schedule targets minutes 07, 22, 37 and 52 UTC. GitHub may delay or skip jobs and disables schedules after 60 days of inactivity in public repositories. Check run history weekly and after changing ownership. An outage of Actions itself requires an independent monitor.
+
+The account responsible for the schedule should enable email for Actions under GitHub Settings → Notifications and select failed workflows only. Verify the routing address privately. Each failed run can generate mail, including repeated failures. Failure-only mode does not mail on recovery. Use Run workflow on main with the drill checkbox for one deliberate failure, then run normally. Verify actual receipt separately.
+
+Inspect the failing step. For a Pages failure check the latest deployment and use the [release guide](deployment.md). For HTTP 429 inspect aggregate throttling before changing limits. For missing answers verify the last import. For timeouts or server errors check provider status and database capacity. Escalate persistent incidents to the owner privately and confirm a green run after mitigation.
+
+No analytics client runs. Exclude Kryssklart-Health/1.0 from aggregate user reports, never from rate limits. Normal budget is 96 runs and 192 synthetic searches per day, up to twice the searches with retries. Review Actions usage and Supabase egress monthly. Public logs contain synthetic timings and status only, subject to repository retention. No artifacts or private database credentials are required. This probe cannot observe backup completion, user traffic or billing quotas.
