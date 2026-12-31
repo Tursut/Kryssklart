@@ -32,13 +32,14 @@ export async function checkReset(browser, options) {
   try {
     await page.goto(base);
     const reset = page.locator('#reset');
+    const home = page.getByRole('link', { name: 'Kryssklart – till startsidan' });
     const cells = page.locator('#pattern input');
     for (const letters of [false, true]) {
       const tab = page.locator(letters ? '#t1' : '#t0');
       if (letters) await tab.click();
       const field = letters ? cells.first() : page.locator('#query');
-      const checkEmpty = async () => {
-        assert.equal(await tab.getAttribute('aria-selected'), 'true');
+      const checkEmpty = async (selected = tab) => {
+        assert.equal(await selected.getAttribute('aria-selected'), 'true');
         assert.equal(await page.inputValue('#query'), '');
         assert.deepEqual(await cells.evaluateAll(nodes => nodes.map(n => n.value)), Array(5).fill(''));
         assert.equal(await page.locator('.samples button:visible').count(), 3);
@@ -103,7 +104,32 @@ export async function checkReset(browser, options) {
       await page.waitForTimeout(550);
       assert.equal(await page.evaluate(() => window.calls), calls);
       await checkEmpty();
+
+      await page.locator('#intro .samples button').first().click();
+      await page.locator('.word').waitFor();
+      const previous = page.url();
+      assert.equal(await home.evaluate(link => link.href), base);
+      await page.evaluate(() => window.scrollTo(0, 12));
+      if (options.hasTouch) await home.locator('.logo').tap();
+      else await home.click();
+      await checkEmpty(page.locator('#t0'));
+      assert.equal(await page.evaluate(() => window.scrollY), 0);
+      assert.deepEqual(await page.locator('#intro .samples button').allTextContents(),
+        ['SNABB', 'MYCKET FIN', 'VISA VÄGEN']);
+      await page.goBack();
+      await page.locator('.word').waitFor();
+      assert.equal(page.url(), previous);
+      assert.equal(await tab.getAttribute('aria-selected'), 'true');
+      await home.press('Enter');
+      await checkEmpty(page.locator('#t0'));
     }
+    await page.evaluate(() => { window.outcome = 'slow'; });
+    await page.locator('#intro .samples button').first().click();
+    await page.getByText('Söker…').waitFor();
+    await home.click();
+    assert.ok(await page.evaluate(() => { window.release(); return window.pendingSignal.aborted; }));
+    assert.ok(await page.isHidden('#answers'));
+    assert.equal(await page.innerText('#notice'), '');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }

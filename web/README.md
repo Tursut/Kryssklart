@@ -27,6 +27,8 @@ Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` 
 
 ### Starting another word
 
+The **Kryssklart** logo returns to the start screen in **Ledtråd** and clears both inputs. The link stays on the current deployment path. Back restores the previous search.
+
 **Nytt ord** keeps the selected tab, clears both inputs, restores five empty cells and shows the examples. A mouse click or keyboard activation puts focus in the clue field or the first cell. A tap keeps focus on the button so the solver can choose an example without opening the keyboard or jumping to the top of the page. Back restores the last confirmed search.
 
 ## Reviewed puzzle answers
