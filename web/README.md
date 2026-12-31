@@ -92,7 +92,7 @@ Accept a complete single word of 1–21 Swedish letters per answer. Reject inval
 
 ## Search introduction
 
-After a crossword or Synlex import, follow the [counting guide](../database/README.md#refresh-the-homepage-counts). The static tagline in [index.html](public/index.html) shows reviewed crossword clues and synonyms separately. Keep the digits together with `&nbsp;` and check wrapping on mobile.
+After a crossword or Synlex import, follow the [counting guide](../database/README.md#refresh-the-homepage-counts). The static tagline in [index.html](public/index.html) uses the approved wording “10 000-tals ledtrådar” and a separate rounded figure for synonym pairs. Do not automatically replace the clue wording after imports. Keep the digits together with `&nbsp;` and check wrapping on mobile.
 
 ## Search and link previews
 

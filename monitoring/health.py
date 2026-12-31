@@ -11,6 +11,8 @@ import time
 import urllib.error
 import urllib.request
 
+# Change only in the launch or rollback commit. A missing secret never enables public mode.
+PUBLIC_SITE = False
 PAGES = 'https://kryssklart.pages.dev/'
 APEX = 'https://kryssklart.se/'
 API = 'https://rzsodspihzluwkgaiywb.supabase.co/rest/v1/rpc/'
@@ -70,6 +72,45 @@ def site_ok(base, key, revision, read=fetch):
     return True
 
 
+def public_site_ok(revision, read=fetch):
+    """Probe the canonical host only. Never send or follow a private path."""
+    seen = None
+    for path in ('', 'app.js'):
+        status, headers, body = read(APEX + path)
+        deployed = headers.get('X-Kryssklart-Revision', '')
+        if status != 200 or not re.fullmatch('[0-9a-f]{40}', deployed):
+            return False
+        if (revision and deployed != revision) or (seen and deployed != seen):
+            return False
+        seen = deployed
+        if headers.get('Referrer-Policy') != 'no-referrer':
+            return False
+        if 'noindex' in headers.get('X-Robots-Tag', '').lower():
+            return False
+        content_type = headers.get('Content-Type', '').lower()
+        if path:
+            if 'javascript' not in content_type or not body.strip():
+                return False
+        else:
+            required = ('id="query"', 'id="pattern"', 'src="app.js"',
+                        f'<link rel="canonical" href="{APEX}">')
+            if 'text/html' not in content_type or not all(item in body for item in required):
+                return False
+            if 'noindex' in body.lower():
+                return False
+    return True
+
+
+def website_checks(revision):
+    if PUBLIC_SITE:
+        return [check('Public homepage', lambda: public_site_ok(revision))]
+    key = os.environ.get('KRYSSKLART_PREVIEW_PATH', '')
+    checks = [check('Cloudflare Pages', lambda: site_ok(PAGES, key, revision))]
+    if os.environ.get('KRYSSKLART_CHECK_APEX') == 'true':
+        checks.append(check('Custom domain', lambda: site_ok(APEX, key, revision)))
+    return checks
+
+
 def search_ok(method, payload, expected, read=fetch):
     status, _, body = read(API + method, payload)
     if status != 200:
@@ -107,13 +148,8 @@ def expected_revision():
 
 if __name__ == '__main__':
     digest = hashlib.sha256('gås runt i mekka'.encode()).hexdigest()
-    key = os.environ.get('KRYSSKLART_PREVIEW_PATH', '')
-    revision = expected_revision()
-    results = [
-        check('Cloudflare Pages', lambda: site_ok(PAGES, key, revision)),
+    results = website_checks(expected_revision()) + [
         check('Clue', lambda: search_ok('kryssklart_answers', {'nyckel': digest, 'start_rad': 0}, 'KABA')),
         check('Letters', lambda: search_ok('kryssklart_sok', {'monster': 'B?K', 'start_rad': 0}, 'BOK')),
     ]
-    if os.environ.get('KRYSSKLART_CHECK_APEX') == 'true':
-        results.append(check('Custom domain', lambda: site_ok(APEX, key, revision)))
     sys.exit(0 if all(results) else 1)

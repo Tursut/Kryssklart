@@ -23,7 +23,7 @@ export async function checkDiscovery(browser) {
       errors.push(url.pathname);
       return route.abort();
     });
-    for (const [path, width] of [['/Kryssklart/', 360], ['/', 1280]]) {
+    for (const [path, width] of [['/', 320], ['/Kryssklart/', 360], ['/', 1280]]) {
       const base = 'https://landing.test' + path;
       await page.setViewportSize({ width, height: 800 });
       await page.goto(base + '?q=EXAMPLE');
@@ -35,6 +35,10 @@ export async function checkDiscovery(browser) {
       assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://kryssklart.se/');
       assert.equal(await page.locator('meta[name=robots]').count(), 0);
       assert.match(await page.locator('h1').innerText(), /Kryssklart/);
+      const tagline = page.locator('.tagline');
+      assert.equal((await tagline.innerText()).replaceAll('\u00a0', ' '),
+        'Korsordshjälp med 10 000-tals ledtrådar och 18 000 synonymer');
+      assert.ok(await tagline.evaluate(el => el.scrollWidth <= el.clientWidth));
       const help = page.locator('.search-help');
       assert.deepEqual(await help.locator('h2').allTextContents(),
         ['Hitta svar på korsordsledtrådar', 'Korsordshjälp efter antal bokstäver']);
