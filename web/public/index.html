@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#dcf2ff" />
-    <title>Kryssklart – Korsordshjälp</title>
+    <title>Korsordshjälp – sök på ledtråd eller bokstäver | Kryssklart</title>
+    <meta name="description" content="Hitta svar på svenska korsordsledtrådar eller sök efter ord med kända bokstäver. Ange ordets längd och lämna okända rutor tomma." />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
@@ -235,6 +236,21 @@
         </div>
       </section>
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
+      <div class="search-help">
+        <section>
+          <h2>Hitta svar på korsordsledtrådar</h2>
+          <p>Har du bara ledtråden? Välj <strong>Ledtråd</strong> och skriv ett ord eller en hel fras från krysset.
+            Du får svaren grupperade efter längd. Tryck på ett svar för att söka vidare.</p>
+          <button type="button" data-example="clue" value="SNABB" hidden>Prova ledtråden ”snabb” <span aria-hidden="true">→</span></button>
+        </section>
+        <section>
+          <h2>Korsordshjälp efter antal bokstäver</h2>
+          <p>Välj <strong>Bokstäver</strong> och ange hur många rutor du har.
+            Fyll i de bokstäver du kan och lämna resten tomt. Saknar du mittenbokstaven
+            i <strong>B?K</strong> kan svaret vara <strong>BOK</strong>.</p>
+          <button type="button" data-example="letters" value="B?K" hidden>Prova B?K <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
     </main>
     <dialog id="reportDialog" aria-labelledby="reportTitle">
       <h2 id="reportTitle" tabindex="-1" autofocus>Hjälp oss förbättra Kryssklart</h2>
@@ -254,11 +270,6 @@
     <footer>
       <div class="footer-inner">
         <div class="footer-intro">
-          <section>
-            <h2>Kryssklart</h2>
-            <p>Hjälp med svenska korsord. Sök på en ledtråd eller fyll i de bokstäver du kan.
-              Prova B?K för att hitta BOK. Tryck på ett svar för att söka vidare.</p>
-          </section>
           <section>
             <h2>Användningsvillkor</h2>
             <p>Du får använda Kryssklart för att lösa korsord manuellt.

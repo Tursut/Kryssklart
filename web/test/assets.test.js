@@ -6,7 +6,7 @@ test('Only reviewed application assets ship on Pages', () => {
   const root = new URL('../public/', import.meta.url);
   const files = readdirSync(root,{recursive:true}).filter(name => statSync(new URL(name,root)).isFile());
   assert.deepEqual(files.sort(), [
-    '.nojekyll','app.js','cells.js','dmsans.txt','dmsans.woff2','index.html','kryss.svg','mark.svg',
+    '.nojekyll','app.js','cells.js','dmsans.txt','dmsans.woff2','index.html','kryss.svg','kryssklart.png','mark.svg',
     'match.js','metrics.js','observations.js','report.js','search.js','site-config.js','style.css','synlex-license.txt',
     'links.js',
     'vendor/mixpanel-LICENSE.txt','vendor/mixpanel.js'

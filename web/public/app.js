@@ -314,6 +314,9 @@ function submitClue(value, source) {
     pending?.finish?.();
     return;
   }
+  startClueSearch(value, source);
+}
+function startClueSearch(value, source) {
   query.value = value.trim().toLocaleUpperCase('sv-SE');
   editClue();
   if (!normalizeClue(query.value)) {
@@ -389,17 +392,29 @@ function examples(shuffle = false) {
   $('#intro p').textContent = letters ? 'Prova ett mönster' : 'Prova en ledtråd';
   samples.replaceChildren();
   for (const value of choices) {
-    samples.append(
-      button(value, () => {
-        track('example_used');
-        if (!letters) return submitClue(value, 'example');
-        pattern.set(value);
-        updateLengths();
-        runSearch('example');
-      })
-    );
+    samples.append(button(value, () => useExample(mode, value)));
   }
 }
+
+function useExample(next, value) {
+  if (Date.now() < retryAt) {
+    window.scrollTo(0, 0);
+    return showPause(notice);
+  }
+  track('example_used');
+  choose(next, false);
+  if (next === 'clue') return startClueSearch(value, 'example');
+  window.scrollTo(0, 0);
+  pattern.set(value);
+  updateLengths();
+  runSearch('example');
+}
+
+for (const example of document.querySelectorAll('.search-help button')) {
+  example.onclick = () => useExample(example.dataset.example, example.value);
+  example.hidden = false;
+}
+
 $('#shuffle').onclick = () => {
   examples(true);
   animateOnce($('#shuffle svg'));
