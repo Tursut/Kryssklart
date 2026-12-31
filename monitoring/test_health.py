@@ -1,20 +1,63 @@
+from contextlib import redirect_stdout
+import io
 import unittest
-from unittest.mock import Mock
-from health import check
+from unittest.mock import Mock, patch
+from health import check, expected_revision, PAGES, search_ok, site_ok
+
+KEY = 'z' * 43
+SHA = 'a' * 40
+
+
+def pages():
+    headers = {'X-Kryssklart-Revision': SHA, 'X-Robots-Tag': 'noindex, nofollow',
+               'Referrer-Policy': 'no-referrer'}
+    return [(404, headers, '404'), (200, headers, 'id="query" id="pattern" app.js'),
+            (200, dict(headers, **{'Content-Type': 'application/javascript'}), 'code')]
 
 
 class HealthTest(unittest.TestCase):
     def test_recovery(self):
         pause = Mock()
-        read = Mock(side_effect=[TimeoutError(), '{"words":["BOK"]}'])
-        self.assertTrue(check('test', '', {}, 'BOK', read, pause))
+        read = Mock(side_effect=[TimeoutError(), (200, {}, '{"words":["BOK"]}')])
+        self.assertTrue(check('test', lambda: search_ok('example', {}, 'BOK', read), pause))
         pause.assert_called_once_with(15)
 
     def test_persistent_failure(self):
         for body in ['{}', '{"words":["ALT"]}', '{"words":"BOK"}', 'not json']:
-            read = Mock(return_value=body)
-            self.assertFalse(check('test', '', {}, 'BOK', read, Mock()))
+            read = Mock(return_value=(200, {}, body))
+            self.assertFalse(check('test', lambda: search_ok('example', {}, 'BOK', read), Mock()))
             self.assertEqual(read.call_count, 2)
 
-    def test_missing_site(self):
-        self.assertFalse(check('test', '', None, None, Mock(return_value='error'), Mock()))
+    def test_unlisted(self):
+        read = Mock(side_effect=pages())
+        self.assertTrue(site_ok(PAGES, KEY, SHA, read))
+        self.assertEqual([call.args[0] for call in read.call_args_list],
+                         [PAGES, PAGES+KEY+'/', PAGES+KEY+'/app.js'])
+        for key in ['', '../', 'z'*42]:
+            self.assertFalse(site_ok(PAGES, key, SHA, read))
+        self.assertEqual(read.call_count, 3)
+
+    def test_stale_or_public(self):
+        self.assertFalse(site_ok(PAGES, KEY, 'b'*40, Mock(side_effect=pages())))
+        self.assertTrue(site_ok(PAGES, KEY, None, Mock(side_effect=pages())))
+        for i, status, content in [(0, 200, 'ok'), (0, 404, KEY), (1, 200, 'bad'),
+                                   (1, 302, 'redirect'), (2, 404, 'missing')]:
+            data = pages()
+            data[i] = status, data[i][1], content
+            self.assertFalse(site_ok(PAGES, KEY, SHA, Mock(side_effect=data)))
+        for header in ['X-Kryssklart-Revision', 'X-Robots-Tag', 'Referrer-Policy', 'Content-Type']:
+            data = pages()
+            del data[2][1][header]
+            self.assertFalse(site_ok(PAGES, KEY, SHA, Mock(side_effect=data)))
+
+    def test_revision_grace(self):
+        with patch('health.time.time', return_value=1000), patch(
+                'health.subprocess.check_output', side_effect=[b'401', b'400', SHA]):
+            self.assertIsNone(expected_revision())
+            self.assertEqual(expected_revision(), SHA)
+
+    def test_errors_do_not_log_path(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertFalse(check('test', Mock(side_effect=OSError(PAGES+KEY)), Mock()))
+        self.assertNotIn(KEY, out.getvalue())

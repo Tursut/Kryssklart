@@ -16,9 +16,11 @@ The required GitHub check protects main before merge. Pages builds independently
 - Add the domain to the same Cloudflare account on the Free plan. Review existing DNS including mail, TXT records and DNSSEC with the registrar before changing nameservers. Use the two nameservers assigned by Cloudflare and wait for **Active**. Review the [apex domain requirements](https://developers.cloudflare.com/pages/configuration/custom-domains/).
 - In the Pages project select **Custom domains** → **Set up a custom domain** → `kryssklart.se`. Check for conflicting records and Worker routes first. Wait for active TLS. While still unlisted, verify the private path works on the new host and the root returns 404.
 - **Only at launch**, remove `KRYSSKLART_PREVIEW_PATH` in Production and set `KRYSSKLART_SITE=kryssklart.se`. Trigger a fresh deployment of current main. Missing or conflicting settings stop the build. The public build serves the app at / with a canonical URL. It is also reachable on pages.dev. Configure a hostname redirect if desired.
-- Verify HTTPS, both searches, privacy controls, error reporting and expected analytics at the apex. The new client allows search observations and Mixpanel only at https://kryssklart.se/ with privacy checks. Update the legacy health probe and review retirement of the temporary Worker and GitHub Pages. Old deployments may retain previous links.
+- Verify HTTPS, both searches, privacy controls, error reporting and expected analytics at the apex. The new client allows search observations and Mixpanel only at https://kryssklart.se/ with privacy checks. Update the [unlisted health probe](ci.md#availability-and-search-alerts) for a public root before launch. Old deployments may retain previous links.
 
-GitHub Pages remains at its last release. The deploy command never pushes gh-pages. The existing public health check still monitors the old site.
+## Retire the old hosts
+
+After the Cloudflare check on main succeeds, verify the live revision and unlisted protections. [Configure the GitHub health secret](ci.md#availability-and-search-alerts). Unpublish the old GitHub Pages site in repository Settings → Pages, preserving the protected gh-pages branch and history. Disable the temporary Worker's workers.dev route and preview URLs in its settings and check that the former address no longer serves the app. Do not remove the Git-connected Pages project. Retiring the old hosts does not launch the apex.
 
 ## Manual fallback for a separate unlisted Direct Upload project
 

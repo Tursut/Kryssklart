@@ -83,7 +83,9 @@ test('Direct Upload hides the app and preserves nested binary assets', t => {
   assert.deepEqual(readdirSync(root), []);
   const bytes = Buffer.from([255,0,10]);
   buildPages(root, {key}, '100644 blob a\tindex.html\n100644 blob b\tvendor/font.woff2',
-    hash => hash === 'a' ? Buffer.from('<head>') : bytes);
+    hash => hash === 'a' ? Buffer.from('<head>') : bytes, 'a'.repeat(40));
+  assert.match(readFileSync(join(root,'_headers'),'utf8'), /X-Kryssklart-Revision: a{40}/);
+  assert.throws(() => buildPages(root, {key}, '', null, 'bad\nheader'), /revision/);
   assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers',key]);
   for (const file of ['404.html','_headers']) assert.ok(!readFileSync(join(root,file),'utf8').includes(key));
   assert.match(readFileSync(join(root,'_headers'),'utf8'), /no-referrer[\s\S]*noindex/);
