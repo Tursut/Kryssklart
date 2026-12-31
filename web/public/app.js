@@ -328,7 +328,7 @@ $('#clueForm').onsubmit = (e) => {
   e.preventDefault();
   submitClue(query.value, 'form');
 };
-$('#reset').onclick = () => {
+$('#reset').onclick = (event) => {
   confirmResult();
   pattern.resize(defaultLength, true);
   results.letters = null;
@@ -336,8 +336,11 @@ $('#reset').onclick = () => {
   query.value = '';
   editClue();
   track('new_word_started');
-  window.scrollTo(0, 0);
-  if (mode === 'letters') pattern.focus();
+  // WebKit can report a tap as a mouse click. Keyboard clicks have detail 0.
+  const tapped = event.pointerType === 'touch' ||
+    (event.detail > 0 && matchMedia('(pointer: coarse)').matches);
+  if (tapped) event.currentTarget.focus({ preventScroll: true });
+  else if (mode === 'letters') pattern.focus();
   else query.focus();
 };
 
@@ -533,6 +536,7 @@ function showAttribution(words) {
 }
 function stopSearch() {
   clearTimeout(previewTimer);
+  clearTimeout(pending?.loading);
   pending?.finish?.();
   pending?.abort();
   pending = null;

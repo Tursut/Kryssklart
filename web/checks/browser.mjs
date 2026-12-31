@@ -1,6 +1,7 @@
 import { checkObservations } from './observations.mjs';
 import { checkStatistics } from './statistics.mjs';
 import { checkLinks } from './links.mjs';
+import { checkReset } from './reset.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -450,6 +451,7 @@ try {
   await checkStatistics(browser);
   await checkObservations(browser);
   for (const width of [360, 1280]) {
+    await checkReset(browser, { viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360 });
     await checkLinks(browser, width);
     await check(width, false);
     await check(width, true);
