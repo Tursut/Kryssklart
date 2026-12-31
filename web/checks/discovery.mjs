@@ -37,7 +37,7 @@ export async function checkDiscovery(browser) {
       assert.match(await page.locator('h1').innerText(), /Kryssklart/);
       const tagline = page.locator('.tagline');
       assert.equal((await tagline.innerText()).replaceAll('\u00a0', ' '),
-        'Korsordshjälp med 10 000-tals ledtrådar och 18 000 synonymer');
+        'Korsordshjälp med tiotusentals ledtrådar och synonymer');
       assert.ok(await tagline.evaluate(el => el.scrollWidth <= el.clientWidth));
       const help = page.locator('.search-help');
       assert.deepEqual(await help.locator('h2').allTextContents(),
