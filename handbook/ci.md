@@ -35,11 +35,16 @@ Push the fix to the same branch. Review is still required after a passing run. R
 
 ## Availability and search alerts
 
-[Driftkontroll](../.github/workflows/health.yml) targets Cloudflare Pages every 15 minutes. A failed check is repeated once after 15 seconds. In unlisted mode the root must return 404. The unlisted page and app.js must return 200. All responses must carry noindex, no-referrer and the main revision. A ten-minute grace period after a new commit permits the previous revision during deployment. A stale release after that interval triggers an alert even if the build failed without taking down the service. The monitor also checks two known Supabase answers.
+[Driftkontroll](../.github/workflows/health.yml) checks the website and two known Supabase answers every 15 minutes. A failed check is repeated once after 15 seconds. The monitor allows ten minutes for a new main revision to reach Pages. During this interval, compare the live `X-Kryssklart-Revision` with main manually.
 
-1. Store the same 43-character path segment as the Pages Production secret in GitHub Settings → Secrets and variables → Actions → Repository secrets → `KRYSSKLART_PREVIEW_PATH`. Do not paste it in issues, logs, variables or workflow inputs. Only the main health step receives it. While the secret is absent, a warning marks partial coverage. Only the root, revision, headers and both searches are checked. An invalid configured value fails the check. Confirm a warning-free run for full coverage.
-2. Keep the optional Actions repository variable `KRYSSKLART_CHECK_APEX` unset until the Pages custom domain and HTTPS certificate are active and verified. Then set it to `true` to test the same protections on the apex in addition to pages.dev. The monitor sends the path only to fixed HTTPS hosts and refuses redirects.
-3. Run the workflow manually on main with the drill box **unchecked** and verify all probes. During launch, change `PUBLIC_SITE` in monitoring/health.py from False to True in a reviewed commit coordinated with the public deployment. The public check requests only the apex and app.js. It requires HTTP 200, the expected content types, the canonical URL, both search forms, consistent revisions, no-referrer and no noindex directive. Both modes also run the two search probes. Keep the GitHub test secret private for rollback until the switch is verified. Restore False when reverting to unlisted mode.
+**Public mode** uses `PUBLIC_SITE = True` in [health.py](../monitoring/health.py). It requests only the homepage and app.js on https://kryssklart.se/ for the website checks. Both must return HTTP 200, the expected content types, consistent revisions and no-referrer. The homepage must have both search forms and the canonical URL. A noindex directive fails the check. The monitor ignores the unlisted path in public mode.
+
+**Unlisted mode** is for [rollback](deployment.md#roll-back-the-website). Restore `PUBLIC_SITE = False` in a reviewed commit coordinated with the Pages settings. The root must return 404. The unlisted page and app.js must return 200. All responses must carry noindex, no-referrer and the main revision.
+
+1. For unlisted checks, keep the same 43-character path segment as the Pages Production secret in GitHub Settings → Secrets and variables → Actions → Repository secrets → `KRYSSKLART_PREVIEW_PATH`. Keep it out of issues, logs, variables and workflow inputs. A missing secret causes a warning and skips the unlisted page and script. An invalid configured value fails the check.
+2. With the Pages custom domain and HTTPS certificate verified, set the Actions repository variable `KRYSSKLART_CHECK_APEX` to `true` for unlisted checks on both the apex and pages.dev. The monitor sends the path only to fixed HTTPS hosts and refuses redirects.
+
+After each switch, run the workflow manually on main with the drill box **unchecked** and verify all probes. Check the next scheduled run too.
 
 GitHub may delay or skip jobs and disables schedules after 60 days of inactivity in public repositories. Check run history weekly and after changing ownership. An outage of Actions itself requires an independent monitor.
 
