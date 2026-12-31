@@ -1,22 +1,29 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { pageAsset, watchPolicy } from './pages.mjs';
 import { mixpanelConfig } from '../public/site-config.js';
 
 export async function checkObservations(browser) {
   const page = await browser.newPage({serviceWorkers:'block', viewport:{width:360,height:800}});
   const production = mixpanelConfig.origin + mixpanelConfig.path;
+  const pagesRoot = 'https://test.pages.dev/';
   let base;
   const sent = [], errors = [];
   let block = false;
+  let privacySignal = false;
+  await watchPolicy(page, errors);
   page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
     const req = route.request();
     const url = req.url();
+    if (url.endsWith('/vendor/mixpanel.js') || url.startsWith(mixpanelConfig.apiHost + '/')) {
+      if (base !== production || privacySignal) errors.push('Unexpected analytics request');
+      return route.abort();
+    }
     if (url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
       if (block && file === 'observations.js') return route.abort();
-      return route.fulfill({ path: join('web','public',file) });
+      return route.fulfill(pageAsset(file, base === production || base === pagesRoot));
     }
     if (url.endsWith('/observe_search')) {
       sent.push(req.postDataJSON());
@@ -35,7 +42,7 @@ export async function checkObservations(browser) {
   const first = page.locator('#groups .word').first();
   const notice = page.locator('#automaticSearchNotice');
   try {
-    for (base of ['https://test.pages.dev/unlisted/', production + 'unlisted/']) {
+    for (base of [pagesRoot + 'unlisted/', production + 'unlisted/', pagesRoot]) {
       await page.goto(base, {waitUntil:'networkidle'});
       await input.fill('Test');
       await input.press('Enter');
@@ -76,6 +83,7 @@ export async function checkObservations(browser) {
     await first.waitFor();
     assert.equal(sent.length,2);
     block=false;
+    privacySignal = true;
     for (const [signal,value] of [['globalPrivacyControl',true],['doNotTrack','1']]) {
       await page.addInitScript(([key,v]) => {
         if (sessionStorage.getItem('signal') === key) Object.defineProperty(navigator,key,{value:v});
