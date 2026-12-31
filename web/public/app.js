@@ -1,7 +1,7 @@
 import { readSearch, searchHash, searchHistory, shareSearch } from './links.js';
 import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
-import { normalizeClue, maxLength } from './match.js';
+import { clueSuggestions, normalizeClue, maxLength } from './match.js';
 import { search, searchClue, endpoint, previewDelay } from './search.js';
 
 
@@ -352,7 +352,7 @@ const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B
 
 function examples(shuffle = false) {
   const letters = mode === 'letters';
-  const samples = $('.samples');
+  const samples = $('#intro .samples');
   const current = [...samples.children].map((item) => item.textContent);
   function draw(pool, count) {
     if (!shuffle) return pool.slice(0, count);
@@ -469,6 +469,44 @@ function restoreSearch(link, historyMode) {
   if (link) runSearch(historyMode ? 'history' : link.source);
 }
 
+function showNoMatches(letters, key) {
+  const empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.tabIndex = -1;
+  $('#groups').append(empty);
+  if (letters) {
+    empty.textContent = pattern.values().some(Boolean)
+      ? 'Inget ord passar. Kontrollera antalet rutor eller prova att ändra en bokstav.'
+      : 'Inget ord passar. Kontrollera antalet rutor.';
+    return;
+  }
+
+  const suggestions = clueSuggestions(key);
+  empty.textContent = suggestions.length
+    ? 'Ingen träff på ledtråden. Prova en kortare variant.'
+    : 'Ingen träff på ledtråden. Prova att formulera om den.';
+  if (suggestions.length) {
+    const choices = document.createElement('div');
+    choices.className = 'samples';
+    for (const value of suggestions) {
+      const suggestion = button(value, () => {
+        confirmResult();
+        submitClue(value, 'form');
+      });
+      suggestion.setAttribute('aria-label', value + ' – sök som ledtråd');
+      choices.append(suggestion);
+    }
+    empty.append(choices);
+  }
+  const switchMode = button('Sök med bokstäver', () => {
+    confirmResult();
+    choose('letters');
+    $('#t1').focus();
+  });
+  switchMode.className = 'switchMode';
+  empty.append(switchMode);
+}
+
 function render(animate = false) {
   if (share) clearShareStatus();
   const result = results[mode];
@@ -508,15 +546,7 @@ function render(animate = false) {
       : 'Det finns fler svar. Prova en mer specifik ledtråd.';
   }
   showGroups(words, animate);
-  if (!words.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty';
-    empty.tabIndex = -1;
-    empty.textContent = letters
-      ? 'Inget ord passar. Prova att lämna fler rutor tomma.'
-      : 'Ingen träff på ledtråden. Prova en annan formulering eller sök på bokstäver.';
-    $('#groups').append(empty);
-  }
+  if (!words.length) showNoMatches(letters, result.key);
 }
 function showAttribution(words) {
   const box = $('#wiki-links');

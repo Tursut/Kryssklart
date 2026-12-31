@@ -57,7 +57,10 @@ export async function checkReset(browser, options) {
           await page.keyboard.press('Enter');
         }
         if (outcome === 'slow') await page.getByText('Söker…').waitFor();
-        else if (outcome === 'error') await page.getByText(/Det gick inte/).waitFor();
+        else if (outcome === 'error') {
+          await page.getByText(/Det gick inte/).waitFor();
+          assert.ok(await page.isHidden('.empty'));
+        }
         else if (outcome === 'empty') await page.locator('.empty').waitFor();
         else await page.locator('.word').waitFor();
         if (outcome === 'success') {

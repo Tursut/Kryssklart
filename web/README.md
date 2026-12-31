@@ -35,6 +35,12 @@ On a settled preview or explicit submission the web app queries [Supabase](../da
 
 In both modes, show “Tryck på ett ord för att söka vidare.” once below the answers whenever there are selectable words. Selecting a word starts a new clue search. Back restores the previous search.
 
+### When a search returns no matches
+
+For an empty clue result, offer up to two shorter searches and a direct switch to **Bokstäver**. For example, **FINNS I STALLET** can suggest **STALLET** and **STALL**. The browser shortens the phrase locally and uses a small set of explicit Swedish base forms. Suggestions are unverified and only trigger a lookup when selected. The selection submits a regular clue search and Back restores the original clue.
+
+For an empty letter result, keep the pattern and suggest checking the length or a known letter. Request failures keep the existing retry message.
+
 ## Long words and personal files
 
 **10+** expands choices 10–21. A pattern with at least one known letter can trigger a preview after at least 450 ms. Submit an empty pattern explicitly. Automatic previews skip Mixpanel. A settled preview can still count in [private search statistics](../database/analytics/README.md). Cancel pending work on edits, reset and tab changes. All lengths use the same paginated API.
