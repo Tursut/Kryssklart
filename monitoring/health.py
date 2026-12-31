@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 # Change only in the launch or rollback commit. A missing secret never enables public mode.
-PUBLIC_SITE = False
+PUBLIC_SITE = True
 PAGES = 'https://kryssklart.pages.dev/'
 APEX = 'https://kryssklart.se/'
 API = 'https://rzsodspihzluwkgaiywb.supabase.co/rest/v1/rpc/'
