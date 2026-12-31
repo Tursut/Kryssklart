@@ -328,13 +328,23 @@ $('#clueForm').onsubmit = (e) => {
   e.preventDefault();
   submitClue(query.value, 'form');
 };
-$('#reset').onclick = (event) => {
+function resetSearch(nextMode) {
   confirmResult();
+  choose(nextMode, false);
   pattern.resize(defaultLength, true);
   results.letters = null;
   updateLengths();
   query.value = '';
   editClue();
+}
+$('#home')?.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  resetSearch('clue');
+  window.scrollTo(0, 0);
+});
+$('#reset').onclick = (event) => {
+  resetSearch(mode);
   track('new_word_started');
   // WebKit can report a tap as a mouse click. Keyboard clicks have detail 0.
   const tapped = event.pointerType === 'touch' ||

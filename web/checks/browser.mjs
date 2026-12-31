@@ -260,6 +260,10 @@ async function check(width, offline) {
     if (offline) {
       await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
       assert.equal(await words.count(), 0);
+      await page.locator('#home').press('Enter');
+      assert.equal(await query.inputValue(), '');
+      assert.equal(await page.innerText('#notice'), '');
+      assert.ok(await page.isVisible('#intro'));
       assert.deepEqual(errors, []);
       return;
     }
