@@ -10,7 +10,7 @@ create table search_stats.search_events (
   day date generated always as ((received_at at time zone 'Europe/Stockholm')::date) stored,
   kind text not null check (kind in ('letters','clue')),
   term text,
-  method text not null check (method in ('preview','form','answer','example')),
+  method text not null check (method in ('preview','form','answer','example','deeplink','shared_link')),
   outcome text not null check (outcome in ('ok','error','timeout','limited')),
   matches integer,
   elapsed_ms integer not null check (elapsed_ms between 0 and 600000),
@@ -54,7 +54,7 @@ declare
   item search_stats.search_events%rowtype;
   stamp timestamptz := statement_timestamp();
 begin
-  if octet_length(term)>480 or octet_length(kind)>8 or octet_length(method)>8 or octet_length(outcome)>8
+  if octet_length(term)>480 or octet_length(kind)>8 or octet_length(method)>11 or octet_length(outcome)>8
     then return; end if;
   insert into search_stats.budget as b values
     (true,date_trunc('minute',stamp),1,(stamp at time zone 'Europe/Stockholm')::date,1)

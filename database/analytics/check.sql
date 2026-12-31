@@ -48,3 +48,23 @@ begin
   if exists(select from search_stats.search_events) then raise exception 'Write cap failed'; end if;
 end $$;
 rollback;
+
+-- Both kinds of link keep their own buckets even for the same term and match count.
+begin;
+set local role anon;
+select public.observe_search(gen_random_uuid(),'clue','provord','form','ok',0,10);
+select public.observe_search(gen_random_uuid(),'clue','provord','deeplink','ok',0,10);
+set local role authenticated;
+select public.observe_search(gen_random_uuid(),'clue','provord','shared_link','ok',0,10);
+select public.observe_search(gen_random_uuid(),'clue','provord','unknown','ok',0,10);
+reset role;
+do $$
+begin
+  if (select count(*) from search_stats.search_events) <> 3
+     or (select sum(searches) from search_stats.search_daily
+         where method not in ('deeplink','shared_link')) is distinct from 1::numeric
+     or (select count(distinct method) from search_stats.search_terms_daily
+         where term='provord' and searches=1) <> 3
+    then raise exception 'Link and ordinary searches must remain separate'; end if;
+end $$;
+rollback;

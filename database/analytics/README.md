@@ -2,7 +2,7 @@
 
 ## Meaning of a search
 
-Count accepted `outcome='ok'` events, including zero matches. The full match count comes from the first page before display limits. Compute coverage as searches with positive matches divided by completed searches. A match does not establish answer quality. Separate examples and answer clicks from typed demand. Distinct event IDs count deliveries, never people. A later intentional repeat counts again. Without linking identifiers it is impossible to tell how many people repeated a term.
+For ordinary searches count accepted `outcome='ok'` events with `method not in ('deeplink','shared_link')`, including zero matches. The full match count comes from the first page before display limits. Compute coverage as searches with positive matches divided by completed searches. A match does not establish answer quality. Separate examples and answer clicks from typed demand. Distinct event IDs count deliveries, never people. A later intentional repeat counts again. Without linking identifiers it is impossible to tell how many people repeated a term.
 
 A preview becomes eligible two seconds after display. Enter confirms immediately, including while the lookup is in flight. Opening another answer, requesting another page or pressing Nytt ord confirms the pending result. Editing or switching tabs cancels an unconfirmed candidate. A long pause can still count a fragment. Further pages never contribute additional events. Client response time excludes the extra wait before an empty clue preview. Aborted stale results are discarded. Failed first-page attempts are recorded separately without terms. Local cooldowns make no request.
 
@@ -21,7 +21,7 @@ The browser sends normalized text or letter patterns directly to Supabase. No pe
 
 ## Daily trends
 
-Run privately as owner. This example excludes built-in examples and answer clicks. For longer periods, group by month or year and weight each bucket by its count as below. Keep query output private.
+Run privately as owner. This example excludes built-in examples, answer clicks and search link openings. For longer periods, group by month or year and weight each bucket by its count as below. Keep query output private.
 
 ```sql
 select day, kind, term, sum(searches) as searches,
@@ -40,3 +40,11 @@ order by day desc, searches desc;
 3. For an authorized release take a private backup, install once as the database owner and apply schedule.sql with pg_cron available. Verify the job and successful execution via cron.job_run_details. Test a synthetic write on staging and confirm client reads fail. Check the real public route with the prior client. Use actual release labels by updating the engine and dictionary column defaults at each corresponding release. Baseline labels only describe this initial series.
 4. Publish through the normal release procedure. Verify network payloads with and without browser privacy signals and confirm searches survive a failed delivery. No dashboard or public listing is included.
 5. Roll back by reverting the client change and republishing, then revoke execution of both write functions from anon and authenticated to stop cached clients. Keep the purge scheduled until raw events expire and handle indefinite term retention separately. Do not drop existing statistics during rollback.
+
+## Search link upgrade (#112)
+
+The existing daily tables already group by method. A new search URL uses `deeplink` unless it carries the Dela marker, which uses `shared_link`. No new user or link identifiers are collected. A marker indicates how the URL was generated. Untagged URLs can come from bookmarks or the address bar. Filter both methods out of ordinary totals. Count link loads separately, for example by summing `searches` grouped by `day, method, outcome` in `search_stats.search_daily` with `method in ('deeplink','shared_link')`.
+
+For an existing #35 installation, apply [112_links.sql](112_links.sql) as the database administrator before deploying the client. This transaction widens the method constraint and byte limit while preserving the recorder's owner and permissions. Fresh installations already include both changes. Old clients can continue sending their existing methods. An older collector silently discards the new methods.
+
+On a disposable copy run [check.sql](check.sql) with empty statistics tables and verify both client roles. For rollback, revert the web client first and retain the compatible database extension so cached clients and historical rows still work. Do not remove prior link rows or reapply the narrower constraint to them.

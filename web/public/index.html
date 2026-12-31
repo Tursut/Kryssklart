@@ -218,7 +218,18 @@
           <div id="groups"></div>
           <p id="pageError" role="status"></p>
           <button id="showMore" hidden>Visa fler ord</button>
-          <button id="report" type="button" aria-haspopup="dialog" hidden>Rapportera fel</button>
+          <div class="resultActions">
+            <button type="button" id="share" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/>
+              </svg>
+              Dela
+            </button>
+            <button id="report" type="button" aria-haspopup="dialog" hidden>Rapportera fel</button>
+          </div>
+          <p id="shareStatus" role="status"></p>
+          <input id="shareLink" aria-label="Kopiera länk" readonly hidden>
         </div>
       </section>
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
@@ -251,6 +262,8 @@
             <p>Du får använda Kryssklart för att lösa korsord manuellt.
               Du får inte använda tjänsten via program eller botar, automatisera sökningar
               eller hämta innehåll genom webbskrapning.</p>
+            <p>Sökningen syns i webbadressen och kan sparas i webbläsarens historik.
+              Den som får länken kan se vad du sökt på.</p>
           </section>
         </div>
         <section id="automaticSearchNotice" hidden>

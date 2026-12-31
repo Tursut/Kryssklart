@@ -973,15 +973,23 @@ footer a {
   #clear {width:40px}
 }
 
-#report, #reportClose {
+.resultActions {
   display: flex;
-  margin: 12px auto 0;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+#shareStatus { font-size: 15px; color: var(--muted); }
+#shareLink { width: min(100%, 360px); padding: 8px; }
+.resultActions button, #reportClose {
+  display: flex;
   min-height: 44px;
   color: var(--muted);
   font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+#reportClose { margin: 12px auto 0; }
 #reportDialog {
   --focus: var(--search);
   width: min(420px, 94vw);
