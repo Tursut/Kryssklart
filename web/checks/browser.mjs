@@ -1,5 +1,6 @@
 import { checkObservations } from './observations.mjs';
 import { checkStatistics } from './statistics.mjs';
+import { checkLinks } from './links.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -440,6 +441,7 @@ try {
   await checkStatistics(browser);
   await checkObservations(browser);
   for (const width of [360, 1280]) {
+    await checkLinks(browser, width);
     await check(width, false);
     await check(width, true);
   }

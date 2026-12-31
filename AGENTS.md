@@ -43,7 +43,7 @@ The app has no accounts. Do not call `identify`, create profiles or call `reset`
 
 ### Measurement plan
 
-All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields include `search_mode` (clue or letters), `search_source` (form, example, answer or preview), integer `word_length` and `known_letter_count` and boolean `is_example`. Clue searches have no length or letter constraints, so both integers are zero. Keep the aggregate `result_count` for searches even when the UI hides it. Automatic letter previews emit no events. Explicit pagination after a preview uses source preview. A click on a result submits a new clue with source answer. Never send the clicked word or its position. Counts and durations are numeric. Loading another page of results does not start a search.
+All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields include `search_mode` (clue or letters), `search_source` (form, example, answer, preview, deeplink or shared_link), integer `word_length` and `known_letter_count` and boolean `is_example`. Clue searches have no length or letter constraints, so both integers are zero. Keep the aggregate `result_count` for searches even when the UI hides it. Automatic letter previews emit no events. Explicit pagination after a preview uses source preview. A click on a result submits a new clue with source answer. Never send the clicked word or its position. Counts and durations are numeric. Loading another page of results does not start a search.
 
 | Event | Trigger | Fields beyond platform |
 | --- | --- | --- |
@@ -55,6 +55,11 @@ All calls originate in `web/public/app.js`. Every event has `platform=web`. Sear
 | `more_results_viewed` | More words appear | Search fields, `result_count`, `response_time_ms`, `page_number` |
 | `search_failed` | User sees an error | Search fields, `error_type` (timeout or request_failed), `page_number`, `response_time_ms` |
 | `new_word_started` | User selects Nytt ord | None |
+| `share_clicked` | User activates Dela, including attempts later cancelled | `search_mode` |
+| `share_link_copied` | Clipboard write succeeds | `search_mode` |
+| `search_link_opened` | A valid new search link starts a lookup | Search fields |
+
+Use `shared_link` for the Dela marker and `deeplink` for untagged search URLs. Neither proves delivery or identifies a sender. Exclude both from `search_submitted` and `search_results_viewed`. Restoring a known history entry, including reload, emits no new search or link event. Continue measuring subsequent searches normally. Never send the fragment, URL or referrer to Mixpanel.
 
 ### Changes and verification
 

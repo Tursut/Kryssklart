@@ -69,8 +69,12 @@ export async function checkObservations(browser) {
     assert.equal(sent[1].term,'B?K');
     assert.equal(sent[1].matches,0);
     assert.equal(sent[1].method,'preview');
+    assert.equal(page.url(), production + '#b=b_k');
     block=true;
     await page.reload({waitUntil:'networkidle'});
+    await page.locator('.empty').waitFor();
+    assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+    await page.click('#t0');
     await input.fill('Test');
     await input.press('Enter');
     await first.waitFor();

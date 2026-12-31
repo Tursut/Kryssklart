@@ -1,3 +1,4 @@
+import { readSearch, searchHash, searchHistory, shareSearch } from './links.js';
 import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
 import { normalizeClue, maxLength } from './match.js';
@@ -32,10 +33,10 @@ const searchNotice = $('#automaticSearchNotice');
 const permitted = () => location.origin === 'https://kryssklart.se'
   && location.pathname === '/' && !navigator.globalPrivacyControl
   && !['1', 'yes'].includes(navigator.doNotTrack) && window.doNotTrack !== '1';
-let observations;
+let observations, observationReady;
 if (searchNotice && permitted()) {
   searchNotice.hidden = false;
-  import('./observations.js').then(({ observeSearches, sendObservation }) => {
+  observationReady = import('./observations.js').then(({ observeSearches, sendObservation }) => {
     observations = observeSearches(permitted, sendObservation);
   }).catch(() => {});
   window.addEventListener('pagehide', () => observations?.cancel());
@@ -139,6 +140,7 @@ function choose(next, manual = true) {
   if (manual) {
     animateOnce(sun);
     track('search_mode_changed', { search_mode: mode });
+    links.write(results[mode]?.hash || '', mode, { draft: !results[mode] });
     render();
     suggestClue();
     if (mode === 'letters' && !results.letters && pattern.values().some(Boolean)) schedulePreview();
@@ -205,6 +207,7 @@ function editLetters() {
   observations?.cancel();
   stopSearch();
   results.letters = null;
+  links.write('', mode, { draft: true });
   updateLengths();
   render();
   if (pattern.values().some(Boolean)) schedulePreview();
@@ -223,7 +226,7 @@ $('#letterForm').onsubmit = (e) => {
     return;
   }
   if (results.letters) {
-    observations?.commit('form');
+    confirmResult('form');
     $('#total').focus();
     return;
   }
@@ -258,6 +261,7 @@ function editClue() {
   observations?.cancel();
   stopSearch();
   results.clue = null;
+  links.write('', mode, { draft: true });
   $('#clear').hidden = !query.value;
   fitClue();
   render();
@@ -295,13 +299,18 @@ $('#clear').onclick = () => {
   editClue();
   query.focus();
 };
+function confirmResult(method) {
+  observations?.commit(method);
+  if (results[mode]) links.write(results[mode].hash, mode);
+}
 function submitClue(value, source) {
-  if (source === 'answer') observations?.commit();
+  if (source === 'answer') confirmResult();
+  const switching = mode !== 'clue';
   choose('clue', false);
   const key = normalizeClue(value);
-  if (key && (pending?.key === key || results.clue?.key === key)) {
+  if (!switching && key && (pending?.key === key || results.clue?.key === key)) {
     if (pending) pending.explicit = true;
-    observations?.commit('form');
+    confirmResult('form');
     pending?.finish?.();
     return;
   }
@@ -320,7 +329,7 @@ $('#clueForm').onsubmit = (e) => {
   submitClue(query.value, 'form');
 };
 $('#reset').onclick = () => {
-  observations?.commit();
+  confirmResult();
   pattern.resize(defaultLength, true);
   results.letters = null;
   updateLengths();
@@ -400,7 +409,65 @@ function showGroups(items, animate) {
 
 const updateReport = reportDialog($('#report'), $('#reportDialog'));
 
+const links = searchHistory(restoreSearch);
+$('.back-to-search').onclick = event => {
+  event.preventDefault();
+  tabs[mode === 'letters' ? 1 : 0].focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+};
+const share = $('#share');
+let statusTimer;
+function clearShareStatus() {
+  clearTimeout(statusTimer);
+  $('#shareStatus').textContent = '';
+  $('#shareLink').hidden = true;
+  $('#shareLink').value = '';
+}
+if (share && links.onlinePage) {
+  share.hidden = false;
+  share.onclick = async () => {
+    const result = results[mode];
+    if (!result) return;
+    clearShareStatus();
+    const props = { search_mode: mode };
+    const url = location.origin + location.pathname + result.hash + '&via=share';
+    track('share_clicked', props);
+    const outcome = await shareSearch(url, navigator);
+    if (outcome === 'copied') track('share_link_copied', props);
+    if (result !== results[mode]) return;
+    if (outcome === 'copied') {
+      $('#shareStatus').textContent = 'Länken har kopierats';
+      statusTimer = setTimeout(clearShareStatus, 3000);
+    } else if (outcome === 'manual') {
+      const field = $('#shareLink');
+      field.hidden = false;
+      field.value = url;
+      field.select();
+      $('#shareStatus').textContent = 'Kopiera länken här';
+    }
+  };
+}
+
+function restoreSearch(link, historyMode) {
+  observations?.cancel();
+  stopSearch();
+  choose(link?.mode || (historyMode === 'letters' ? 'letters' : 'clue'), false);
+  results[mode] = null;
+  if (mode === 'letters') {
+    if (link) pattern.set(link.value);
+    else pattern.resize(defaultLength, true);
+    updateLengths();
+  } else {
+    query.value = link?.value || '';
+    $('#clear').hidden = !query.value;
+    fitClue();
+  }
+  render();
+  if (link) runSearch(historyMode ? 'history' : link.source);
+}
+
 function render(animate = false) {
+  if (share) clearShareStatus();
   const result = results[mode];
   const letters = mode === 'letters';
   notice.textContent = result?.warning || '';
@@ -482,19 +549,21 @@ function showPause(target) {
 }
 
 async function runSearch(source, offset = 0) {
-  if (offset) observations?.commit();
+  if (offset) confirmResult();
   else observations?.cancel();
   if (Date.now() < retryAt) {
     showPause(offset ? $('#pageError') : notice);
     return;
   }
   stopSearch();
+  const fromLink = source === 'deeplink' || source === 'shared_link';
   const request = new AbortController();
   pending = request;
   const letters = mode === 'letters';
   if (!letters) request.key = normalizeClue(query.value);
   const cells = letters ? pattern.values() : [];
   const previous = results[mode];
+  const hash = searchHash(mode, letters ? cells : query.value);
   const context = {
     search_mode: mode,
     search_source: source,
@@ -503,10 +572,11 @@ async function runSearch(source, offset = 0) {
     is_example: source === 'example'
   };
   const measure = (event, props = {}) => {
-    if (source !== 'preview' || offset) track(event, { ...context, ...props });
+    if (source !== 'history' && (source !== 'preview' || offset)) track(event, { ...context, ...props });
   };
   if (!offset) {
-    measure('search_submitted');
+    if (fromLink) track('search_link_opened', context);
+    else measure('search_submitted');
     results[mode] = null;
     render();
     request.loading = setTimeout(() => {
@@ -520,15 +590,19 @@ async function runSearch(source, offset = 0) {
   $('#answers').setAttribute('aria-busy', 'true');
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
-  const eligible = !offset && permitted();
+  const eligible = !offset && source !== 'history' && permitted();
   const observe = (outcome, total, ms) => {
     if (!eligible) return;
-    observations?.complete({
+    const event = {
       kind: context.search_mode,
       term: outcome === 'ok' ? (letters ? cells.map(c => c || '?').join('') : request.key) : null,
-      method: request.explicit ? 'form' : source,
+      method: !fromLink && request.explicit ? 'form' : source,
       outcome, matches: total, elapsed_ms: ms
-    });
+    };
+    // A link can resolve before the optional statistics module has loaded.
+    if (fromLink && !observations) {
+      observationReady?.then(() => observations?.complete(event));
+    } else observations?.complete(event);
   };
   let timeout;
   try {
@@ -562,7 +636,11 @@ async function runSearch(source, offset = 0) {
       });
       if (pending !== request) return;
     }
-    results[mode] = { ...page, source, key: request.key };
+    results[mode] = { ...page, source, key: request.key, hash };
+    if (!offset) links.write(hash, mode, {
+      draft: source === 'preview' && !request.explicit,
+      restore: fromLink || source === 'history'
+    });
     $('#answers').classList.toggle('fresh', !offset);
     render();
     observe('ok', page.total, responseMs);
@@ -573,7 +651,7 @@ async function runSearch(source, offset = 0) {
       first?.focus({ preventScroll: true });
       first?.scrollIntoView({ block: 'nearest' });
     } else {
-      measure('search_results_viewed', stats);
+      if (!fromLink) measure('search_results_viewed', stats);
       if (source !== 'preview' || request.focusTotal) {
         const target = letters ? $('#total') : $('#groups .word, #groups .empty');
         target.focus({ preventScroll: true });
@@ -615,4 +693,6 @@ more.onclick = () => runSearch(results[mode].source, results[mode].words.length)
 initLengths();
 pattern.resize(defaultLength);
 updateLengths();
-render();
+const initialLink = links.onlinePage && readSearch(location.hash);
+if (initialLink) restoreSearch(initialLink, history.state?.mode);
+else render();

@@ -53,3 +53,13 @@ test('Tab and search attribution only use allowlisted categories', () => {
     }}).properties, {});
   }
 });
+
+test('Sharing allows only known sources and strips the search URL', () => {
+  for (const event of ['share_clicked','share_link_copied','search_link_opened']) {
+    for (const search_source of ['deeplink','shared_link']) {
+      const properties = { search_mode: 'letters', search_source };
+      const extra = { $current_url: 'https://kryssklart.se/#b=b_k', $referrer: 'private', term: 'B?K' };
+      assert.deepEqual(filterEvent({event, properties: {...properties,...extra}}), {event, properties});
+    }
+  }
+});

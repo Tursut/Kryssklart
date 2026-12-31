@@ -81,3 +81,11 @@ After a crossword or Synlex import, follow the [counting guide](../database/READ
 ## Reporting a result
 
 [report.js](public/report.js) opens a native dialog below nonempty results. Confirming sends the selected result and the visible search text using the [report contract](../contracts/README.md). Never track the dialog or its contents. Before releasing this UI, complete the [database and owner job setup](../database/reports/README.md).
+
+## Search links
+
+[links.js](public/links.js) stores the active search in the URL fragment. For example, `#q=ljus+tid` opens **Ledtråd** and `#b=b_k` opens **Bokstäver** with the middle cell blank. An all-unknown pattern preserves the requested length. Opening a link fetches current results from the first page. The fragment stays out of the initial HTTP request but remains visible to recipients and can persist in browser history. The search and optional statistics requests still follow their existing privacy rules.
+
+Use **Dela** below any completed result, including zero matches. The share action uses the current host and path, removes unrelated query parameters and adds `&via=share` to the outgoing link. Treat links from unlisted builds as private. Native sharing falls back to copying and finally to a selectable URL. Cancelling native sharing leaves the clipboard unchanged. Standalone files do not share local paths.
+
+Typing updates one draft history entry. Enter, selecting an answer, pagination or a two-second pause confirms a preview. Back and Forward restore earlier searches. Link openings use [separate statistics](../database/analytics/README.md#search-link-upgrade-112). A new manual search resumes normal attribution.

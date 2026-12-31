@@ -70,7 +70,7 @@ The [database guide](database/README.md) covers import and verification. The web
 
 [Private Supabase statistics](database/analytics/README.md) include settled previews. This separate request can send normalized text or letter patterns. Daily term groups persist after individual events expire. [Explicit reports](database/reports/README.md) are a third, independent path.
 
-The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines eight events. The search funnel counts explicit searches, including answer clicks. Automatic previews stay outside the funnel. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
+The published site uses [Mixpanel EU](https://docs.mixpanel.com/docs/privacy/eu-residency). The [measurement plan](AGENTS.md#measurement-plan) defines eleven events. The search funnel counts explicit searches, including answer clicks. Automatic previews and [search link openings](web/README.md#search-links) stay outside the funnel. Mixpanel receives no words, patterns or answers. Each page load gets a fresh ID. The site honors Do Not Track and Global Privacy Control and currently displays no consent dialog.
 
 To estimate the percentage of non-example searches that show at least one result in Mixpanel Insights, use **total events** over the same period and filter both series by `is_example = false`.
 

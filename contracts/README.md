@@ -74,3 +74,5 @@ For `clue`, send the displayed normalized lookup key as plain text, e.g. `gås r
 ```
 
 The example is synthetic. A successful empty page uses zero. Errors, timeouts and throttling use null for both term and matches. UUIDs are unique per delivery, with no cross-search identifier. The RPC is outside the monitored search prefix. Never add terms or event IDs to Mixpanel. Older clients continue to search without reporting. See the [retention and access guide](../database/analytics/README.md).
+
+For #112 the same payload accepts `method: "deeplink"` or `method: "shared_link"` for first-page searches restored from untagged and Dela-generated URLs respectively. The letter pattern in `#b=b_k` maps to the existing `B?K` term. Apply the [statistics upgrade](../database/analytics/README.md#search-link-upgrade-112) before the new client. Existing methods and lookup RPCs remain compatible.
