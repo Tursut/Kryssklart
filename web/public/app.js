@@ -354,25 +354,38 @@ $('#reset').onclick = (event) => {
   else query.focus();
 };
 
-const singleWords = ['SNABB', 'GLAD', 'VACKER', 'KLOK', 'LUGN', 'VILA'];
-const phraseExamples = ['MYCKET FIN', 'VISA VÄGEN', 'KLARA AV', 'GÅ VIDARE',
-  'BEGE SIG', 'NÅ MÅLET', 'PÅ MOMANGEN'];
+const placeholderExamples = ['går utan ben', 'kan vara sur', 'har tänder', 'kan man slå', 'kan vara blå'];
+const singleWords = ['PIPPI', 'SKUM', 'BÄR', 'VIND'];
+const phraseExamples = ['HAR BLAD', 'SLÅ DANK', 'PRATA STRUNT', 'GÅR PÅ VATTEN', 'SLÅ TILL'];
 const letterExamples = ['B?K', '?ÅT', 'ÄP?LE', 'S?L', '?OK', 'M?T', '?ÖK', 'B?T',
   'D?G', '?US', 'B?L', 'L?S', '?ST', 'R?S', 'T?K'];
+
+function draw(pool, count, previous) {
+  const available = pool.filter((word) => !previous.includes(word));
+  return Array.from({ length: count }, () => {
+    const index = Math.floor(Math.random() * available.length);
+    return available.splice(index, 1)[0];
+  });
+}
+
+let clueButtons = [];
+let placeholder;
+function shuffleClues() {
+  [placeholder] = draw(placeholderExamples, 1, [placeholder]);
+  query.placeholder = 'T.ex. ' + placeholder;
+  clueButtons = [...draw(singleWords, 1, clueButtons), ...draw(phraseExamples, 2, clueButtons)];
+}
+shuffleClues();
 
 function examples(shuffle = false) {
   const letters = mode === 'letters';
   const samples = $('#intro .samples');
-  const current = [...samples.children].map((item) => item.textContent);
-  function draw(pool, count) {
-    if (!shuffle) return pool.slice(0, count);
-    const available = pool.filter((word) => !current.includes(word));
-    return Array.from({ length: count }, () => {
-      const index = Math.floor(Math.random() * available.length);
-      return available.splice(index, 1)[0];
-    });
+  if (shuffle && !letters) shuffleClues();
+  let choices = clueButtons;
+  if (letters) {
+    const current = [...samples.children].map((item) => item.textContent);
+    choices = shuffle ? draw(letterExamples, 3, current) : letterExamples.slice(0, 3);
   }
-  const choices = letters ? draw(letterExamples, 3) : [...draw(singleWords, 1), ...draw(phraseExamples, 2)];
   $('#intro p').textContent = letters ? 'Prova ett mönster' : 'Prova en ledtråd';
   samples.replaceChildren();
   for (const value of choices) {

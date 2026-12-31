@@ -212,11 +212,22 @@ async function check(width, offline) {
     };
     assert.equal(await page.locator(".panel").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(220, 242, 255)");
     assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
-    assert.equal(await query.getAttribute('placeholder'), 'T.ex. mycket fin');
-    assert.deepEqual(await page.locator('.samples button').allTextContents(),
-      ['SNABB', 'MYCKET FIN', 'VISA VÄGEN']);
+    const samples = page.locator('#intro .samples button');
+    const checkClues = async () => {
+      const placeholder = await query.getAttribute('placeholder');
+      const buttons = await samples.allTextContents();
+      assert.match(placeholder, /^T\.ex\. (går utan ben|kan vara sur|har tänder|kan man slå|kan vara blå)$/);
+      assert.equal(buttons.length, 3);
+      assert.match(buttons[0], /^(PIPPI|SKUM|BÄR|VIND)$/);
+      for (const phrase of buttons.slice(1)) {
+        assert.match(phrase, /^(HAR BLAD|SLÅ DANK|PRATA STRUNT|GÅR PÅ VATTEN|SLÅ TILL)$/);
+      }
+      assert.equal(new Set([placeholder.slice(6).toUpperCase(), ...buttons]).size, 4);
+      assert.equal(await query.inputValue(), '');
+      assert.equal(lookups, 0);
+      return { placeholder, buttons };
+    };
     const checkShuffle = async (phraseCount) => {
-      const samples = page.locator('.samples button');
       const before = await samples.allTextContents();
       await page.locator('#shuffle').press('Enter');
       const after = await samples.allTextContents();
@@ -226,10 +237,14 @@ async function check(width, offline) {
       assert.equal(await page.evaluate(() => document.activeElement.id), 'shuffle');
       assert.equal(await page.isHidden('#answers'), true);
     };
+    const initial = await checkClues();
     await checkShuffle(2);
+    const shuffled = await checkClues();
+    assert.notEqual(shuffled.placeholder, initial.placeholder);
     await page.locator('#t0').press('ArrowRight');
     assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.id), 't1');
+    assert.deepEqual(await samples.allTextContents(), ['B?K', '?ÅT', 'ÄP?LE']);
     await checkShuffle(0);
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -238,6 +253,7 @@ async function check(width, offline) {
       document.querySelector('#t0').click();
       return document.querySelector('.sun').getAnimations().some(a => a.animationName === 'peek');
     }));
+    assert.deepEqual(await checkClues(), shuffled);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const checkFooter = async () => {
       const footer = await page.locator('footer').boundingBox();
