@@ -23,12 +23,15 @@ test('Automatiska och okända händelser släpps inte igenom', () => {
 });
 
 test('Bara den publicerade webbplatsen mäts och webbläsarens integritetssignaler respekteras', () => {
-  const page = new URL('https://tursut.github.io/Kryssklart/');
+  const page = new URL('https://kryssklart.se/');
   assert.equal(shouldMeasure(page, {}), true);
   assert.equal(shouldMeasure(page, {globalPrivacyControl:true}), false);
   assert.equal(shouldMeasure(page, {doNotTrack:'1'}), false);
   assert.equal(shouldMeasure(new URL('http://127.0.0.1:3000/Kryssklart/'), {}), false);
   assert.equal(shouldMeasure(new URL('https://tursut.github.io/'), {}), false);
+  for (const url of ['https://example.pages.dev/', 'https://kryssklart.se/unlisted/', 'https://example.user.workers.dev/', 'https://tursut.github.io/Kryssklart/']) {
+    assert.equal(shouldMeasure(new URL(url), {}), false);
+  }
 });
 
 test('Alla manuella händelser och deras talvärden bevaras', () => {

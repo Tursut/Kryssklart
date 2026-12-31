@@ -9,3 +9,4 @@ __pycache__/
 /ingestion/words/reciprocal.txt
 /pages-build/
 /.wrangler/
+/dist/

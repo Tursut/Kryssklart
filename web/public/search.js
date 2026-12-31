@@ -1,6 +1,6 @@
 import { match } from './match.js';
 
-// Endast en publicerbar klientnyckel får användas på GitHub Pages.
+// Endast en publicerbar klientnyckel får användas i webbklienten.
 export const endpoint = 'https://rzsodspihzluwkgaiywb.supabase.co';
 const publishableKey = 'sb_publishable_dc96uq9kBsaY1gffwhaTOQ_crDke9xI';
 const pageSize = 12;

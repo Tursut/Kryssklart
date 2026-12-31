@@ -1,12 +1,26 @@
 # Release and rollback guide
 
-## What goes live?
+## Automatic releases from GitHub
 
-Cloudflare Pages Direct Upload serves the committed web/public tree under an unlisted path. There is no automatic upload on merge. Use a dedicated test project with production branch main and no custom domain. Its pages.dev hostname is public. Anyone with the full link can share it. The path and noindex headers are unsuitable for confidential content. Keep the link, logs, build folders and screenshots private.
+Use [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) in a new Pages project. The temporary workers.dev upload is independent. A Direct Upload project cannot be converted to Git integration. No Cloudflare token in GitHub or local release command is needed.
 
-GitHub Pages remains at its last release. The deploy command never pushes gh-pages. The existing public health check still monitors the old site. Review monitoring, host-specific analytics, Supabase settings, DNS and retirement of the old site separately before launch. Test searches and reports can reach real Supabase data.
+1. In Workers & Pages create a **Pages** application and choose **Connect to Git** or **Import an existing Git repository**. Use the personal GitHub account Tursut and limit the installation to Tursut/Kryssklart.
+2. Select production branch `main`, preset **None**, repository root (leave root directory blank), command `npm run build`, output directory `dist`. Set `NODE_VERSION=24`. Never use the repository root or web/public as the output directory.
+3. Before the first deployment set the **Production** secret `KRYSSKLART_PREVIEW_PATH` to the 43-character directory name from the temporary ZIP, without slashes. Leave `KRYSSKLART_SITE` unset. Do not copy secrets to Preview environments. In branch controls enable automatic production deployments and disable preview branch builds. Here Production means the main branch, including while it serves an unlisted test.
+4. Save and deploy. Open the assigned pages.dev hostname followed by the secret path and a trailing slash. Check that / and /app.js give 404 and the unlisted page has noindex and no-referrer. Verify both search modes and check the commit under Deployments. Anyone with the full link can open it. Keep logs, URLs, build folders and screenshots private. Test queries and reports can reach real Supabase data.
 
-## Before releasing the website
+The required GitHub check protects main before merge. Pages builds independently on a push to main. It checks the Cloudflare branch and commit, runs the Node suite and assembles a fresh dist from committed web/public blobs. Failed builds leave the prior deployment in place. Check Cloudflare deployment status separately from Actions. Do not rely on an Actions email for Pages failures.
+
+## Launch at kryssklart.se (separate owner decision)
+
+- Add the domain to the same Cloudflare account on the Free plan. Review existing DNS including mail, TXT records and DNSSEC with the registrar before changing nameservers. Use the two nameservers assigned by Cloudflare and wait for **Active**. Review the [apex domain requirements](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+- In the Pages project select **Custom domains** → **Set up a custom domain** → `kryssklart.se`. Check for conflicting records and Worker routes first. Wait for active TLS. While still unlisted, verify the private path works on the new host and the root returns 404.
+- **Only at launch**, remove `KRYSSKLART_PREVIEW_PATH` in Production and set `KRYSSKLART_SITE=kryssklart.se`. Trigger a fresh deployment of current main. Missing or conflicting settings stop the build. The public build serves the app at / with a canonical URL. It is also reachable on pages.dev. Configure a hostname redirect if desired.
+- Verify HTTPS, both searches, privacy controls, error reporting and expected analytics at the apex. The new client allows search observations and Mixpanel only at https://kryssklart.se/ with privacy checks. Update the legacy health probe and review retirement of the temporary Worker and GitHub Pages. Old deployments may retain previous links.
+
+GitHub Pages remains at its last release. The deploy command never pushes gh-pages. The existing public health check still monitors the old site.
+
+## Manual fallback for a separate unlisted Direct Upload project
 
 Use Node 24 and run `npm ci --ignore-scripts`. Create an ignored .env.cloudflare file at the repository root with these values:
 
@@ -18,7 +32,7 @@ CLOUDFLARE_PAGES_PROJECT=<dedicated Direct Upload project name>
 
 Reuse the 43-character directory name in the original test package without slashes. For a new link generate once with `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`. Save it privately for subsequent deployments. Rotating the path does not revoke previous deployment URLs. Remove obsolete deployments separately if required.
 
-## Publish and verify
+### Publish and verify
 
 - Dashboard upload requires only the path setting. From reviewed main run `npm test` and `npm run build:pages`. Select Workers & Pages → Create application → Pages → Direct Upload. Upload the printed upload-* folder containing 404.html, _headers and the private directory. Selecting only the inner directory exposes the app at the root. Never upload the repository or the entire pages-build directory.
 - For CLI deployment run `npx wrangler login` and `npx wrangler whoami`. Verify the personal account. If the project does not exist yet, run `npx wrangler pages project create PROJECT_NAME --production-branch main` with the intended account selected. The .env.cloudflare settings are loaded by the npm scripts only.
@@ -27,7 +41,7 @@ Reuse the 43-character directory name in the original test package without slash
 
 ## Roll back the website
 
-In Cloudflare Pages → Deployments choose a verified previous production deployment with the same privacy controls and select Rollback. Verify both root and private path again. Revert the source change through review before the next release. Never restore a historic build containing dictionary data.
+Pause automatic deployments before rollback and restore the intended Production variables for the next build. In Cloudflare Pages → Deployments choose a verified previous production deployment with the same privacy controls and select Rollback. Verify both root and private path again. Revert the source change through review before the next release. Never restore a historic build containing dictionary data.
 
 ## Supabase
 

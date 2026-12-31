@@ -1,3 +1,8 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildPages, cloudflareTarget } from '../pages.mjs';
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publish } from '../release.mjs';
@@ -34,7 +39,6 @@ test('Pages receives only the tested public tree', () => {
   assert.ok(calls.indexOf('test') < calls.indexOf('fetch origin main'));
 });
 
-
 test('An unexpected origin or dirty checkout stops the release before tests', () => {
   for (const [command, value] of [
     ['remote get-url --all origin', 'other'],
@@ -69,26 +73,47 @@ test('Local changes during testing prevent publication', () => {
   }
 });
 
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { buildPages } from '../pages.mjs';
-
 test('Direct Upload hides the app and preserves nested binary assets', t => {
   const root = mkdtempSync(join(tmpdir(), 'pages-test-'));
   t.after(() => rmSync(root, {recursive:true, force:true}));
   const key = 'x'.repeat(43);
   for (const invalid of [undefined, '', '../', 'a/'.repeat(21)+'b']) {
-    assert.throws(() => buildPages(root, invalid), /PREVIEW_PATH/);
+    assert.throws(() => buildPages(root, {key: invalid}), /PREVIEW_PATH/);
   }
   assert.deepEqual(readdirSync(root), []);
   const bytes = Buffer.from([255,0,10]);
-  buildPages(root, key, '100644 blob a\tindex.html\n100644 blob b\tvendor/font.woff2',
+  buildPages(root, {key}, '100644 blob a\tindex.html\n100644 blob b\tvendor/font.woff2',
     hash => hash === 'a' ? Buffer.from('<head>') : bytes);
   assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers',key]);
   for (const file of ['404.html','_headers']) assert.ok(!readFileSync(join(root,file),'utf8').includes(key));
-  assert.match(readFileSync(join(root,'_headers'),'utf8'), /noindex.*\n.*no-referrer/);
+  assert.match(readFileSync(join(root,'_headers'),'utf8'), /no-referrer[\s\S]*noindex/);
   assert.match(readFileSync(join(root,key,'index.html'),'utf8'), /noindex/);
   assert.deepEqual(readFileSync(join(root,key,'vendor/font.woff2')), bytes);
-  assert.throws(() => buildPages(root, key, '120000 blob b\tlink'), /Unexpected/);
+  assert.throws(() => buildPages(root, {key}, '120000 blob b\tlink'), /Unexpected/);
+});
+
+test('Automatic builds require the designated main revision and an unambiguous mode', () => {
+  const main = {CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_COMMIT_SHA:'abc'};
+  const key = 'z'.repeat(43);
+  const privateBuild = {...main, KRYSSKLART_PREVIEW_PATH: key};
+  assert.deepEqual(cloudflareTarget(privateBuild, 'abc'), {publicSite:false, key});
+  for (const env of [
+    main, {...main, KRYSSKLART_SITE:'typo'}, {...privateBuild, KRYSSKLART_SITE:'kryssklart.se'},
+    {...privateBuild, CF_PAGES_BRANCH:'test'}, {...privateBuild, CF_PAGES:'0'},
+    {...main, KRYSSKLART_SITE:'kryssklart.se', CF_PAGES_BRANCH:'pr-12'}
+  ]) assert.throws(() => cloudflareTarget(env, 'abc'));
+  assert.throws(() => cloudflareTarget(privateBuild, 'stale'));
+});
+
+test('The explicit launch build serves the website at the domain root', t => {
+  const root = mkdtempSync(join(tmpdir(), 'public-test-'));
+  t.after(() => rmSync(root, {recursive:true, force:true}));
+  const target = cloudflareTarget({
+    CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_COMMIT_SHA:'abc', KRYSSKLART_SITE:'kryssklart.se'
+  }, 'abc');
+  buildPages(root, target, '100644 blob a\tindex.html\n100644 blob b\t.nojekyll', () => Buffer.from('<head>'));
+  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers','index.html']);
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('https://kryssklart.se/'));
+  assert.doesNotMatch(html + readFileSync(join(root, '_headers'), 'utf8'), /noindex/);
 });

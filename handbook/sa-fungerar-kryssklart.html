@@ -18,8 +18,8 @@
 </header></div>
 <main>
 <section id="karta"><span class="tag">01 / Översikt</span><h2>Vem gör vad?</h2>
-<p>När du öppnar Kryssklart hämtar din mobil sidan från Cloudflare Pages (test) eller GitHub Pages (tidigare version). När du söker ställer mobilen en fråga direkt till Supabase. Där finns både ordlistorna och reglerna för vilka svar som får visas.</p>
-<div class="flow"><div><b>Cloudflare Pages (test) eller GitHub Pages (tidigare version)</b>Skickar sidans utseende, knappar och kod till mobilen.</div><i aria-hidden="true">→</i><div><b>Din webbläsare</b>Tolkar det du skriver, frågar efter svar och visar dem i grupper.</div><i aria-hidden="true">⇄</i><div><b>Supabase</b>Kontrollerar frågan, söker i databasen och skickar tillbaka en sida med svar.</div></div>
+<p>När du öppnar Kryssklart hämtar din mobil sidan från Cloudflare eller den äldre GitHub Pages-sidan. När du söker ställer mobilen en fråga direkt till Supabase. Där finns både ordlistorna och reglerna för vilka svar som får visas.</p>
+<div class="flow"><div><b>Webbhotellet</b>Skickar sidans utseende, knappar och kod till mobilen.</div><i aria-hidden="true">→</i><div><b>Din webbläsare</b>Tolkar det du skriver, frågar efter svar och visar dem i grupper.</div><i aria-hidden="true">⇄</i><div><b>Supabase</b>Kontrollerar frågan, söker i databasen och skickar tillbaka en sida med svar.</div></div>
 <p><strong>Vad händer om nätet försvinner?</strong> En redan öppen sida kan fortfarande visa sökfälten. Ett nytt uppslag behöver en anslutning. Även den nedladdningsbara appen hämtar svar över nätet. Den här guiden går däremot att läsa helt utan nät.</p>
 <details><summary>Hur kan sidan söka utan att besökaren får hela ordlistan?</summary><p>En besökare får anropa ett fåtal namngivna funktioner. En sådan funktion kallas RPC och fungerar ungefär som ett förberett formulär. Den kontrollerar vad som fyllts i och lämnar ut ett begränsat resultat. Någon kan efterlikna webbläsaren. Därför ligger regler för antal anrop och sidstorlek i databasen.</p></details>
 </section>
@@ -74,7 +74,16 @@
 <dt>Jag vill förstå varför ett ord visas först</dt><dd>Följ <code>web/public/search.js</code> till <code>database/search/api.sql</code>. För korta ord fortsätter du till <code>database/03-sok.sql</code>.</dd>
 <dt>Jag vill lägga till bättre underlag</dt><dd><code>ingestion/</code> förbereder ord, fakta och fraser. Källor och rättigheter finns i <code>handbook/data-sources.md</code>. Kontrollera alltid vilken användning som är tillåten.</dd>
 <dt>Jag vill analysera sökningar</dt><dd><code>database/analytics/README.md</code> har en färdig fråga för dagsstatistik. <code>web/public/observations.js</code> bestämmer när ett förslag blir en mätning.</dd>
-<dt>Jag vill se vad som faktiskt ligger ute</dt><dd><code>main</code> är den samlade koden. När du kör <code>npm run deploy</code> laddas webbplatsen från <code>web/public/</code> upp till Cloudflare Pages under en hemlig sökväg. Alla med länken kan öppna den. Den äldre sidan på GitHub Pages ligger kvar tills vi stänger den separat. Databasen uppdateras separat. En godkänd kodändring kan därför vänta på publicering.</dd></dl>
+<dt>Jag vill se vad som faktiskt ligger ute</dt><dd>Öppna projektet i Cloudflare Pages under Deployments. Jämför den senaste lyckade versionen med <code>main</code> i GitHub. Databasen uppdateras separat.</dd></dl>
+<h2>Från kodändring till kryssklart.se</h2>
+<p>När GitHub och Cloudflare Pages är ihopkopplade bygger Cloudflare webbplatsen varje gång en ändring kommer in på <code>main</code>. Om bygget misslyckas ligger den tidigare versionen kvar. Den tillfälliga Workern och den äldre GitHub Pages-sidan uppdateras separat.</p>
+<ol>
+<li><b>Koppla en gång.</b> Skapa ett Pages-projekt i Cloudflare. Välj GitHub och ge Cloudflare åtkomst enbart till Tursut/Kryssklart via ditt privata konto. Välj <code>main</code>, ramverk None, byggkommandot <code>npm run build</code> och mappen <code>dist</code>. Lämna rotmappen tom. Sätt <code>NODE_VERSION</code> till <code>24</code> och stäng av förhandsbyggen för andra grenar.</li>
+<li><b>Testa med hemlig länk.</b> Före första bygget lägger du in <code>KRYSSKLART_PREVIEW_PATH</code> som hemlighet under Production. Värdet är det långa mappnamnet i zip-filen, utan snedstreck. Öppna den nya adressen på pages.dev följd av ett snedstreck, mappnamnet och ett avslutande snedstreck. Alla med länken kan se sidan.</li>
+<li><b>Koppla domänen.</b> Lägg till kryssklart.se i samma Cloudflare-konto. Kontrollera DNS-poster, e-post och DNSSEC innan du byter namnservrar hos domänleverantören. När domänen är aktiv i Cloudflare lägger du till den under Custom domains i Pages. Kontrollera att den hemliga länken fungerar även där.</li>
+<li><b>Först när det är dags att lansera</b> tar du bort <code>KRYSSKLART_PREVIEW_PATH</code> och sätter <code>KRYSSKLART_SITE</code> till <code>kryssklart.se</code> under Production. Starta ett nytt bygge av senaste <code>main</code>. Därefter finns sidan direkt på https://kryssklart.se/ och även på projektets pages.dev-adress.</li>
+</ol>
+
 <p>Fördjupning på GitHub finns i <a href="https://github.com/Tursut/Kryssklart/blob/main/handbook/database-map.md">databaskartan</a> och <a href="https://github.com/Tursut/Kryssklart/blob/main/handbook/first-change.md">guiden till en första ändring</a>. Länkarna kräver internet.</p>
 </section></main>
 <footer><a href="#start">↑ Till början</a> · Kryssklart · Den här filen innehåller inga uppgifter från besökare och gör inga automatiska nätanrop.</footer>
