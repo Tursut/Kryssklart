@@ -120,6 +120,11 @@ test('Only public builds advertise the homepage and its sharing image', t => {
     const image = readFileSync(join(root, 'kryssklart.png'));
     assert.equal(image.readUInt32BE(16), 1200);
     assert.equal(image.readUInt32BE(20), 630);
+    const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
+    assert.deepEqual(robots.trimEnd().split('\n'), [
+      'User-agent: GPTBot', 'User-agent: CCBot', 'Disallow: /', '',
+      'User-agent: *', 'Allow: /', '', `Sitemap: ${homepage}sitemap.xml`
+    ]);
     const xml = readFileSync(join(root, 'sitemap.xml'), 'utf8');
     assert.match(xml, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
     assert.deepEqual(xml.match(/<loc>.*?<\/loc>/g), [`<loc>${homepage}</loc>`]);
@@ -146,7 +151,7 @@ test('The explicit launch build serves the website at the domain root', t => {
     CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_COMMIT_SHA:'abc', KRYSSKLART_SITE:'kryssklart.se'
   }, 'abc');
   buildPages(root, target, '100644 blob a\tindex.html\n100644 blob b\t.nojekyll', () => Buffer.from('<head>'));
-  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers','index.html','sitemap.xml']);
+  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers','index.html','robots.txt','sitemap.xml']);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('https://kryssklart.se/'));
   assert.doesNotMatch(html + readFileSync(join(root, '_headers'), 'utf8'), /noindex/);

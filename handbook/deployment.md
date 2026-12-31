@@ -35,16 +35,33 @@ The required GitHub check protects main before merge. Pages builds independently
 
 ## Search visibility at launch
 
-**While unlisted**, keep the root and `/sitemap.xml` at 404. Verify `noindex` in the HTML and the X-Robots-Tag header. Do not submit a test URL to search engines or link preview tools. An unlisted link is accessible to anyone who has it. The former GitHub Pages address returned 404 during preparation of #54. Leave the test build without a canonical link and keep any working public address unchanged until launch.
+**While unlisted**, keep the root, `/robots.txt` and `/sitemap.xml` at 404. Verify `noindex` in the HTML and the X-Robots-Tag header. Do not submit a test URL to search engines or link preview tools. An unlisted link is accessible to anyone who has it. The former GitHub Pages address returned 404 during preparation of #54. Leave the test build without a canonical link and keep any working public address unchanged until launch.
 
 **After the owner approves launch**, use the public build settings above and check the following.
 
 1. Confirm the certificate is valid and `https://kryssklart.se/` returns 200. Verify HTTP and any configured alternatives such as `www` redirect permanently to the HTTPS address. Check the public pages.dev alias. Redirect duplicate homepages where possible. Test old links including `https://tursut.github.io/Kryssklart/`. A redirect from GitHub Pages requires control of that host. If unavailable, update incoming links you control, including the repository README. Never redirect private paths or forward search terms.
 2. View the initial HTML with JavaScript off. Check the title, description, Swedish instructions, stylesheet and logo. The page and response headers must allow indexing. The canonical link and `og:url` must point to the same clean homepage even with a query string. Check that the absolute sharing image URL serves a PNG. Re-enable JavaScript and try both search modes.
-3. Check `/robots.txt` at the domain root with [#55](https://github.com/Tursut/Kryssklart/issues/55). Search crawlers should be able to fetch the page and rendering assets. Verify `/sitemap.xml` returns XML with just the canonical homepage. Never list results, query strings, data files or test paths.
+3. Check the [crawler rules](#crawler-rules) at the domain root. Verify `/sitemap.xml` returns XML with just the canonical homepage. Never list results, query strings, data files or test paths.
 4. In [Google Search Console](https://search.google.com/search-console/about), verify the domain property using the DNS TXT record Google supplies. Submit the public sitemap, inspect the homepage and run the live URL test. Request indexing once it passes. Check the Google-selected canonical after indexing. Monitor impressions and clicks for relevant Swedish queries. Indexing and the displayed snippet are up to the search engine.
 
 If reverting to unlisted mode, follow [rollback](#roll-back-the-website), recheck the 404 and noindex protections and review cached results and old deployments separately. Removing a sitemap does not remove a page from search.
+
+## Crawler rules
+
+[Pages](../web/pages.mjs) generates `/robots.txt` only for the public build. The unlisted build omits the file and keeps both `noindex` directives readable. Never list a private path in crawler rules. The local source server and standalone file do not generate the policy.
+
+- The wildcard allows search, links, citations, user visits and rendering resources. This includes Googlebot, bingbot and OAI-SearchBot. [OpenAI](https://developers.openai.com/api/docs/bots) distinguishes ChatGPT search from GPTBot training and user-triggered ChatGPT-User visits, which may ignore robots.txt.
+- A separate group asks GPTBot and [Common Crawl](https://commoncrawl.org/ccbot) to skip this site. Their specific rules take precedence over the wildcard. Keep JavaScript, CSS, fonts and images accessible to search engines. See [Google's matching rules](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec).
+- There are no dedicated dictionary downloads or result paths to exclude. Neither build bundles the word list or `synlex.js`. The Synlex license is public. Search fragments never reach Pages. Both searches request pages of up to 12 answers from Supabase on a different host.
+- [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html) applies at the root of each scheme, host and port. The old GitHub Pages project could only use `https://tursut.github.io/robots.txt`, with any restrictions scoped to `/Kryssklart/`. A project subdirectory file has no effect. Do not change rules for sibling projects. Check pages.dev separately if it still serves content.
+
+Rules are voluntary. They cannot stop copying, govern GitHub or control Supabase. Keep [server quotas and pagination](../database/search/README.md#search-limits-upgrade-63), verify throttling separately and review any new public exports, licenses and offline behavior before changing data distribution.
+
+### Check the delivered policy
+
+1. Run `npm test` to check both build modes. For a locally generated public build, run `python3 web/checks/robots.py < dist/robots.txt` from the repository root, substituting the actual build directory. This uses synthetic URLs and makes no requests.
+2. Only after launch, run `curl -fsS -D - -o /tmp/kryssklart-robots.txt https://kryssklart.se/robots.txt`. Verify HTTP 200 without redirects or challenges and a UTF-8 `text/plain` body. Run `python3 web/checks/robots.py < /tmp/kryssklart-robots.txt` and compare the file with the built version.
+3. Check [Cloudflare managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) and bot access settings if the delivered rules differ or search crawlers cannot fetch assets. Cloudflare can prepend rules or block requests independently. Verify actual rendering in Search Console. If necessary restore the previous policy in the same deployment mode and allow for crawler caches.
 
 ## Retire the old hosts
 
