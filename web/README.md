@@ -69,11 +69,13 @@ gestures or restart the interval. Keep the short peek on manual tab changes and 
 overlapping movements. A background tab or reduced motion stops the timer and clears
 the current animation. Start a fresh interval on return.
 
-Shuffling draws three new examples from a local pool without submitting a query.
-Selecting one uses the existing example search path. Keep the first three examples
-stable for each tab and verify that new suggestions work with the Supabase search.
-Show one single word and two phrases in clue mode. Choose clues with at least
-three answers and check that each answer leads to further results.
+On each page load, draw a placeholder, one single-word button and two phrase
+buttons from separate local pools. Keep the draw across tab changes and resets.
+**Nya exempel** replaces all four clues without repeating the current choices.
+The letters tab still starts with three fixed patterns and shuffles independently.
+Only selecting a button starts an example search. Verify new examples with the
+Supabase search. Choose buttons with at least three answers and check that each
+answer leads to further results.
 Respect reduced motion and keep automatic previews still.
 
 ### Sun Easter egg

@@ -78,7 +78,7 @@ export async function checkStatistics(browser) {
     assert.equal(props[7].search_mode, 'letters');
     assert.equal(props[7].known_letter_count, 5);
     assert.equal(props[8].error_type, 'request_failed');
-    assert.doesNotMatch(JSON.stringify(props), /PRIVATE|SNABB|FORT|ZZZZZ|nyckel|current_url|referrer/);
+    assert.doesNotMatch(JSON.stringify(props), /PRIVATE|PIPPI|SKUM|BÄR|VIND|FORT|ZZZZZ|nyckel|current_url|referrer/);
     assert.equal(new Set(props.map((p) => p.distinct_id)).size, 1);
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(events.at(-1).event, 'page_viewed');

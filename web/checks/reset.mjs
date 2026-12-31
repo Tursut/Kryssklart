@@ -31,6 +31,8 @@ export async function checkReset(browser, options) {
 
   try {
     await page.goto(base);
+    const initialExamples = await page.locator('#intro .samples button').allTextContents();
+    const initialPlaceholder = await page.getAttribute('#query', 'placeholder');
     const reset = page.locator('#reset');
     const home = page.getByRole('link', { name: 'Kryssklart – till startsidan' });
     const cells = page.locator('#pattern input');
@@ -114,8 +116,8 @@ export async function checkReset(browser, options) {
       else await home.click();
       await checkEmpty(page.locator('#t0'));
       assert.equal(await page.evaluate(() => window.scrollY), 0);
-      assert.deepEqual(await page.locator('#intro .samples button').allTextContents(),
-        ['SNABB', 'MYCKET FIN', 'VISA VÄGEN']);
+      assert.deepEqual(await page.locator('#intro .samples button').allTextContents(), initialExamples);
+      assert.equal(await page.getAttribute('#query', 'placeholder'), initialPlaceholder);
       await page.goBack();
       await page.locator('.word').waitFor();
       assert.equal(page.url(), previous);
