@@ -4,7 +4,8 @@ import { mixpanelConfig } from '../public/site-config.js';
 
 export async function checkObservations(browser) {
   const page = await browser.newPage({serviceWorkers:'block', viewport:{width:360,height:800}});
-  const base = mixpanelConfig.origin + mixpanelConfig.path;
+  const production = mixpanelConfig.origin + mixpanelConfig.path;
+  let base;
   const sent = [], errors = [];
   let block = false;
   page.setDefaultTimeout(8000);
@@ -34,6 +35,16 @@ export async function checkObservations(browser) {
   const first = page.locator('#groups .word').first();
   const notice = page.locator('#automaticSearchNotice');
   try {
+    for (base of ['https://test.pages.dev/unlisted/', production + 'unlisted/']) {
+      await page.goto(base, {waitUntil:'networkidle'});
+      await input.fill('Test');
+      await input.press('Enter');
+      await first.waitFor();
+      await page.waitForLoadState('networkidle');
+      assert.equal(await notice.isVisible(),false);
+      assert.equal(sent.length,0);
+    }
+    base = production;
     await page.goto(base, {waitUntil:'networkidle'});
     assert.equal(await notice.isVisible(),true);
     assert.equal(await page.locator('#shareSearches, #privacyContact').count(),0);

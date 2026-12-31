@@ -42,7 +42,7 @@ const options = {
 };
 
 export function shouldMeasure(url, browser) {
-  return url.origin === config.origin && url.pathname.startsWith(config.path)
+  return url.origin === config.origin && url.pathname === config.path
     && !browser.globalPrivacyControl && !['1', 'yes'].includes(browser.doNotTrack);
 }
 
