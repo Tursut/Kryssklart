@@ -37,8 +37,8 @@ export async function checkDiscovery(browser) {
       assert.match(await page.locator('h1').innerText(), /Kryssklart/);
       const help = page.locator('.search-help');
       assert.deepEqual(await help.locator('h2').allTextContents(),
-        ['Korsordshjälp efter antal bokstäver', 'Hitta svar på korsordsledtrådar']);
-      assert.match(await help.innerText(), /Bokstäver.*BOK.*Ledtråd.*fras.*grupperade efter längd/s);
+        ['Hitta svar på korsordsledtrådar', 'Korsordshjälp efter antal bokstäver']);
+      assert.match(await help.innerText(), /Ledtråd.*fras.*grupperade efter längd.*Bokstäver.*BOK/s);
       assert.equal(await help.locator('button:visible').count(), 0);
       assert.equal(await page.locator('script[type=module]').evaluate(el => el.src), base + 'app.js');
       assert.equal(await page.locator('link[rel=icon]').evaluate(el => el.href), base + 'mark.svg');
