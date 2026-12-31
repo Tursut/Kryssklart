@@ -1,3 +1,4 @@
+import { checkDiscovery } from './discovery.mjs';
 import { checkObservations } from './observations.mjs';
 import { checkStatistics } from './statistics.mjs';
 import { createHash } from 'node:crypto';
@@ -439,6 +440,7 @@ async function check(width, offline) {
 try {
   await checkStatistics(browser);
   await checkObservations(browser);
+  await checkDiscovery(browser);
   for (const width of [360, 1280]) {
     await check(width, false);
     await check(width, true);

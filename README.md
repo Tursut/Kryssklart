@@ -4,7 +4,7 @@
 
 Kryssklart helps people solve Swedish crosswords. Search **Ledtråd** for answers of any length or **Bokstäver** for words matching a pattern.
 
-[Open Kryssklart](https://tursut.github.io/Kryssklart/) · [Choose an issue](https://github.com/Tursut/Kryssklart/issues) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
+[Run Kryssklart locally](#quick-start) · [Choose an issue](https://github.com/Tursut/Kryssklart/issues) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 ## Quick start
 

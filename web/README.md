@@ -21,7 +21,7 @@ Run `npm start` from the repository root or use the [local quick start](../READM
 - Preserve Swedish characters, keyboard navigation and visible focus. Test ten cells on a narrow screen and check reduced motion.
 - Prefer the latest search over stale responses. Distinguish empty results from network errors.
 - Edit the dictionary sources and rebuild according to the [source register](../handbook/data-sources.md). Never hand-edit generated tables or the SDK bundle.
-- Use relative paths. Pages serves the site under `/Kryssklart/`. The offline build assembles files explicitly, so test new modules in that build too.
+- Use relative paths for app assets. Test the legacy `/Kryssklart/` path, an unlisted subdirectory and the public root. The offline build assembles files explicitly, so test new modules in that build too.
 
 Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` directs web contributors to this guide.
 
@@ -77,6 +77,12 @@ Accept a complete single word of 1–21 Swedish letters per answer. Reject inval
 ## Search introduction
 
 After a crossword or Synlex import, follow the [counting guide](../database/README.md#refresh-the-homepage-counts). The static tagline in [index.html](public/index.html) shows reviewed crossword clues and synonyms separately. Keep the digits together with `&nbsp;` and check wrapping on mobile.
+
+## Search and link previews
+
+Keep the Swedish title, meta description and explanations of both tabs in [the initial HTML](public/index.html). The logo is the main heading. Keep the compact count line above the search and the instructions in the footer. The [Pages build](pages.mjs) adds the canonical link, Open Graph tags, large card and single-page sitemap only in public mode. Keep `publicBase` an HTTPS root URL. If the domain changes, also review analytics restrictions and monitoring separately.
+
+To refresh the sharing image after a branding change, run `node web/sharing-card.mjs` after installing the [browser dependencies](../handbook/ci.md). Review and commit the 1200 × 630 PNG. The generator uses the existing logo, sun, clouds and DM Sans locally. The normal build needs no browser. Run `npm test` and `npm run test:browser` to verify both build modes and [read the page without JavaScript](checks/discovery.mjs). See the [launch checklist](../handbook/deployment.md#search-visibility-at-launch).
 
 ## Reporting a result
 

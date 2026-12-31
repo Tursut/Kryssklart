@@ -714,6 +714,9 @@ footer {
   gap: 20px 36px;
   padding-bottom: 24px;
 }
+.footer-intro p + p {
+  margin-top: 8px;
+}
 footer h2 {
   letter-spacing: normal;
   font-size: 17px;

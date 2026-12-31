@@ -7,13 +7,33 @@ export function checkPath(key) {
   }
 }
 
+// One public address for the launch gate, search engines and link previews.
+// Never derive it from a request, preview URL or search input.
+const publicBase = new URL('https://kryssklart.se/');
+
+function sharingTags() {
+  return `
+    <link rel="canonical" href="${publicBase.href}">
+    <meta property="og:url" content="${publicBase.href}">
+    <meta property="og:locale" content="sv_SE">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Kryssklart">
+    <meta property="og:title" content="Kryssklart – hjälp med svenska korsord">
+    <meta property="og:description" content="Sök på en ledtråd eller fyll i de bokstäver du redan har.">
+    <meta property="og:image" content="${new URL('kryssklart.png', publicBase).href}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Kryssklart – korsordshjälp med ledtrådar och kända bokstäver. En sol tittar fram över rutorna S, O och L.">
+    <meta name="twitter:card" content="summary_large_image">`;
+}
+
 // Native Git integration provides the selected branch and exact revision.
 export function cloudflareTarget(env, head) {
   if (env.CF_PAGES !== '1' || env.CF_PAGES_BRANCH !== 'main' ||
       !head || env.CF_PAGES_COMMIT_SHA !== head) {
     throw new Error('Expected the Cloudflare Pages main checkout');
   }
-  if (env.KRYSSKLART_SITE === 'kryssklart.se' && !env.KRYSSKLART_PREVIEW_PATH) {
+  if (env.KRYSSKLART_SITE === publicBase.hostname && !env.KRYSSKLART_PREVIEW_PATH) {
     return { publicSite: true };
   }
   if (env.KRYSSKLART_SITE) throw new Error('Invalid or conflicting site settings');
@@ -35,8 +55,15 @@ export function buildPages(root, target, tree, readBlob, revision) {
   ${live ? 'Cache-Control: no-cache' : 'Cache-Control: private, no-store\n  X-Robots-Tag: noindex, nofollow, noarchive'}
   X-Content-Type-Options: nosniff${revision ? '\n  X-Kryssklart-Revision: ' + revision : ''}
 `);
+  if (live) {
+    writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${publicBase.href}</loc></url>
+</urlset>
+`);
+  }
   const tags = live
-    ? '<link rel="canonical" href="https://kryssklart.se/">'
+    ? sharingTags()
     : '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">';
   for (const entry of tree.split('\n')) {
     const match = /^100644 blob ([a-f0-9]+)\t([a-zA-Z0-9._/-]+)$/.exec(entry);
@@ -44,12 +71,12 @@ export function buildPages(root, target, tree, readBlob, revision) {
       throw new Error('Unexpected public tree entry');
     }
     const [, hash, name] = match;
-    if (name === '.nojekyll') continue;
+    if (name === '.nojekyll' || (!live && name === 'kryssklart.png')) continue;
     const file = join(base, name);
     mkdirSync(dirname(file), {recursive: true});
     const bytes = readBlob(hash);
     writeFileSync(file, name === 'index.html'
-      ? bytes.toString().replace('<head>', '<head>' + tags)
+      ? bytes.toString().replace(/<head>(?:\s*<meta charset="utf-8" \/>)?/, start => start + tags)
       : bytes);
   }
 }

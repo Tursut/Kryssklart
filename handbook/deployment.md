@@ -18,6 +18,19 @@ The required GitHub check protects main before merge. Pages builds independently
 - **Only at launch**, remove `KRYSSKLART_PREVIEW_PATH` in Production and set `KRYSSKLART_SITE=kryssklart.se`. Trigger a fresh deployment of current main. Missing or conflicting settings stop the build. The public build serves the app at / with a canonical URL. It is also reachable on pages.dev. Configure a hostname redirect if desired.
 - Verify HTTPS, both searches, privacy controls, error reporting and expected analytics at the apex. The new client allows search observations and Mixpanel only at https://kryssklart.se/ with privacy checks. Update the [unlisted health probe](ci.md#availability-and-search-alerts) for a public root before launch. Old deployments may retain previous links.
 
+## Search visibility at launch
+
+**While unlisted**, keep the root and `/sitemap.xml` at 404. Verify `noindex` in the HTML and the X-Robots-Tag header. Do not submit a test URL to search engines or link preview tools. An unlisted link is accessible to anyone who has it. The former GitHub Pages address returned 404 during preparation of #54. Leave the test build without a canonical link and keep any working public address unchanged until launch.
+
+**After the owner approves launch**, use the public build settings above and check the following.
+
+1. Confirm the certificate is valid and `https://kryssklart.se/` returns 200. Verify HTTP and any configured alternatives such as `www` redirect permanently to the HTTPS address. Check the public pages.dev alias. Redirect duplicate homepages where possible. Test old links including `https://tursut.github.io/Kryssklart/`. A redirect from GitHub Pages requires control of that host. If unavailable, update incoming links you control, including the repository README. Never redirect private paths or forward search terms.
+2. View the initial HTML with JavaScript off. Check the title, description, Swedish instructions, stylesheet and logo. The page and response headers must allow indexing. The canonical link and `og:url` must point to the same clean homepage even with a query string. Check that the absolute sharing image URL serves a PNG. Re-enable JavaScript and try both search modes.
+3. Check `/robots.txt` at the domain root with [#55](https://github.com/Tursut/Kryssklart/issues/55). Search crawlers should be able to fetch the page and rendering assets. Verify `/sitemap.xml` returns XML with just the canonical homepage. Never list results, query strings, data files or test paths.
+4. In [Google Search Console](https://search.google.com/search-console/about), verify the domain property using the DNS TXT record Google supplies. Submit the public sitemap, inspect the homepage and run the live URL test. Request indexing once it passes. Check the Google-selected canonical after indexing. Monitor impressions and clicks for relevant Swedish queries. Indexing and the displayed snippet are up to the search engine.
+
+If reverting to unlisted mode, follow [rollback](#roll-back-the-website), recheck the 404 and noindex protections and review cached results and old deployments separately. Removing a sitemap does not remove a page from search.
+
 ## Retire the old hosts
 
 After the Cloudflare check on main succeeds, verify the live revision and unlisted protections. [Configure the GitHub health secret](ci.md#availability-and-search-alerts). Unpublish the old GitHub Pages site in repository Settings → Pages, preserving the protected gh-pages branch and history. Disable the temporary Worker's workers.dev route and preview URLs in its settings and check that the former address no longer serves the app. Do not remove the Git-connected Pages project. Retiring the old hosts does not launch the apex.
