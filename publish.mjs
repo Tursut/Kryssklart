@@ -12,9 +12,9 @@ const test = () => execFileSync(process.execPath, ['--test'], {cwd, stdio: 'inhe
 const unlisted = { key: process.env.KRYSSKLART_PREVIEW_PATH };
 if (process.argv[2] !== '--cloudflare') checkPath(unlisted.key);
 
-function build(site, root, target = unlisted) {
+function build(site, root, target = unlisted, revision) {
   buildPages(root, target, git('ls-tree', '-r', site),
-    hash => execFileSync('git', ['cat-file', 'blob', hash], {cwd, maxBuffer: 26 * 1024 * 1024}));
+    hash => execFileSync('git', ['cat-file', 'blob', hash], {cwd, maxBuffer: 26 * 1024 * 1024}), revision);
 }
 
 if (process.argv[2] === '--cloudflare') {
@@ -23,7 +23,7 @@ if (process.argv[2] === '--cloudflare') {
   test();
   const root = join(cwd, 'dist');
   mkdirSync(root); // Refuse to mix output with a previous build.
-  build(git('rev-parse', head + ':web/public'), root, target);
+  build(git('rev-parse', head + ':web/public'), root, target, head);
   console.log(target.publicSite ? 'Built public site.' : 'Built unlisted site.');
 } else if (process.argv[2] === '--build') {
   mkdirSync(join(cwd, 'pages-build'), {recursive: true});

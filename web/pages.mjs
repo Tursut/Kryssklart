@@ -22,7 +22,10 @@ export function cloudflareTarget(env, head) {
 }
 
 // The destination must be a fresh directory. Never include a previous link.
-export function buildPages(root, target, tree, readBlob) {
+export function buildPages(root, target, tree, readBlob, revision) {
+  if (revision !== undefined && !/^[0-9a-f]{40}$/.test(revision)) {
+    throw new Error('Invalid release revision');
+  }
   const live = target?.publicSite === true;
   if (!live) checkPath(target?.key);
   const base = live ? root : join(root, target.key);
@@ -30,7 +33,7 @@ export function buildPages(root, target, tree, readBlob) {
   writeFileSync(join(root, '_headers'), `/*
   Referrer-Policy: no-referrer
   ${live ? 'Cache-Control: no-cache' : 'Cache-Control: private, no-store\n  X-Robots-Tag: noindex, nofollow, noarchive'}
-  X-Content-Type-Options: nosniff
+  X-Content-Type-Options: nosniff${revision ? '\n  X-Kryssklart-Revision: ' + revision : ''}
 `);
   const tags = live
     ? '<link rel="canonical" href="https://kryssklart.se/">'

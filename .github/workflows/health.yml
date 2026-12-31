@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: kryssklart-health
@@ -32,14 +31,8 @@ jobs:
         run: |
           echo "::error::Testlarm – inget driftfel."
           exit 1
-      - name: Kontrollera webbplats och sökningar
-        run: python3 monitoring/health.py
-      - name: Kontrollera senaste slutförda Pages-publicering
-        if: always() && !cancelled() && !inputs.drill
+      - name: Kontrollera Cloudflare Pages, version och sökningar
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(gh api 'repos/Tursut/Kryssklart/actions/runs?branch=gh-pages&status=completed&per_page=20' \
-            --jq '[.workflow_runs[] | select(.path=="dynamic/pages/pages-build-deployment")][0].conclusion')
-          echo "Pages status: $status"
-          test "$status" = success
+          KRYSSKLART_PREVIEW_PATH: ${{ secrets.KRYSSKLART_PREVIEW_PATH }}
+          KRYSSKLART_CHECK_APEX: ${{ vars.KRYSSKLART_CHECK_APEX }}
+        run: python3 monitoring/health.py

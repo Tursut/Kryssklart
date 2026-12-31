@@ -2,7 +2,7 @@
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) runs **Tester och offlinebygge** on pull requests targeting `main` and on pushes to `main`. A newer run for the same PR or branch cancels the previous run. The job uses Ubuntu 24.04, Node.js 24 and Google Chrome. It has read-only access to repository contents, uses no production secrets and does not deploy.
 
-The [Cloudflare Pages build](deployment.md) runs separately on main once connected. The scheduled health workflow still targets the legacy GitHub Pages site.
+The [Cloudflare Pages build](deployment.md) runs separately on main. Verify its check on the merged commit and compare the deployed X-Kryssklart-Revision header with main.
 
 ## Reproduce the checks locally
 
@@ -33,7 +33,13 @@ Push the fix to the same branch. Review is still required after a passing run. R
 
 ## Availability and search alerts
 
-[Driftkontroll](../.github/workflows/health.yml) checks the public page, two known answers and the latest completed Pages deployment. A failed HTTP check is repeated once after 15 seconds. The schedule targets minutes 07, 22, 37 and 52 UTC. GitHub may delay or skip jobs and disables schedules after 60 days of inactivity in public repositories. Check run history weekly and after changing ownership. An outage of Actions itself requires an independent monitor.
+[Driftkontroll](../.github/workflows/health.yml) targets Cloudflare Pages every 15 minutes. A failed check is repeated once after 15 seconds. The root must return 404. The unlisted page and app.js must return 200. All responses must carry noindex, no-referrer and the main revision. A ten-minute grace period after a new commit permits the previous revision during deployment. A stale release after that interval triggers an alert even if the build failed without taking down the service. The monitor also checks two known Supabase answers.
+
+1. Store the same 43-character path segment as the Pages Production secret in GitHub Settings → Secrets and variables → Actions → Repository secrets → `KRYSSKLART_PREVIEW_PATH`. Do not paste it in issues, logs, variables or workflow inputs. Only the main health step receives it. While the secret is absent, a warning marks partial coverage. Only the root, revision, headers and both searches are checked. An invalid configured value fails the check. Confirm a warning-free run for full coverage.
+2. Keep the optional Actions repository variable `KRYSSKLART_CHECK_APEX` unset until the Pages custom domain and HTTPS certificate are active and verified. Then set it to `true` to test the same protections on the apex in addition to pages.dev. The monitor sends the path only to fixed HTTPS hosts and refuses redirects.
+3. Run the workflow manually on main with the drill box **unchecked** and verify all probes. Before a future public launch, update the probe for a public root and retire the test secret. A public root is currently an alarm condition.
+
+GitHub may delay or skip jobs and disables schedules after 60 days of inactivity in public repositories. Check run history weekly and after changing ownership. An outage of Actions itself requires an independent monitor.
 
 The account responsible for the schedule should enable email for Actions under GitHub Settings → Notifications and select failed workflows only. Verify the routing address privately. Each failed run can generate mail, including repeated failures. Failure-only mode does not mail on recovery. Use Run workflow on main with the drill checkbox for one deliberate failure, then run normally. Verify actual receipt separately.
 
