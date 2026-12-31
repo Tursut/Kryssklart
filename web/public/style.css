@@ -721,6 +721,10 @@ button:disabled {
 }
 .search-help p {
   margin-bottom: 14px;
+  text-wrap: pretty;
+}
+.search-help strong {
+  white-space: nowrap;
 }
 .search-help button {
   margin-top: auto;
