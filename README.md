@@ -35,7 +35,7 @@ The [web app](web/README.md), [database](database/README.md) and [ingestion tool
 | Verify a change | [Testing](handbook/testing.md) and [GitHub Actions](handbook/ci.md) |
 | Release or roll back the website | [Deployment](handbook/deployment.md) |
 
-**GitHub Pages publishes the entire `web/public/` directory.** Keep project documentation in `handbook/`. The repository is public. Keep private crossword images, answer keys and secrets outside it.
+**Cloudflare Pages Direct Upload uses `web/public/` under an unlisted path. Run `npm run build:pages` to package or `npm run deploy` to upload.** Keep project documentation in `handbook/`. The repository is public. Keep private crossword images, answer keys and secrets outside it.
 
 ## Using the letter grid
 
