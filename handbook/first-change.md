@@ -24,7 +24,7 @@ Paths below start at repository root.
 | Statistics | web/public/observations.js, metrics.js, database/analytics/install.sql | node --test web/test/observations.test.js web/test/metrics.test.js, web/checks/observations.mjs and statistics.mjs, database/analytics/check.sql |
 | Incorrect answer | web/public/report.js, database/reports/install.sql | Mock rejection, retry, close, reopen and success. Run database/reports/check.sql on disposable fixtures. |
 | Failed scheduled run | [CI guide](ci.md), .github/workflows/health.yml, operations.yml, monitoring/health.py | python3 -B -m unittest discover -s monitoring, then inspect actual run type and timestamp |
-| Release | publish.mjs, web/release.mjs, web/standalone.mjs | [Deployment and rollback](deployment.md). Check tested main against origin/main, then compare web/public tree with gh-pages. |
+| Release | publish.mjs, web/release.mjs, web/standalone.mjs | [Deployment and rollback](deployment.md). Check tested main against origin/main, then verify the Cloudflare deployment and unlisted path. |
 
 ## Worked change · adjusting a preview
 

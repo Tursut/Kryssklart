@@ -11,14 +11,10 @@ function fixture(overrides = {}) {
     'remote get-url --push --all origin': repo,
     'status --porcelain': '',
     'rev-parse HEAD': 'tested',
-    'fetch origin main gh-pages': '',
+    'fetch origin main': '',
     'rev-parse origin/main': 'tested',
     'rev-parse tested:web/public': 'website',
-    'rev-parse origin/gh-pages': 'previous',
-    'rev-parse previous^{tree}': 'older-site',
     'cat-file -e website:index.html': '',
-    'commit-tree website -p previous -m Publish Kryssklart from tested': 'release',
-    'push origin release:refs/heads/gh-pages': '',
     ...overrides
   };
   function git(...args) {
@@ -28,22 +24,16 @@ function fixture(overrides = {}) {
     const value = outputs[key];
     return Array.isArray(value) ? value.shift() : value;
   }
-  return { calls, run: (test = () => calls.push('test')) => publish(git, test) };
+  return { calls, run: (test = () => calls.push('test')) => publish(git, test, (site, commit) => calls.push('upload ' + site + ' ' + commit)) };
 }
 
-test('Pages receives only the tested public tree, with the old release as parent', () => {
+test('Pages receives only the tested public tree', () => {
   const { calls, run } = fixture();
-  assert.equal(run().published, true);
+  run(); assert.equal(calls.at(-1), 'upload website tested');
   assert.ok(calls.includes('test'));
-  assert.ok(calls.indexOf('test') < calls.indexOf('fetch origin main gh-pages'));
-  assert.equal(calls.at(-1), 'push origin release:refs/heads/gh-pages');
+  assert.ok(calls.indexOf('test') < calls.indexOf('fetch origin main'));
 });
 
-test('No commit is created if the published files are unchanged', () => {
-  const { calls, run } = fixture({ 'rev-parse previous^{tree}': 'website' });
-  assert.equal(run().published, false);
-  assert.ok(!calls.some(c => /^(commit-tree|push) /.test(c)));
-});
 
 test('An unexpected origin or dirty checkout stops the release before tests', () => {
   for (const [command, value] of [
@@ -63,7 +53,7 @@ test('Failed tests or a different commit prevent publication', () => {
   const remote = fixture({ 'rev-parse origin/main': 'untested' });
   assert.throws(() => remote.run(), /match origin\/main/);
   for (const { calls } of [failed, remote]) {
-    assert.ok(!calls.some(c => /^(commit-tree|push) /.test(c)));
+    assert.ok(!calls.some(c => /^(commit-tree|push|upload) /.test(c)));
   }
 });
 
@@ -75,6 +65,30 @@ test('Local changes during testing prevent publication', () => {
     const { calls, run } = fixture({ [command]: values });
     assert.throws(() => run(), error);
     assert.ok(calls.includes('test'));
-    assert.ok(!calls.some(c => /^(commit-tree|push) /.test(c)));
+    assert.ok(!calls.some(c => /^(commit-tree|push|upload) /.test(c)));
   }
+});
+
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildPages } from '../pages.mjs';
+
+test('Direct Upload hides the app and preserves nested binary assets', t => {
+  const root = mkdtempSync(join(tmpdir(), 'pages-test-'));
+  t.after(() => rmSync(root, {recursive:true, force:true}));
+  const key = 'x'.repeat(43);
+  for (const invalid of [undefined, '', '../', 'a/'.repeat(21)+'b']) {
+    assert.throws(() => buildPages(root, invalid), /PREVIEW_PATH/);
+  }
+  assert.deepEqual(readdirSync(root), []);
+  const bytes = Buffer.from([255,0,10]);
+  buildPages(root, key, '100644 blob a\tindex.html\n100644 blob b\tvendor/font.woff2',
+    hash => hash === 'a' ? Buffer.from('<head>') : bytes);
+  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers',key]);
+  for (const file of ['404.html','_headers']) assert.ok(!readFileSync(join(root,file),'utf8').includes(key));
+  assert.match(readFileSync(join(root,'_headers'),'utf8'), /noindex.*\n.*no-referrer/);
+  assert.match(readFileSync(join(root,key,'index.html'),'utf8'), /noindex/);
+  assert.deepEqual(readFileSync(join(root,key,'vendor/font.woff2')), bytes);
+  assert.throws(() => buildPages(root, key, '120000 blob b\tlink'), /Unexpected/);
 });

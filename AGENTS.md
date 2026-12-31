@@ -28,7 +28,7 @@ Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue
 
 ## Mixpanel
 
-Read the measurement plan before adding an event. Verify that it serves a product analytics need. The static GitHub Pages app sends events directly to Mixpanel. The owner selected measurement without a consent dialog. Minimize data, respect Do Not Track and Global Privacy Control, and review privacy implications when making changes. This choice is not a legal assessment.
+Read the measurement plan before adding an event. Verify that it serves a product analytics need. The legacy GitHub Pages app sends events directly to Mixpanel. The owner selected measurement without a consent dialog. Minimize data, respect Do Not Track and Global Privacy Control, and review privacy implications when making changes. This choice is not a legal assessment.
 
 ### Initialization
 

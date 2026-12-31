@@ -7,3 +7,5 @@ __pycache__/
 /ingestion/fakta/komplement.tsv
 /ingestion/fraser/egna.tsv
 /ingestion/words/reciprocal.txt
+/pages-build/
+/.wrangler/
