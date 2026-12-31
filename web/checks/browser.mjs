@@ -172,6 +172,8 @@ async function check(width, offline) {
     const query = page.locator('#query');
     const words = page.locator('#groups button');
     const cells = page.locator('#pattern input');
+    const tryLetters = page.locator('.search-help [data-example=letters]');
+    const tryClue = page.locator('.search-help [data-example=clue]');
     const chooseLength = (n) => page.click('[data-length="' + n + '"]');
     const checkLengthLabels = async () => {
       const labels = page.locator('#groups .set :is(h2, h3)');
@@ -184,12 +186,12 @@ async function check(width, offline) {
           ['::before', '::after'].every(side => getComputedStyle(label, side).content === 'none');
       })));
     };
-    const checkClueResults = async (focused = 0) => {
+    const checkClueResults = async (focused = 0, total) => {
       const count = await words.count();
       assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
       assert.equal(await page.isHidden('#total'), true);
       assert.doesNotMatch(await page.innerText('#answers'), /Filtrera|\d+ svar|kryss/i);
-      assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), count + ' svar');
+      assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), (total ?? count) + ' svar');
       const target = count ? words.nth(focused) : page.locator('.empty');
       assert.ok(await target.evaluate(el => el === document.activeElement));
       await checkWidth();
@@ -254,6 +256,10 @@ async function check(width, offline) {
     await page.click('#search');
     if (offline) {
       await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
+      await tryLetters.click();
+      assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+      await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
+      await checkWidth();
       assert.equal(await words.count(), 0);
       assert.deepEqual(errors, []);
       return;
@@ -429,6 +435,30 @@ async function check(width, offline) {
     await words.filter({ hasText: /^ACCENTUERING$/ }).click();
     await words.filter({ hasText: /^BETONING$/ }).waitFor();
     assert.equal(await query.inputValue(), 'ACCENTUERING');
+
+    const beforeLetters = letterCalls;
+    await tryLetters.click();
+    await words.filter({ hasText: /^BOK$/ }).waitFor();
+    assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await cells.evaluateAll(inputs => inputs.map(input => input.value)), ['B', '', 'K']);
+    assert.equal(letterCalls, beforeLetters + 1);
+    await checkWidth();
+
+    const beforeClue = lookups;
+    await tryClue.press('Enter');
+    await words.filter({ hasText: /^FORT$/ }).waitFor();
+    assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    assert.equal(await query.inputValue(), 'SNABB');
+    assert.equal(lookups, beforeClue + 1);
+    assert.equal(await words.count(), 12);
+    await checkClueResults(0, 13);
+    // Returning to the same clue must replace the visible letter matches.
+    await page.click('#t1');
+    await words.filter({ hasText: /^BOK$/ }).waitFor();
+    await tryClue.click();
+    await words.filter({ hasText: /^FORT$/ }).waitFor();
+    assert.equal(await words.count(), 12);
+    await checkClueResults(0, 13);
     await page.click('#reset');
     await checkSun(page);
     assert.deepEqual(errors, []);

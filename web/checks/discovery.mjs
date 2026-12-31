@@ -35,9 +35,11 @@ export async function checkDiscovery(browser) {
       assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://kryssklart.se/');
       assert.equal(await page.locator('meta[name=robots]').count(), 0);
       assert.match(await page.locator('h1').innerText(), /Kryssklart/);
-      const intro = page.locator('.footer-intro section').first();
-      assert.ok(await intro.isVisible());
-      assert.match(await intro.innerText(), /Ledtråd.*fras.*Bokstäver.*B\?K.*BOK/s);
+      const help = page.locator('.search-help');
+      assert.deepEqual(await help.locator('h2').allTextContents(),
+        ['Korsordshjälp efter antal bokstäver', 'Hitta svar på korsordsledtrådar']);
+      assert.match(await help.innerText(), /Bokstäver.*BOK.*Ledtråd.*fras.*grupperade efter längd/s);
+      assert.equal(await help.locator('button:visible').count(), 0);
       assert.equal(await page.locator('script[type=module]').evaluate(el => el.src), base + 'app.js');
       assert.equal(await page.locator('link[rel=icon]').evaluate(el => el.href), base + 'mark.svg');
       assert.equal(await page.locator('link[rel=stylesheet]').evaluate(el => el.sheet.href), base + 'style.css');
