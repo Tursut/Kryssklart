@@ -43,20 +43,25 @@ def fetch(url, payload=None):
 
 def site_ok(base, key, revision, read=fetch):
     # A missing secret may never switch the monitor into public mode.
-    if not re.fullmatch(r'[A-Za-z0-9_-]{43}', key):
+    paths = [('', 404)]
+    if not key:
+        print('::warning::KRYSSKLART_PREVIEW_PATH missing. Checking root and revision only for this host.')
+    elif re.fullmatch(r'[A-Za-z0-9_-]{43}', key):
+        paths.extend([(key+'/', 200), (key+'/app.js', 200)])
+    else:
         return False
-    for path, expected in [('', 404), (key+'/', 200), (key+'/app.js', 200)]:
+    for path, expected in paths:
         status, headers, body = read(base + path)
         deployed = headers.get('X-Kryssklart-Revision', '')
         if status != expected or not re.fullmatch('[0-9a-f]{40}', deployed):
             return False
         if revision and deployed != revision:
             return False
-        if 'noindex' not in headers.get('X-Robots-Tag', '').lower().split(', '):
+        if 'noindex' not in [v.strip() for v in headers.get('X-Robots-Tag', '').lower().split(',')]:
             return False
         if headers.get('Referrer-Policy') != 'no-referrer':
             return False
-        if not path and key in body:
+        if not path and key and key in body:
             return False
         if path.endswith('/') and not all(s in body for s in ('id="query"', 'id="pattern"', 'app.js')):
             return False

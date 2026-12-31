@@ -33,9 +33,18 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(site_ok(PAGES, KEY, SHA, read))
         self.assertEqual([call.args[0] for call in read.call_args_list],
                          [PAGES, PAGES+KEY+'/', PAGES+KEY+'/app.js'])
-        for key in ['', '../', 'z'*42]:
+        for key in ['../', 'z'*42]:
             self.assertFalse(site_ok(PAGES, key, SHA, read))
         self.assertEqual(read.call_count, 3)
+
+    def test_setup_checks_root_and_warns_without_secret(self):
+        read = Mock(side_effect=pages())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertTrue(site_ok(PAGES, '', SHA, read))
+            self.assertFalse(site_ok(PAGES, '', SHA, Mock(return_value=(200, {}, 'public'))))
+        read.assert_called_once_with(PAGES)
+        self.assertIn('::warning::', out.getvalue())
 
     def test_stale_or_public(self):
         self.assertFalse(site_ok(PAGES, KEY, 'b'*40, Mock(side_effect=pages())))
