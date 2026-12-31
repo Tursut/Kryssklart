@@ -119,3 +119,33 @@ test('The explicit launch build serves the website at the domain root', t => {
   assert.ok(html.includes('https://kryssklart.se/'));
   assert.doesNotMatch(html + readFileSync(join(root, '_headers'), 'utf8'), /noindex/);
 });
+
+test('Pages enforces browser policies and only permits analytics in public builds', t => {
+  for (const publicSite of [false, true]) {
+    const root = mkdtempSync(join(tmpdir(), 'policy-test-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    buildPages(root, publicSite ? { publicSite } : { key: 'x'.repeat(43) },
+      '100644 blob a\tindex.html', () => Buffer.from('<head>'));
+    const [rule, ...lines] = readFileSync(join(root, '_headers'), 'utf8').trimEnd().split('\n');
+    assert.equal(rule, '/*');
+    assert.ok(lines.every(line => line.startsWith('  ') && line.length <= 2000));
+    assert.ok(lines.includes('  X-Frame-Options: DENY'));
+    assert.ok(lines.includes('  X-Content-Type-Options: nosniff'));
+    assert.ok(lines.includes('  Referrer-Policy: no-referrer'));
+    const prefix = '  Content-Security-Policy: ';
+    const policies = lines.filter(line => line.startsWith(prefix));
+    assert.equal(policies.length, 1);
+    const directives = policies[0].slice(prefix.length).split('; ');
+    for (const name of ['default-src', 'base-uri', 'frame-ancestors', 'form-action', 'worker-src']) {
+      assert.ok(directives.includes(name + " 'none'"), name);
+    }
+    for (const name of ['script-src', 'style-src', 'img-src', 'font-src']) {
+      assert.ok(directives.includes(name + " 'self'"), name);
+    }
+    const rpc = 'https://rzsodspihzluwkgaiywb.supabase.co/rest/v1/rpc/';
+    const allowed = [rpc + 'kryssklart_answers', rpc + 'kryssklart_sok', rpc + 'kryssklart_report'];
+    if (publicSite) allowed.push(rpc + 'observe_search', 'https://api-eu.mixpanel.com/track/');
+    assert.ok(directives.includes('connect-src ' + allowed.join(' ')));
+    assert.equal(directives.length, 10);
+  }
+});

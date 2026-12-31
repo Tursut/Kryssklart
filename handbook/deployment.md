@@ -11,6 +11,21 @@ Use [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/g
 
 The required GitHub check protects main before merge. Pages builds independently on a push to main. It checks the Cloudflare branch and commit, runs the Node suite and assembles a fresh dist from committed web/public blobs. Failed builds leave the prior deployment in place. Check Cloudflare deployment status separately from Actions. Do not rely on an Actions email for Pages failures.
 
+## Browser security checks (#67)
+
+[The build](../web/pages.mjs) writes a single `/*` rule to [Cloudflare Pages _headers](https://developers.cloudflare.com/pages/configuration/headers/). It covers static responses. Redirects take precedence and Pages Functions must set their own headers. The local Python server, standalone HTML, old GitHub Pages site and separate Worker do not apply this file. Keep each line under the 2,000-character limit.
+
+- CSP defaults to denying resources. Only same-origin scripts, styles, fonts and images are allowed. Inline scripts, workers, embedded content, base URL changes and native form submissions are blocked. The UI handles forms in JavaScript. External source links remain normal navigations.
+- Both builds allow connections to the two search RPCs and the voluntary report RPC on the configured Supabase project. Only the public build adds `observe_search` and EU Mixpanel tracking. Both delivery paths still check for `https://kryssklart.se/` and privacy signals in the browser, including when the public build is served on pages.dev. CSP cannot enforce API access or prevent copying.
+- Keep `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. Before enabling any Cloudflare feature that injects scripts, review its privacy impact and test compatibility. Avoid broad script exceptions.
+
+### Verify each authorized deployment
+
+1. Run [local checks](ci.md#reproduce-the-checks-locally) first. After deployment, open a fresh browser profile with cache disabled. In Network inspect the HTML, app.js, stylesheet and a missing URL. Compare the effective policies and revision with the matching build. Check JavaScript and CSS MIME types. While unlisted, confirm a 404 at the root and `noindex` on all responses. Keep test paths, request logs and screenshots private.
+2. Check both search tabs with synthetic queries, expand the source credits and follow a license or attribution link. Confirm no Referer header and no unexpected policy errors. Test the report dialog without submitting real data. Confirm no statistics on unlisted paths and pages.dev. At launch repeat on the apex with DNT and GPC separately. Each should suppress both analytics destinations while searches work. In a clean profile without either signal verify expected traffic to the two approved endpoints.
+3. For the domain switch in [#54](https://github.com/Tursut/Kryssklart/issues/54), confirm registrar control, Cloudflare zone ownership, DNS and certificate coverage before switching traffic. Verify HTTP redirects to HTTPS on the intended host, the canonical URL and the indexing rules for the selected mode. Do not send private paths over HTTP. Evaluate HSTS separately once HTTPS and rollback are reliable. Do not preload or cover subdomains without verifying them.
+4. If browser protections break a required flow, [roll back](#roll-back-the-website) to a verified deployment in the same mode. Review the failing directive, update the minimum required sources and rerun checks. Record only the revision, mode, browser, pass/fail summary and remaining checks in [#67](https://github.com/Tursut/Kryssklart/issues/67).
+
 ## Launch at kryssklart.se (separate owner decision)
 
 - Add the domain to the same Cloudflare account on the Free plan. Review existing DNS including mail, TXT records and DNSSEC with the registrar before changing nameservers. Use the two nameservers assigned by Cloudflare and wait for **Active**. Review the [apex domain requirements](https://developers.cloudflare.com/pages/configuration/custom-domains/).

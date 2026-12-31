@@ -5,7 +5,7 @@ import { checkReset } from './reset.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { checkPolicy, pageAsset, watchPolicy } from './pages.mjs';
 import { chromium } from 'playwright-core';
 
 const base = 'http://127.0.0.1/Kryssklart/';
@@ -119,6 +119,7 @@ async function check(width, offline) {
   let letterCalls = 0;
   let throttle = false;
   page.on('pageerror', (error) => errors.push(error.message));
+  await watchPolicy(page, errors);
   page.setDefaultTimeout(5000);
 
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
@@ -153,7 +154,7 @@ async function check(width, offline) {
     if (!offline && url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
       if (/^[\w.-]+\.(html|css|js|svg|woff2)$/.test(file)) {
-        return route.fulfill({ path: join('web', 'public', file) });
+        return route.fulfill(pageAsset(file));
       }
     }
     errors.push('Oväntat nätverksanrop till ' + new URL(url).origin);
@@ -499,6 +500,7 @@ async function check(width, offline) {
 }
 
 try {
+  await checkPolicy(browser);
   await checkStatistics(browser);
   await checkObservations(browser);
   for (const width of [360, 1280]) {

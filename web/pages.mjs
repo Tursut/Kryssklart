@@ -1,5 +1,18 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { endpoint } from './public/search.js';
+import { mixpanelConfig } from './public/site-config.js';
+
+function contentSecurityPolicy(live) {
+  const rpc = endpoint + '/rest/v1/rpc/';
+  const connections = [rpc + 'kryssklart_answers', rpc + 'kryssklart_sok', rpc + 'kryssklart_report'];
+  if (live) connections.push(rpc + 'observe_search', mixpanelConfig.apiHost + '/track/');
+  return [
+    "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'",
+    "script-src 'self'", "worker-src 'none'", "style-src 'self'", "font-src 'self'",
+    "img-src 'self'", 'connect-src ' + connections.join(' ')
+  ].join('; ');
+}
 
 export function checkPath(key) {
   if (!/^[a-zA-Z0-9_-]{43}$/.test(key ?? '')) {
@@ -31,6 +44,8 @@ export function buildPages(root, target, tree, readBlob, revision) {
   const base = live ? root : join(root, target.key);
   writeFileSync(join(root, '404.html'), '<!doctype html><title>404</title>404');
   writeFileSync(join(root, '_headers'), `/*
+  Content-Security-Policy: ${contentSecurityPolicy(live)}
+  X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   ${live ? 'Cache-Control: no-cache' : 'Cache-Control: private, no-store\n  X-Robots-Tag: noindex, nofollow, noarchive'}
   X-Content-Type-Options: nosniff${revision ? '\n  X-Kryssklart-Revision: ' + revision : ''}

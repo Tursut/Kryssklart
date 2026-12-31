@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { pageAsset, watchPolicy } from './pages.mjs';
 import { mixpanelConfig } from '../public/site-config.js';
 
 // Run the real SDK at the configured origin, with no external traffic.
@@ -10,6 +10,7 @@ export async function checkStatistics(browser) {
     errors = [];
   let blocked = false;
   page.on('pageerror', (error) => errors.push(error.message));
+  await watchPolicy(page, errors);
   page.setDefaultTimeout(5000);
   await page.route('**/*', async (route) => {
     const request = route.request();
@@ -17,7 +18,7 @@ export async function checkStatistics(browser) {
     if (request.url().startsWith(base)) {
       const name = url.pathname.slice(mixpanelConfig.path.length) || 'index.html';
       if (blocked && name === 'vendor/mixpanel.js') return route.abort();
-      return route.fulfill({ path: join('web', 'public', name) });
+      return route.fulfill(pageAsset(name, true));
     }
     if (url.pathname === '/rest/v1/rpc/observe_search') return route.fulfill({ status: 204 });
     if (url.pathname === '/rest/v1/rpc/kryssklart_report') return route.fulfill({ json: true });

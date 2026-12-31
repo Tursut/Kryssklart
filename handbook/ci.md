@@ -25,6 +25,8 @@ npm run test:browser
 
 CI also imports synthetic fixtures into disposable PostgreSQL and checks role access, ranking and quotas. The browser checks use synthetic data and intercepted requests. They simulate the production origin to verify the EU endpoint, fixed dimensions, a fresh identity on reload and search with the SDK blocked. Verify database permissions, production releases and analytics delivery separately when your change affects them.
 
+The [browser policy checks](../web/checks/pages.mjs) apply the generated Pages HTML and headers to intercepted responses. Chromium must block an inline script, framing, an unrelated connection and both analytics destinations in the unlisted build. It must allow attribution links without a referrer. The search and analytics checks fail on unexpected CSP violations and exercise DNT and GPC separately. These tests do not contact the services or verify Cloudflare configuration. Follow the [deployment checks](deployment.md#browser-security-checks-67) after an authorized release.
+
 ## Troubleshooting
 
 Open **Checks** on the PR or [Actions](https://github.com/Tursut/Kryssklart/actions/workflows/ci.yml). Select the latest run for your commit and reproduce the first failing step locally. For installation errors, check the npm log and lockfile. For browser failures, check the last logged build and viewport, repeat the search manually and inspect the test's local file routing for new paths or file types.
