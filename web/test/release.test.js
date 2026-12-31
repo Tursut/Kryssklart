@@ -108,13 +108,15 @@ test('Only public builds advertise the homepage and its sharing image', t => {
     assert.doesNotMatch(html, new RegExp(key));
     if (!publicSite) {
       assert.match(html, /name="robots" content="noindex,nofollow"/);
-      assert.doesNotMatch(html, /canonical|og:|twitter:|sitemap/);
+      assert.doesNotMatch(html, /canonical|og:|twitter:|sitemap|msvalidate/);
       assert.deepEqual(readdirSync(root).sort(), ['404.html', '_headers', key]);
       assert.deepEqual(readdirSync(join(root, key)), ['index.html']);
       continue;
     }
     assert.doesNotMatch(html, /noindex|nofollow/);
     assert.ok(html.includes(`<link rel="canonical" href="${homepage}">`));
+    assert.equal(html.match(/name="msvalidate\.01"/g)?.length, 1);
+    assert.match(html.split('</head>')[0], /<meta name="msvalidate\.01" content="[A-F0-9]{32}" \/>/);
     assert.ok(html.includes(`property="og:url" content="${homepage}"`));
     assert.ok(html.includes(`property="og:image" content="${homepage}kryssklart.png"`));
     const image = readFileSync(join(root, 'kryssklart.png'));

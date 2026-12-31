@@ -24,9 +24,10 @@ export function checkPath(key) {
 // Never derive it from a request, preview URL or search input.
 const publicBase = new URL('https://kryssklart.se/');
 
-function sharingTags() {
+function publicHeadTags() {
   return `
     <link rel="canonical" href="${publicBase.href}">
+    <meta name="msvalidate.01" content="D4641CD08F1AFF3D9B8D73BA5702F52E" />
     <meta property="og:url" content="${publicBase.href}">
     <meta property="og:locale" content="sv_SE">
     <meta property="og:type" content="website">
@@ -88,7 +89,7 @@ Sitemap: ${new URL('sitemap.xml', publicBase).href}
 `);
   }
   const tags = live
-    ? sharingTags()
+    ? publicHeadTags()
     : '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">';
   for (const entry of tree.split('\n')) {
     const match = /^100644 blob ([a-f0-9]+)\t([a-zA-Z0-9._/-]+)$/.exec(entry);
