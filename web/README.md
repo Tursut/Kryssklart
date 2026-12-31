@@ -25,6 +25,10 @@ Run `npm start` from the repository root or use the [local quick start](../READM
 
 Keep contributor instructions here, outside `web/public/`. The root `AGENTS.md` directs web contributors to this guide.
 
+### Starting another word
+
+**Nytt ord** keeps the selected tab, clears both inputs, restores five empty cells and shows the examples. A mouse click or keyboard activation puts focus in the clue field or the first cell. A tap keeps focus on the button so the solver can choose an example without opening the keyboard or jumping to the top of the page. Back restores the last confirmed search.
+
 ## Reviewed puzzle answers
 
 On a settled preview or explicit submission the web app queries [Supabase](../database/search/api.sql) for a page of answers. The server ranks by length, distinct puzzle count, inference and spelling. The browser groups by length. The frequency is never displayed. Show the grouped words directly below the panel at every width. Center each length label just above its answers without divider lines. Keep the labels lighter than the words with at least 4.5:1 contrast against the page. Announce the clue result count to screen readers and focus the first answer or empty state. Keep the visible word count and length controls in **Bokstäver**. On a service failure the app asks the user to retry. No reviewed dataset is bundled in either build.
