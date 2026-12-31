@@ -973,6 +973,12 @@ footer a {
   #clear {width:40px}
 }
 
+#answerHint {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
 .resultActions {
   display: flex;
   justify-content: center;

@@ -487,6 +487,7 @@ function render(animate = false) {
     });
   }
   const words = result?.words ?? [];
+  $('#answerHint')?.toggleAttribute('hidden', !words.length);
   updateReport(words, mode, letters ? pattern.values().map(c => c || '?').join('') : result?.key);
   showAttribution(words);
   $('#clueStatus').textContent = !letters && result ? result.total.toLocaleString('sv-SE') + ' svar' : '';

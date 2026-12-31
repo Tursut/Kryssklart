@@ -171,6 +171,8 @@ async function check(width, offline) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const query = page.locator('#query');
     const words = page.locator('#groups button');
+    const answerHint = page.getByText('Tryck på ett ord för att söka vidare.', { exact: true });
+    assert.ok(await answerHint.isHidden());
     const cells = page.locator('#pattern input');
     const chooseLength = (n) => page.click('[data-length="' + n + '"]');
     const checkLengthLabels = async () => {
@@ -186,6 +188,7 @@ async function check(width, offline) {
     };
     const checkClueResults = async (focused = 0) => {
       const count = await words.count();
+      assert.equal(await answerHint.isVisible(), count > 0);
       assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
       assert.equal(await page.isHidden('#total'), true);
       assert.doesNotMatch(await page.innerText('#answers'), /Filtrera|\d+ svar|kryss/i);
@@ -326,6 +329,7 @@ async function check(width, offline) {
     assert.equal(await cells.last().inputValue(), '');
     await cells.first().fill('B?K');
     await words.filter({ hasText: 'BOK' }).waitFor();
+    assert.ok(await answerHint.isVisible());
     await page.click('#report');
     assert.equal(await page.innerText('#reportContext'), 'Bokstäver: B?K');
     assert.equal(await page.inputValue('#reportNote'), '');
@@ -348,7 +352,7 @@ async function check(width, offline) {
     await page.click('#t0');
     assert.deepEqual(await words.allTextContents(), ['DAG']);
     await page.click('#t1');
-    await words.filter({ hasText: 'BOK' }).click();
+    await words.filter({ hasText: 'BOK' }).press('Enter');
     assert.equal(await query.inputValue(), 'BOK');
     await words.filter({ hasText: 'SKRIFT' }).waitFor();
     await checkClueResults();
@@ -364,6 +368,7 @@ async function check(width, offline) {
     await cells.first().fill('ZZZZZ');
     await page.click('#findWords');
     await page.locator('.empty').waitFor();
+    assert.ok(await answerHint.isHidden());
     {
       await cells.first().fill('XXX');
       await page.click('#findWords');
@@ -384,6 +389,7 @@ async function check(width, offline) {
     await checkWidth();
     await page.click('#showMore');
     await words.nth(12).waitFor();
+    assert.ok(await answerHint.isVisible());
     await checkFooter();
     await page.click('#reset');
     await page.click('#t0');
@@ -421,6 +427,9 @@ async function check(width, offline) {
     await words.filter({ hasText: 'FORT' }).click();
     await page.getByRole('button', { name: 'SNABB – sök som ledtråd' }).waitFor();
     assert.equal(await query.inputValue(), 'FORT');
+    await page.goBack();
+    await words.filter({ hasText: 'FORT' }).waitFor();
+    assert.ok(await answerHint.isVisible());
     await page.locator('#reset').click();
     assert.equal(await page.isHidden('#answers'), true);
     await query.fill('Accentuering');
