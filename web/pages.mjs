@@ -56,6 +56,16 @@ export function buildPages(root, target, tree, readBlob, revision) {
   X-Content-Type-Options: nosniff${revision ? '\n  X-Kryssklart-Revision: ' + revision : ''}
 `);
   if (live) {
+    // Separate bulk collection from search and user-requested visits.
+    writeFileSync(join(root, 'robots.txt'), `User-agent: GPTBot
+User-agent: CCBot
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: ${new URL('sitemap.xml', publicBase).href}
+`);
     writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${publicBase.href}</loc></url>
