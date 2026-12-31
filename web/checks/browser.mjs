@@ -1,3 +1,4 @@
+import { checkDiscovery } from './discovery.mjs';
 import { checkObservations } from './observations.mjs';
 import { checkStatistics } from './statistics.mjs';
 import { checkLinks } from './links.mjs';
@@ -5,7 +6,7 @@ import { checkReset } from './reset.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { checkPolicy, pageAsset, watchPolicy } from './pages.mjs';
 import { chromium } from 'playwright-core';
 
 const base = 'http://127.0.0.1/Kryssklart/';
@@ -119,6 +120,7 @@ async function check(width, offline) {
   let letterCalls = 0;
   let throttle = false;
   page.on('pageerror', (error) => errors.push(error.message));
+  await watchPolicy(page, errors);
   page.setDefaultTimeout(5000);
 
   // Läs endast webbplatsens lokala filer. Inga anrop ska lämna testet.
@@ -153,7 +155,7 @@ async function check(width, offline) {
     if (!offline && url.startsWith(base)) {
       const file = url.slice(base.length) || 'index.html';
       if (/^[\w.-]+\.(html|css|js|svg|woff2)$/.test(file)) {
-        return route.fulfill({ path: join('web', 'public', file) });
+        return route.fulfill(pageAsset(file));
       }
     }
     errors.push('Oväntat nätverksanrop till ' + new URL(url).origin);
@@ -176,6 +178,8 @@ async function check(width, offline) {
     const answerHint = page.getByText('Tryck på ett ord för att söka vidare.', { exact: true });
     assert.ok(await answerHint.isHidden());
     const cells = page.locator('#pattern input');
+    const tryLetters = page.locator('.search-help [data-example=letters]');
+    const tryClue = page.locator('.search-help [data-example=clue]');
     const chooseLength = (n) => page.click('[data-length="' + n + '"]');
     const checkLengthLabels = async () => {
       const labels = page.locator('#groups .set :is(h2, h3)');
@@ -188,13 +192,13 @@ async function check(width, offline) {
           ['::before', '::after'].every(side => getComputedStyle(label, side).content === 'none');
       })));
     };
-    const checkClueResults = async (focused = 0) => {
+    const checkClueResults = async (focused = 0, total) => {
       const count = await words.count();
       assert.equal(await answerHint.isVisible(), count > 0);
       assert.equal(await page.locator('#filter, #filters, #mask, #options').count(), 0);
       assert.equal(await page.isHidden('#total'), true);
       assert.doesNotMatch(await page.innerText('#answers'), /Filtrera|\d+ svar|kryss/i);
-      assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), count + ' svar');
+      assert.equal(await page.getByRole('status').filter({ hasText: /svar$/ }).textContent(), (total ?? count) + ' svar');
       const target = count ? words.nth(focused) : page.locator('.empty');
       assert.ok(await target.evaluate(el => el === document.activeElement));
       await checkWidth();
@@ -275,6 +279,10 @@ async function check(width, offline) {
     await page.click('#search');
     if (offline) {
       await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
+      await tryLetters.click();
+      assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+      await page.locator('#notice').filter({ hasText: 'Anslut till internet' }).waitFor();
+      await checkWidth();
       assert.equal(await words.count(), 0);
       await page.locator('#home').press('Enter');
       assert.equal(await query.inputValue(), '');
@@ -464,6 +472,30 @@ async function check(width, offline) {
     await words.filter({ hasText: /^ACCENTUERING$/ }).click();
     await words.filter({ hasText: /^BETONING$/ }).waitFor();
     assert.equal(await query.inputValue(), 'ACCENTUERING');
+
+    const beforeLetters = letterCalls;
+    await tryLetters.click();
+    await words.filter({ hasText: /^BOK$/ }).waitFor();
+    assert.equal(await page.locator('#t1').getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await cells.evaluateAll(inputs => inputs.map(input => input.value)), ['B', '', 'K']);
+    assert.equal(letterCalls, beforeLetters + 1);
+    await checkWidth();
+
+    const beforeClue = lookups;
+    await tryClue.press('Enter');
+    await words.filter({ hasText: /^FORT$/ }).waitFor();
+    assert.equal(await page.locator('#t0').getAttribute('aria-selected'), 'true');
+    assert.equal(await query.inputValue(), 'SNABB');
+    assert.equal(lookups, beforeClue + 1);
+    assert.equal(await words.count(), 12);
+    await checkClueResults(0, 13);
+    // Returning to the same clue must replace the visible letter matches.
+    await page.click('#t1');
+    await words.filter({ hasText: /^BOK$/ }).waitFor();
+    await tryClue.click();
+    await words.filter({ hasText: /^FORT$/ }).waitFor();
+    assert.equal(await words.count(), 12);
+    await checkClueResults(0, 13);
     await page.click('#reset');
 
     const beforeSuggestions = lookups;
@@ -499,8 +531,10 @@ async function check(width, offline) {
 }
 
 try {
+  await checkPolicy(browser);
   await checkStatistics(browser);
   await checkObservations(browser);
+  await checkDiscovery(browser);
   for (const width of [360, 1280]) {
     await checkReset(browser, { viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360 });
     await checkLinks(browser, width);

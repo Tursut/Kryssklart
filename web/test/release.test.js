@@ -94,6 +94,43 @@ test('Direct Upload hides the app and preserves nested binary assets', t => {
   assert.throws(() => buildPages(root, {key}, '120000 blob b\tlink'), /Unexpected/);
 });
 
+test('Only public builds advertise the homepage and its sharing image', t => {
+  const homepage = 'https://kryssklart.se/';
+  const key = 'x'.repeat(43);
+  const files = ['index.html', 'kryssklart.png'];
+  const tree = files.map((name, i) => `100644 blob ${i}\t${name}`).join('\n');
+  for (const publicSite of [false, true]) {
+    const root = mkdtempSync(join(tmpdir(), 'discovery-test-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    buildPages(root, publicSite ? { publicSite } : { key }, tree,
+      i => readFileSync(new URL('../public/' + files[i], import.meta.url)));
+    const html = readFileSync(join(root, publicSite ? '' : key, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, new RegExp(key));
+    if (!publicSite) {
+      assert.match(html, /name="robots" content="noindex,nofollow"/);
+      assert.doesNotMatch(html, /canonical|og:|twitter:|sitemap/);
+      assert.deepEqual(readdirSync(root).sort(), ['404.html', '_headers', key]);
+      assert.deepEqual(readdirSync(join(root, key)), ['index.html']);
+      continue;
+    }
+    assert.doesNotMatch(html, /noindex|nofollow/);
+    assert.ok(html.includes(`<link rel="canonical" href="${homepage}">`));
+    assert.ok(html.includes(`property="og:url" content="${homepage}"`));
+    assert.ok(html.includes(`property="og:image" content="${homepage}kryssklart.png"`));
+    const image = readFileSync(join(root, 'kryssklart.png'));
+    assert.equal(image.readUInt32BE(16), 1200);
+    assert.equal(image.readUInt32BE(20), 630);
+    const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
+    assert.deepEqual(robots.trimEnd().split('\n'), [
+      'User-agent: GPTBot', 'User-agent: CCBot', 'Disallow: /', '',
+      'User-agent: *', 'Allow: /', '', `Sitemap: ${homepage}sitemap.xml`
+    ]);
+    const xml = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+    assert.match(xml, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+    assert.deepEqual(xml.match(/<loc>.*?<\/loc>/g), [`<loc>${homepage}</loc>`]);
+  }
+});
+
 test('Automatic builds require the designated main revision and an unambiguous mode', () => {
   const main = {CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_COMMIT_SHA:'abc'};
   const key = 'z'.repeat(43);
@@ -114,8 +151,38 @@ test('The explicit launch build serves the website at the domain root', t => {
     CF_PAGES:'1', CF_PAGES_BRANCH:'main', CF_PAGES_COMMIT_SHA:'abc', KRYSSKLART_SITE:'kryssklart.se'
   }, 'abc');
   buildPages(root, target, '100644 blob a\tindex.html\n100644 blob b\t.nojekyll', () => Buffer.from('<head>'));
-  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers','index.html']);
+  assert.deepEqual(readdirSync(root).sort(), ['404.html','_headers','index.html','robots.txt','sitemap.xml']);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('https://kryssklart.se/'));
   assert.doesNotMatch(html + readFileSync(join(root, '_headers'), 'utf8'), /noindex/);
+});
+
+test('Pages enforces browser policies and only permits analytics in public builds', t => {
+  for (const publicSite of [false, true]) {
+    const root = mkdtempSync(join(tmpdir(), 'policy-test-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    buildPages(root, publicSite ? { publicSite } : { key: 'x'.repeat(43) },
+      '100644 blob a\tindex.html', () => Buffer.from('<head>'));
+    const [rule, ...lines] = readFileSync(join(root, '_headers'), 'utf8').trimEnd().split('\n');
+    assert.equal(rule, '/*');
+    assert.ok(lines.every(line => line.startsWith('  ') && line.length <= 2000));
+    assert.ok(lines.includes('  X-Frame-Options: DENY'));
+    assert.ok(lines.includes('  X-Content-Type-Options: nosniff'));
+    assert.ok(lines.includes('  Referrer-Policy: no-referrer'));
+    const prefix = '  Content-Security-Policy: ';
+    const policies = lines.filter(line => line.startsWith(prefix));
+    assert.equal(policies.length, 1);
+    const directives = policies[0].slice(prefix.length).split('; ');
+    for (const name of ['default-src', 'base-uri', 'frame-ancestors', 'form-action', 'worker-src']) {
+      assert.ok(directives.includes(name + " 'none'"), name);
+    }
+    for (const name of ['script-src', 'style-src', 'img-src', 'font-src']) {
+      assert.ok(directives.includes(name + " 'self'"), name);
+    }
+    const rpc = 'https://rzsodspihzluwkgaiywb.supabase.co/rest/v1/rpc/';
+    const allowed = [rpc + 'kryssklart_answers', rpc + 'kryssklart_sok', rpc + 'kryssklart_report'];
+    if (publicSite) allowed.push(rpc + 'observe_search', 'https://api-eu.mixpanel.com/track/');
+    assert.ok(directives.includes('connect-src ' + allowed.join(' ')));
+    assert.equal(directives.length, 10);
+  }
 });

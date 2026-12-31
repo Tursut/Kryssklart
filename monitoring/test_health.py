@@ -2,7 +2,7 @@ from contextlib import redirect_stdout
 import io
 import unittest
 from unittest.mock import Mock, patch
-from health import check, expected_revision, PAGES, search_ok, site_ok
+from health import APEX, PAGES, check, expected_revision, public_site_ok, search_ok, site_ok, website_checks
 
 KEY = 'z' * 43
 SHA = 'a' * 40
@@ -58,6 +58,38 @@ class HealthTest(unittest.TestCase):
             data = pages()
             del data[2][1][header]
             self.assertFalse(site_ok(PAGES, KEY, SHA, Mock(side_effect=data)))
+
+    def test_public_homepage(self):
+        headers = {'X-Kryssklart-Revision': SHA, 'Referrer-Policy': 'no-referrer'}
+        page = (200, dict(headers, **{'Content-Type': 'text/html; charset=utf-8'}),
+                f'<link rel="canonical" href="{APEX}"> id="query" id="pattern" src="app.js"')
+        script = (200, dict(headers, **{'Content-Type': 'text/javascript'}), 'code')
+        read = Mock(side_effect=[page, script])
+        self.assertTrue(public_site_ok(SHA, read))
+        self.assertEqual([call.args[0] for call in read.call_args_list], [APEX, APEX+'app.js'])
+        self.assertFalse(public_site_ok('b'*40, Mock(side_effect=[page, script])))
+        for invalid in [(404, page[1], page[2]), (200, page[1], page[2]+'NOINDEX'),
+                        (200, page[1], page[2].replace(APEX, PAGES)),
+                        (200, {**page[1], 'X-Robots-Tag': 'noindex'}, page[2])]:
+            self.assertFalse(public_site_ok(SHA, Mock(side_effect=[invalid, script])))
+        for invalid in [page, (200, script[1], ' '), (404, script[1], 'code'),
+                        (200, {**script[1], 'X-Kryssklart-Revision': 'b'*40}, 'code')]:
+            self.assertFalse(public_site_ok(None, Mock(side_effect=[page, invalid])))
+
+    @patch('health.PUBLIC_SITE', True)
+    @patch('health.site_ok')
+    @patch('health.public_site_ok', return_value=True)
+    def test_public_mode_skips_unlisted_probes(self, public, unlisted):
+        self.assertEqual(website_checks(SHA), [True])
+        public.assert_called_once_with(SHA)
+        unlisted.assert_not_called()
+
+    @patch('health.PUBLIC_SITE', False)
+    @patch.dict('os.environ', {'KRYSSKLART_CHECK_APEX': 'true', 'KRYSSKLART_PREVIEW_PATH': KEY})
+    @patch('health.site_ok', return_value=True)
+    def test_unlisted_mode_checks_both_hosts(self, unlisted):
+        self.assertEqual(website_checks(SHA), [True, True])
+        self.assertEqual([c.args for c in unlisted.call_args_list], [(PAGES, KEY, SHA), (APEX, KEY, SHA)])
 
     def test_revision_grace(self):
         with patch('health.time.time', return_value=1000), patch(

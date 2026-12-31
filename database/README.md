@@ -56,15 +56,15 @@ For rollback, revoke execute on public.kryssklart_ledtrad(text) and kryssklart.c
 
 After importing and reviewing a batch, changing permissions, withdrawing data or updating Synlex, run [tagline-counts.sql](tagline-counts.sql) in the private Supabase SQL editor for Kryssklart. It reads the full current dataset and returns one row. Never add a new batch size to a previous count. The same clue can occur in many crosswords.
 
-| Metric | What counts | Verified total for #91 | Homepage |
+| Metric | What counts | Verified total for #113 | Homepage |
 | --- | --- | ---: | ---: |
-| `crossword_clues` | Each distinct normalized clue with at least one answer eligible for public lookup | 53,294 | 50,000 |
+| `crossword_clues` | Each distinct normalized clue with at least one answer eligible for public lookup | 166,411 | 10 000-tals ledtrådar |
 | `synonym_pairs` | Each unordered Synlex pair | 18,689 | 18,000 |
 
 - Mirror [clue lookup](observations/002_clue_lookup.sql). Require a verified, conflict-free reading, an eligible answer and evidence in an active batch with current public lookup or index rights. Repeated clues and different answers to the same clue count once. Dictionary definitions, generated templates and word forms add nothing to this count.
 - The Swedish tagline uses “synonymer” for synonym relationships. The unit is a pair, so the count differs from the number of distinct answer words. For Synlex, convert each answer to the same lowercase lookup key as the input. Sort the two keys within each pair and count distinct pairs. For example, `snabb → kvick` and `kvick → snabb` count once. One-way entries also count once. Exclude self-pairs.
 
-Use `display_clues` and `display_pairs` in the [homepage tagline](../web/public/index.html). “Över” requires strictly more than the displayed values. Use the largest lower multiple of 10,000 for clues and 1,000 for pairs. For example, 60,000 clues still shows 50,000 and 60,001 shows 60,000. If either threshold falls to zero, omit that claim. Check for decreases too.
+For the [homepage tagline](../web/public/index.html), the owner selected “10 000-tals ledtrådar” for launch. Verify that the underlying total still supports the claim after each import. Keep `display_clues` for reference only. Use `display_pairs` for the separate synonym figure, rounded down to the next strictly lower multiple of 1,000. Review decreases too.
 
 The copy is static. When either displayed value changes, update the tagline and this snapshot together, run the [web checks](../handbook/testing.md) and publish through the [Pages release process](../handbook/deployment.md). No database query runs on page load.
 

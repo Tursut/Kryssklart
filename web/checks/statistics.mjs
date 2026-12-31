@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { pageAsset, watchPolicy } from './pages.mjs';
 import { mixpanelConfig } from '../public/site-config.js';
 
 // Run the real SDK at the configured origin, with no external traffic.
@@ -10,6 +10,7 @@ export async function checkStatistics(browser) {
     errors = [];
   let blocked = false;
   page.on('pageerror', (error) => errors.push(error.message));
+  await watchPolicy(page, errors);
   page.setDefaultTimeout(5000);
   await page.route('**/*', async (route) => {
     const request = route.request();
@@ -17,7 +18,7 @@ export async function checkStatistics(browser) {
     if (request.url().startsWith(base)) {
       const name = url.pathname.slice(mixpanelConfig.path.length) || 'index.html';
       if (blocked && name === 'vendor/mixpanel.js') return route.abort();
-      return route.fulfill({ path: join('web', 'public', name) });
+      return route.fulfill(pageAsset(name, true));
     }
     if (url.pathname === '/rest/v1/rpc/observe_search') return route.fulfill({ status: 204 });
     if (url.pathname === '/rest/v1/rpc/kryssklart_report') return route.fulfill({ json: true });
@@ -83,6 +84,15 @@ export async function checkStatistics(browser) {
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(events.at(-1).event, 'page_viewed');
     assert.notEqual(events.at(-1).properties.distinct_id, props[0].distinct_id);
+    const beforeGuide = events.length;
+    await page.click('.search-help [data-example=clue]');
+    await page.locator('.word').first().waitFor();
+    await page.waitForLoadState('networkidle');
+    const guide = events.slice(beforeGuide);
+    assert.deepEqual(guide.map(e => e.event), ['example_used', 'search_submitted', 'search_results_viewed']);
+    assert.equal(guide[1].properties.search_source, 'example');
+    assert.equal(guide[1].properties.is_example, true);
+    assert.doesNotMatch(JSON.stringify(guide), /SNABB|FORT/);
     blocked = true;
     const before = events.length;
     await page.reload({ waitUntil: 'networkidle' });

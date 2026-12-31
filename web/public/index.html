@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#dcf2ff" />
-    <title>Kryssklart – Korsordshjälp</title>
+    <title>Korsordshjälp – sök på ledtråd eller bokstäver | Kryssklart</title>
+    <meta name="description" content="Hitta svar på svenska korsordsledtrådar eller sök efter ord med kända bokstäver. Ange ordets längd och lämna okända rutor tomma." />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
@@ -53,7 +54,7 @@
             Nytt ord
           </button>
         </header>
-        <p class="tagline">Korsordshjälp med över 50&nbsp;000&nbsp;ledtrådar och 18&nbsp;000&nbsp;synonymer</p>
+        <p class="tagline">Korsordshjälp med 10&nbsp;000-tals&nbsp;ledtrådar och 18&nbsp;000&nbsp;synonymer</p>
         <div class="sky">
           <svg class="cloud far" aria-hidden="true" viewBox="0 0 56 18">
             <path d="M7 18a7 7 0 0 1 0-14q3 0 5 2a12 12 0 0 1 22 2a8 8 0 0 1 14 1h3a4.5 4.5 0 0 1 0 9Z"/>
@@ -235,6 +236,21 @@
         </div>
       </section>
       <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
+      <div class="search-help">
+        <section>
+          <h2>Hitta svar på korsordsledtrådar</h2>
+          <p>Har du bara ledtråden? Välj <strong>Ledtråd</strong> och skriv ett ord eller en hel fras från krysset.
+            Du får svaren grupperade efter längd. Tryck på ett svar för att söka vidare.</p>
+          <button type="button" data-example="clue" value="SNABB" hidden>Prova ledtråden ”snabb” <span aria-hidden="true">→</span></button>
+        </section>
+        <section>
+          <h2>Korsordshjälp efter antal bokstäver</h2>
+          <p>Välj <strong>Bokstäver</strong> och ange hur många rutor du har.
+            Fyll i de bokstäver du kan och lämna resten tomt. Saknar du mittenbokstaven
+            i <strong>B?K</strong> kan svaret vara <strong>BOK</strong>.</p>
+          <button type="button" data-example="letters" value="B?K" hidden>Prova B?K <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
     </main>
     <dialog id="reportDialog" aria-labelledby="reportTitle">
       <h2 id="reportTitle" tabindex="-1" autofocus>Hjälp oss förbättra Kryssklart</h2>
@@ -255,11 +271,6 @@
       <div class="footer-inner">
         <div class="footer-intro">
           <section>
-            <h2>Kryssklart</h2>
-            <p>Hjälp med svenska korsord. Sök på en ledtråd eller fyll i de bokstäver du kan.
-              Prova B?K för att hitta BOK. Tryck på ett svar för att söka vidare.</p>
-          </section>
-          <section>
             <h2>Användningsvillkor</h2>
             <p>Du får använda Kryssklart för att lösa korsord manuellt.
               Du får inte använda tjänsten via program eller botar, automatisera sökningar
@@ -275,6 +286,10 @@
             Vi sparar dagsstatistik med ledtrådar och bokstavsmönster tills vidare,
             även om de bara sökts en gång. Skriv inte personuppgifter.
             Vi sparar inga användar-ID:n i sökstatistiken.</p>
+          <p>Vi använder också Mixpanel i EU för att se hur sökning och delning används.
+            Varje sidladdning får ett nytt slumpmässigt ID. Vi skickar inga ledtrådar,
+            bokstavsmönster eller svar till Mixpanel. Om du aktiverar Do Not Track eller
+            Global Privacy Control i webbläsaren stängs båda typerna av statistik av.</p>
         </section>
         <details id="credits">
           <summary>Ordlista, källor och licenser</summary>
