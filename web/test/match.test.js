@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
+import { clueSuggestions, match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
 const words = ['äpple', 'argon', 'bok', 'ost', ...Array.from({ length: 10 }, (_, i) => 'x'.repeat(i + 1))];
 
 test('Svenska bokstäver och olika Unicode-former', () => {
@@ -29,6 +29,21 @@ test('Bara giltiga tecken och längder', () => {
   for (let n=1; n<=10; n++) {
     const hits = match(words, parsePattern('?'.repeat(n)));
     assert.ok(hits.length > 0 && hits.every(hit=> hit.length === n));
+  }
+});
+
+test('Suggest shorter clues and known base forms without guessing suffixes', () => {
+  assert.deepEqual(clueSuggestions('  ”FINNS   I STALLET?” '), ['STALLET', 'STALL']);
+  assert.deepEqual(clueSuggestions('Kan ses i röda havet'), ['RÖDA HAVET', 'HAVET']);
+  assert.deepEqual(clueSuggestions('Sjo\u0308n'), ['SJÖ']);
+  assert.deepEqual(clueSuggestions('Kallt vatten'), ['VATTEN']);
+  assert.deepEqual(clueSuggestions('En snabb häst'), ['SNABB HÄST', 'HÄST']);
+});
+
+test('Skip the original clue, filler words, negations and unreliable fragments', () => {
+  for (const clue of ['', 'Ö', 'vatten', 'Är en', 'Kan man', 'Gör någon', 'Inte glad', 'utan färg',
+    'finns i 123', 'på A-B', 'i ' + 'x'.repeat(22)]) {
+    assert.deepEqual(clueSuggestions(clue), [], clue);
   }
 });
 

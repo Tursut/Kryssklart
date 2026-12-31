@@ -687,6 +687,20 @@ h2 {
   line-height: 1.55;
   margin-top: 20px;
 }
+.empty {
+  text-wrap: balance;
+}
+.empty .samples button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.switchMode {
+  display: flex;
+  min-height: 44px;
+  margin: 4px auto -8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 button:disabled {
   opacity: 0.68;
   cursor: wait;
