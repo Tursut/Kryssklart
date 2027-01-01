@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeClue, clueMatches, parsePattern } from '../public/match.js';
-import { phrases } from '../public/phrases.js';
-import { definitions } from '../public/definitions.js';
+import { phrases } from '../../database/input/phrases.js';
+import { definitions } from '../../database/input/definitions.js';
 
 const lookup = (index, text, mask) => clueMatches(index, normalizeClue(text), parsePattern(mask));
 

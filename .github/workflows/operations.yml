@@ -1,0 +1,55 @@
+# The private morning check sends the verdict. The scheduled job only checks freshness.
+# Failed runs and drills also count as recent dispatches. See handbook/ci.md (#64).
+name: Kryssklart – privat driftkontroll
+on:
+  workflow_dispatch:
+    inputs:
+      alert:
+        description: 'Kräver privat kontroll'
+        type: boolean
+        required: true
+      drill:
+        description: 'Testlarm'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 7 * * *'
+      timezone: 'Europe/Stockholm'
+
+permissions:
+  actions: read
+
+jobs:
+  status:
+    if: github.repository == 'Tursut/Kryssklart' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Kontrollera signal
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ALERT: ${{ inputs.alert }}
+          DRILL: ${{ inputs.drill }}
+        run: |
+          if [ "$DRILL" = true ]; then
+            echo "::error::Simulerat driftlarm"
+            exit 1
+          fi
+          if [ "$ALERT" != false ]; then
+            echo "::error::Kontrollera den privata driftrapporten i ChatGPT."
+            exit 1
+          fi
+          echo "Kontroll mottagen"
+      - name: Kontrollera att rapporteringen körs
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api 'repos/Tursut/Kryssklart/actions/workflows/operations.yml/runs?event=workflow_dispatch&branch=main&status=completed&per_page=20' \
+            --jq '[.workflow_runs[] | select(.actor.login=="Tursut" and (.conclusion=="success" or .conclusion=="failure"))][0].created_at')
+          export TZ=Europe/Stockholm
+          morning=$(date -d 'today 06:00' +%s)
+          if [ -z "$latest" ] || [ "$latest" = null ] || (( $(date -d "$latest" +%s) < morning )); then
+            echo "::error::Ingen aktuell driftsignal. Kontrollera schemat i ChatGPT."
+            exit 1
+          fi

@@ -1,77 +1,313 @@
 <!doctype html>
 <html lang="sv">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f0">
-  <title>Kryssklart – Hitta rätt ord i korsordet</title>
-  <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
-</head>
-<body>
-  <header>
-    <div class="bar">
-      <div class="brand"><img src="mark.svg" alt="" width="34" height="34">Kryssklart<span>.</span></div>
-      <button type="button" id="reset">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></svg>
-        Nytt ord
-      </button>
-    </div>
-  </header>
-  <main>
-    <img class="drawing" src="kryss.svg" alt="" width="272" height="146">
-    <h1>Hitta rätt ord</h1>
-    <form autocomplete="off">
-      <fieldset>
-        <legend>Hur många rutor har ordet?</legend>
-        <div id="lengths"></div>
-      </fieldset>
-      <fieldset class="pattern" aria-describedby="hint">
-        <legend>Fyll i bokstäverna du har</legend>
-        <div id="letters"></div>
-        <p id="hint">Lämna okända rutor tomma.</p>
-        <p id="notice" role="status"></p>
-      </fieldset>
-      <div id="clue-box">
-        <label for="clue">Ledtråd <small>(valfritt)</small></label>
-        <div class="slot clue-slot">
-          <textarea rows="1" id="clue" maxlength="120" spellcheck="false" autocapitalize="characters" autocorrect="off" autocomplete="off" enterkeyhint="search" placeholder=" "></textarea>
-          <button type="button" aria-label="Rensa ledtråd" id="erase" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
-          <span id="measure" aria-hidden="true"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#dcf2ff" />
+    <title>Korsordshjälp – sök på ledtråd eller bokstäver | Kryssklart</title>
+    <meta name="description" content="Hitta svar på svenska korsordsledtrådar eller sök efter ord med kända bokstäver. Ange ordets längd och lämna okända rutor tomma." />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body id="start">
+    <main>
+      <div class="panel">
+        <header>
+          <h1>
+            <a id="home" href="" aria-label="Kryssklart – till startsidan">
+              <svg
+                class="logo"
+                aria-hidden="true"
+                width="27"
+                height="27"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 34 34"
+                fill="currentColor"
+              >
+                <rect x="0" y="0" width="10" height="10" rx="2.1" />
+                <rect x="12" y="0" width="10" height="10" rx="2.1" />
+                <rect x="12" y="12" width="10" height="10" rx="2.1" />
+                <rect x="24" y="12" width="10" height="10" rx="2.1" />
+                <rect x="0" y="24" width="10" height="10" rx="2.1" />
+                <rect x="12" y="24" width="10" height="10" rx="2.1" />
+                <rect x="24" y="0" width="10" height="10" rx="2.1" />
+              </svg>
+              Kryssklart
+              <span>.</span>
+            </a>
+          </h1>
+          <button id="reset">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6" />
+            </svg>
+            Nytt ord
+          </button>
+        </header>
+        <p class="tagline">Korsordshjälp med tiotusentals ledtrådar och synonymer</p>
+        <div class="sky">
+          <svg class="cloud far" aria-hidden="true" viewBox="0 0 56 18">
+            <path d="M7 18a7 7 0 0 1 0-14q3 0 5 2a12 12 0 0 1 22 2a8 8 0 0 1 14 1h3a4.5 4.5 0 0 1 0 9Z"/>
+          </svg>
+          <svg class="cloud middle" aria-hidden="true" viewBox="0 0 76 30">
+            <path d="M9 30a9 9 0 0 1 0-18h4a12 12 0 0 1 17-6a17 17 0 0 1 30 7a9 9 0 1 1 7 17Z"/>
+          </svg>
+          <svg class="cloud near" aria-hidden="true" viewBox="0 0 108 40">
+            <path d="M11 40a11 11 0 0 1 1-22a15 15 0 0 1 20-8a22 22 0 0 1 40 6a13 13 0 0 1 21 5a10 10 0 1 1 5 19Z"/>
+          </svg>
+          <button type="button" class="sun-button" aria-label="Lek med solen">
+            <svg aria-hidden="true" class="sun" viewBox="0 0 124 90" fill="none">
+              <g class="rays" stroke="#f5a928" stroke-width="5" stroke-linecap="round">
+                <path d="M12 63l-8 1M15 44l-8-3M26 27l-6-6M42 16l-3-8M62 12V3M82 16l4-8M98 27l6-6M109 44l9-3M112 63l8 1"/>
+              </g>
+              <circle cx="62" cy="63" r="43" fill="#ffca39"/>
+              <path d="M28 52Q34 34 52 29" stroke="#ffe98c" stroke-width="4" stroke-linecap="round"/>
+              <g class="face">
+                <g class="eyes" fill="#154436"><ellipse cx="46" cy="54" rx="3.5" ry="5.8"/><ellipse cx="78" cy="54" rx="3.5" ry="5.8"/></g>
+                <g class="cheeks" fill="#ff8f53"><ellipse cx="34" cy="64" rx="7" ry="4"/><ellipse cx="90" cy="64" rx="7" ry="4"/></g>
+                <path class="mouth" d="M54 63q8 11 16 0" stroke="#184535" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="closed-eyes" d="M41 54q5-7 10 0M73 54q5-7 10 0" stroke="#154436" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+                <g class="shades" opacity="0" fill="#153c38">
+                  <path d="M27 47h70v4h-3q-2 14-14 14T65 52h-6q-3 13-15 13T30 51h-3Z"/>
+                  <path d="M37 56l5-5m29 5 5-5" stroke="#a5efde" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <path class="brows" opacity="0" d="M39 42l13 6m20 0 13-6" stroke="#154436" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path class="stars" opacity="0" fill="#fffce1" d="M16 21l3 8 7 3-7 3-3 8-3-8-7-3 7-3ZM97 8l3 8 7 3-7 3-3 8-3-8-7-3 7-3ZM109 49l2 5 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+            </svg>
+          </button>
         </div>
+        <div role="tablist" aria-label="Söksätt">
+          <button id="t0" role="tab" aria-selected="true" aria-controls="clueForm">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 18l-2 3V6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H5zM7 8h10M7 13h6" />
+            </svg>
+            Ledtråd
+          </button>
+          <button id="t1" role="tab" aria-selected="false" tabindex="-1" aria-controls="letterForm">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <path d="M3 12h18M12 3v18" />
+            </svg>
+            Bokstäver
+          </button>
+        </div>
+        <form role="tabpanel" aria-labelledby="t0" id="clueForm" autocomplete="off">
+          <label class="prompt" for="query">Din ledtråd</label>
+          <div class="line">
+            <div class="field">
+              <textarea rows="1" id="query"
+                autocapitalize="characters"
+                enterkeyhint="search"
+                autocorrect="off"
+                spellcheck="false"
+                maxlength="120"></textarea>
+              <button type="button" aria-label="Rensa ledtråd" hidden id="clear">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.85"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 6 12 12M6 18 18 6" />
+                </svg>
+              </button>
+            </div>
+            <button class="primary" type="submit" id="search" aria-label="Sök">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.85"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="10.5" cy="10.5" r="6.9" />
+                <path d="m16 16 5 5" />
+              </svg>
+              Sök
+            </button>
+          </div>
+        </form>
+        <form role="tabpanel" aria-labelledby="t1" id="letterForm" hidden autocomplete="off">
+          <div class="prompt" id="sizeLabel">Hur många rutor?</div>
+          <div class="sizes" id="quick" role="group" aria-labelledby="sizeLabel"></div>
+          <div class="sizes" id="extra" role="group" aria-label="Fler ordlängder" hidden></div>
+          <div class="letterHeading">
+            <div class="prompt" id="letterLabel">Kända bokstäver</div>
+            <button hidden id="clean" type="button">Rensa</button>
+          </div>
+          <div id="pattern" class="cells" role="group" aria-labelledby="letterLabel"></div>
+          <div class="bottom">
+            <span id="hint">Lämna okända rutor tomma.</span>
+            <button type="submit" id="findWords" class="primary">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.85"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="10.5" cy="10.5" r="6.9" />
+                <path d="m16 16 5 5" />
+              </svg>
+              Sök ord
+            </button>
+          </div>
+        </form>
       </div>
-      <button type="submit" class="search">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16.2 16.2 5 5"/></svg>
-        <span id="search-label">Hitta svaret</span>
-      </button>
-    </form>
-    <section id="results" aria-labelledby="count" hidden>
-      <h2 id="count" tabindex="-1"></h2>
-      <p id="source"></p>
-      <div id="alternatives"></div>
-      <ul></ul>
-      <button type="button" class="text-button" id="letters-only" hidden>Sök enbart i ordlistan</button>
-      <p id="more-error" role="status"></p>
-      <button id="more" class="text-button" type="button">Visa fler ord</button>
-    </section>
-    <div class="try" id="examples">Prova en ledtråd
-      <button id="example" data-clue="lek">LEK</button>
-      <button data-clue="stup">STUP</button>
-      <button data-clue="kika">KIKA</button>
-    </div>
-    <details id="credits" hidden>
-      <summary>Om ordlistan och statistik</summary>
-      <p>Vi har valt ut ord på 1–10 bokstäver, slagit ihop dubbletter och sorterat dem efter grundform och hur vanliga de är. En del namn, förkortningar och nyare ord saknas.</p>
-      <p>Ordformer från <a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och frekvenser från <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025). Båda distribueras av Språkbanken under <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</p>
-      <p>Ledtrådar slås upp i webbläsaren med hjälp av <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a> (Viggo Kann, KTH). Vi har valt ut och sorterat svar ur ordlistan och lagt till några egna ledtrådar. Namn kan förekomma bland ledtrådssvaren även om de saknas i ordlistan.</p>
-      <p>Vi har också lagt till egna korsordsfrågor och fakta om geografi, kultur och grundämnen från <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata (CC0)</a>. Svenska ordförklaringar från <a href="https://folkets-lexikon.csc.kth.se/folkets/om.html">Folkets lexikon</a> (KTH och bidragsgivare, 2024) har valts ut, normaliserats och gjorts sökbara i omvänd riktning. Både originalet och vår bearbetning av ordförklaringarna omfattas av <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</p>
-      <p>Uppgifter om pristagare kommer från <a href="https://www.nobelprize.org/about/developer-zone-2/">NobelPrize.org</a> (CC0). Korta definitioner från <a href="https://sv.wiktionary.org/">svenska Wiktionarys bidragsgivare</a> har valts ut, normaliserats och vänts till ledtrådar. Både originalet och vår bearbetning av dessa definitioner omfattas av <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>. Automatiskt framtagna förslag kan vara ofullständiga eller felaktiga.</p>
-      <p id="wiki-links" hidden></p>
-      <p class="online">Vid sökning i hela ordlistan skickas bokstavsmönstret till Supabase. Ledtråden stannar i din webbläsare.</p>
-      <p class="online">Vi mäter sidvisningar och hur sökningen fungerar med Mixpanel i EU. Varje sidladdning får ett nytt slumpmässigt ID. Statistiken innehåller bland annat ordlängd, antal kända bokstäver, antal träffar och svarstid. Vi skickar inga bokstäver eller svar till Mixpanel. Vi respekterar webbläsarens Do Not Track och Global Privacy Control.</p>
-    </details>
-    <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
-  </main>
-</body>
+      <section class="output" aria-label="Sökresultat">
+        <p id="notice" role="status"></p>
+        <div id="intro" tabindex="-1">
+          <p></p>
+          <div class="samples" aria-live="polite" aria-atomic="true"></div>
+          <button type="button" id="shuffle">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" aria-hidden="true">
+              <g transform="rotate(-15 12 12)">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <path stroke-width="3" stroke-linecap="round" d="M8 8h0m4 4h0m4 4h0" />
+              </g>
+            </svg>
+            Nya exempel
+          </button>
+        </div>
+        <p id="clueStatus" role="status"></p>
+        <div id="answers" hidden>
+          <h2 tabindex="-1" aria-live="polite" id="total" hidden></h2>
+          <div id="groups"></div>
+          <p id="answerHint" hidden>Tryck på ett ord för att söka vidare.</p>
+          <p id="pageError" role="status"></p>
+          <button id="showMore" hidden>Visa fler ord</button>
+          <div class="resultActions">
+            <button type="button" id="share" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/>
+              </svg>
+              Dela
+            </button>
+            <button id="report" type="button" aria-haspopup="dialog" hidden>Rapportera fel</button>
+          </div>
+          <p id="shareStatus" role="status"></p>
+          <input id="shareLink" aria-label="Kopiera länk" readonly hidden>
+        </div>
+      </section>
+      <noscript>Slå på JavaScript för att kunna söka efter ord.</noscript>
+      <div class="search-help">
+        <section>
+          <h2>Hitta svar på korsordsledtrådar</h2>
+          <p>Har du bara ledtråden? Välj <strong>Ledtråd</strong> och skriv ett ord eller en hel fras från krysset.
+            Du får svaren grupperade efter längd. Tryck på ett svar för att söka vidare.</p>
+          <button type="button" data-example="clue" value="SNABB" hidden>Prova ledtråden ”snabb” <span aria-hidden="true">→</span></button>
+        </section>
+        <section>
+          <h2>Korsordshjälp efter antal bokstäver</h2>
+          <p>Välj <strong>Bokstäver</strong> och ange hur många rutor du har.
+            Fyll i de bokstäver du kan och lämna resten tomt. Saknar du mittenbokstaven
+            i <strong>B?K</strong> kan svaret vara <strong>BOK</strong>.</p>
+          <button type="button" data-example="letters" value="B?K" hidden>Prova B?K <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
+    </main>
+    <dialog id="reportDialog" aria-labelledby="reportTitle">
+      <h2 id="reportTitle" tabindex="-1" autofocus>Hjälp oss förbättra Kryssklart</h2>
+      <form id="reportForm" autocomplete="off">
+        <p id="reportContext"></p>
+        <label for="reportAnswer">Vilket svar är fel?</label>
+        <select id="reportAnswer" required></select>
+        <label for="reportNote">Förklaring eller rätt svar (valfritt)</label>
+        <textarea id="reportNote" rows="3" maxlength="400" spellcheck="false"></textarea>
+        <p class="reportPrivacy">När du skickar sparas sökningen, svaret och din kommentar privat hos Supabase i upp till 30 dagar för att vi ska kunna rätta fel. Undvik personuppgifter.</p>
+        <p id="reportError" role="alert"></p>
+        <button class="primary" id="reportSend">Skicka rapport</button>
+      </form>
+      <p id="reportThanks" role="status" hidden>Vi har tagit emot din rapport.</p>
+      <button id="reportClose" type="button">Avbryt</button>
+    </dialog>
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-intro">
+          <section>
+            <h2>Användningsvillkor</h2>
+            <p>Du får använda Kryssklart för att lösa korsord manuellt.
+              Du får inte använda tjänsten via program eller botar, automatisera sökningar
+              eller hämta innehåll genom webbskrapning.</p>
+            <p>Sökningen syns i webbadressen och kan sparas i webbläsarens historik.
+              Den som får länken kan se vad du sökt på.</p>
+          </section>
+        </div>
+        <details id="credits">
+          <summary>Ordlista, källor och licenser</summary>
+          <p>Ordlistan omfattar 1–21 bokstäver. Vi har tagit bort dubbletter och sorterat efter
+            grundform och frekvens. Vissa namn, förkortningar och nya ord saknas.
+            Svarsförslagen kan vara fel. För källmaterialet gäller respektive licens.</p>
+          <ul>
+            <li><a href="https://doi.org/10.23695/agcm-ny22">SALDOs morfologi</a> (Språkbanken, 2017) och
+              <a href="https://doi.org/10.23695/7kq9-6n10">Flex</a> (Niklas Zechner, 2025).
+              Ordformer och frekvenser från Språkbanken under
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</li>
+            <li>Egna ledtrådar och utvalda, sorterade synonymer från
+              <a href="https://folkets-lexikon.csc.kth.se/synlex.html">Folkets synonymlexikon</a> (Viggo Kann, KTH).
+              <a href="synlex-license.txt">Licens och ändringar</a>.</li>
+            <li>Fakta från <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata</a>
+              och uppgifter om pristagare från
+              <a href="https://www.nobelprize.org/about/developer-zone-2/">NobelPrize.org</a> (båda CC0).</li>
+            <li>Ordförklaringar från <a href="https://folkets-lexikon.csc.kth.se/folkets/om.html">Folkets lexikon</a>
+              (KTH och bidragsgivare, 2024) under
+              <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>
+              och definitioner från <a href="https://sv.wiktionary.org/">svenska Wiktionarys bidragsgivare</a>
+              under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>.
+              Vi har valt ut, normaliserat och vänt dem till ledtrådar.
+              Varje licens gäller både originalet och vår bearbetning.</li>
+            <li>Typsnittet DM Sans används enligt <a href="dmsans.txt" download="OFL.txt">SIL Open Font License</a>.</li>
+          </ul>
+          <p id="wiki-links" hidden></p>
+        </details>
+        <a class="back-to-search" href="#start">Tillbaka till sökningen ↑</a>
+      </div>
+    </footer>
+  </body>
 </html>

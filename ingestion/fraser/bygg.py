@@ -8,7 +8,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-PUBLIC = HERE.parents[1] / 'web' / 'public'
+PUBLIC = HERE.parents[1] / 'database' / 'input'
 ANS = re.compile(r'[A-ZÅÄÖ]{1,10}')
 INDEX = defaultdict(list)
 DEFS = defaultdict(list)

@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+import { longWords } from "../../database/input/long-words.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeClue, clueMatches, parsePattern } from '../public/match.js';
-import { synonyms } from '../public/synlex.js';
+import { synonyms } from '../../database/input/synlex.js';
 
 const find = (text, pattern) => clueMatches(synonyms, normalizeClue(text), parsePattern(pattern));
 
@@ -37,8 +39,38 @@ test('Okänd ledtråd är skild från en känd ledtråd utan träff', () => {
 test('Alla ledtrådar har unika svar i giltigt format', () => {
   for (const [key, values] of Object.entries(synonyms)) {
     assert.equal(key, normalizeClue(key));
-    assert.match(values, /^[A-ZÅÄÖ]{1,10}( [A-ZÅÄÖ]{1,10})*$/);
+    assert.match(values, /^[A-ZÅÄÖ]{1,21}( [A-ZÅÄÖ]{1,21})*$/);
     const words = values.split(' ');
     assert.equal(words.length, new Set(words).size);
+  }
+});
+
+test('Reviewed synonyms work both ways and long answers belong to the word list', () => {
+  const pairs = readFileSync(new URL('../../ingestion/words/reciprocal.txt', import.meta.url), 'utf8');
+  for (const pair of pairs.trim().split('\n')) {
+    const [a, b] = pair.split(' ');
+    for (const [key, answer] of [[a, b], [b, a]]) {
+      const word = answer.toUpperCase();
+      assert.ok(find(key, '?'.repeat(word.length)).words.includes(word), pair);
+      if (word.length > 10) assert.ok(longWords[word.length].includes(word), word);
+    }
+  }
+});
+
+test('Categories, phrases and indirect links stay directional', () => {
+  assert.ok(!find('argon', '???????').words.includes('ÄDELGAS'));
+  assert.ok(!synonyms.hund?.includes('MÄNNISKANS'));
+  assert.deepEqual(find('människans bästa vän', '????').words, ['HUND']);
+  assert.ok(!synonyms.eftertryck?.includes('ACCENTUERING'));
+});
+
+test('Reverse direct synonyms without turning examples or different word forms into synonyms', () => {
+  for (const [a, b] of [['mjölksocker', 'laktos'], ['naturligtvis', 'givetvis'], ['stup', 'bråddjup']]) {
+    assert.ok(find(a, '?'.repeat(b.length)).words.includes(b.toUpperCase()));
+    assert.ok(find(b, '?'.repeat(a.length)).words.includes(a.toUpperCase()));
+  }
+  for (const [clue, answer] of [['motorfordon', 'bil'], ['fulländning', 'perfekt'], ['lek', 'kortlek']]) {
+    assert.ok(find(clue, '?'.repeat(answer.length)).words.includes(answer.toUpperCase()));
+    assert.ok(!find(answer, '?'.repeat(clue.length)).words.includes(clue.toUpperCase()));
   }
 });

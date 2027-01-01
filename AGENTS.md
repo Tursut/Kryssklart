@@ -1,5 +1,7 @@
 # Working on Kryssklart
 
+Start with the [task-to-file guide and decision history](handbook/first-change.md) and [verified database map](handbook/database-map.md). The [Swedish owner tour](handbook/sa-fungerar-kryssklart.html) is a reader-facing language exception. Keep it self-contained outside web/public.
+
 Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue](https://github.com/Tursut/Kryssklart/issues). Use the personal account **Tursut** for this repository. Verify the account and both remote URLs before writing to GitHub. Never use the company account.
 
 **Write all project documentation in English.** This includes README files, agent instructions, technical decisions, test guides and GitHub templates. Keep the product UI, crossword content and literal examples of user input in Swedish. Preserve source titles, identifiers and required license notices.
@@ -26,7 +28,7 @@ Read the [contribution workflow](CONTRIBUTING.md) and the relevant [GitHub issue
 
 ## Mixpanel
 
-Read the measurement plan before adding an event. Verify that it serves a product analytics need. The static GitHub Pages app sends events directly to Mixpanel. The owner selected measurement without a consent dialog. Minimize data, respect Do Not Track and Global Privacy Control, and review privacy implications when making changes. This choice is not a legal assessment.
+Read the measurement plan before adding an event. Verify that it serves a product analytics need. The new production client sends events only from https://kryssklart.se/ and keeps unlisted paths and pages.dev out of analytics. The owner selected measurement without a consent dialog. Minimize data, respect Do Not Track and Global Privacy Control, and review privacy implications when making changes. This choice is not a legal assessment.
 
 ### Initialization
 
@@ -41,17 +43,23 @@ The app has no accounts. Do not call `identify`, create profiles or call `reset`
 
 ### Measurement plan
 
-All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields are integers `word_length` and `known_letter_count` and boolean `is_example`. Counts and durations are numeric. Loading another page of results does not start a search.
+All calls originate in `web/public/app.js`. Every event has `platform=web`. Search fields include `search_mode` (clue or letters), `search_source` (form, example, answer, preview, deeplink or shared_link), integer `word_length` and `known_letter_count` and boolean `is_example`. Clue searches have no length or letter constraints, so both integers are zero. Keep the aggregate `result_count` for searches even when the UI hides it. Automatic letter previews emit no events. Explicit pagination after a preview uses source preview. A click on a result submits a new clue with source answer. Never send the clicked word or its position. Counts and durations are numeric. Loading another page of results does not start a search.
 
 | Event | Trigger | Fields beyond platform |
 | --- | --- | --- |
 | `page_viewed` | Page loads | None |
+| `search_mode_changed` | User switches tabs manually | `search_mode` |
 | `example_used` | Example fills the form | None |
-| `search_submitted` | New search starts | Search fields |
-| `search_results_viewed` | First page appears, including zero results | Search fields, `result_count`, `response_time_ms` |
+| `search_submitted` | Explicit search starts | Search fields |
+| `search_results_viewed` | First page of an explicit search appears, including zero results | Search fields, `result_count`, `response_time_ms` |
 | `more_results_viewed` | More words appear | Search fields, `result_count`, `response_time_ms`, `page_number` |
-| `search_failed` | User sees an error | Search fields, `error_type` (timeout or request_failed), `page_number` |
+| `search_failed` | User sees an error | Search fields, `error_type` (timeout or request_failed), `page_number`, `response_time_ms` |
 | `new_word_started` | User selects Nytt ord | None |
+| `share_clicked` | User activates Dela, including attempts later cancelled | `search_mode` |
+| `share_link_copied` | Clipboard write succeeds | `search_mode` |
+| `search_link_opened` | A valid new search link starts a lookup | Search fields |
+
+Use `shared_link` for the Dela marker and `deeplink` for untagged search URLs. Neither proves delivery or identifies a sender. Exclude both from `search_submitted` and `search_results_viewed`. Restoring a known history entry, including reload, emits no new search or link event. Continue measuring subsequent searches normally. Never send the fragment, URL or referrer to Mixpanel.
 
 ### Changes and verification
 
