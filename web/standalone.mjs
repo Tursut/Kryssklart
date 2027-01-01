@@ -6,7 +6,7 @@ function asset(name, type) {
   return 'data:' + type + ';base64,' + content.toString('base64');
 }
 const css = read('style.css').replace('dmsans.woff2', asset('dmsans.woff2', 'font/woff2'));
-const script = [read('match.js'), read('cells.js'), read('search.js'), read('report.js'), read('links.js'),
+const script = [read('match.js'), read('spelling.js'), read('cells.js'), read('search.js'), read('report.js'), read('links.js'),
   read('app.js').replace('if (permitted())', 'if (false)').replace('const statistics = endpoint', 'const statistics = false')]
   .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')

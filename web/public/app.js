@@ -2,6 +2,7 @@ import { readSearch, searchHash, searchHistory, shareSearch } from './links.js';
 import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
 import { normalizeClue, maxLength } from './match.js';
+import { spellingCandidate } from './spelling.js';
 import { search, searchClue, endpoint, previewDelay } from './search.js';
 
 
@@ -195,6 +196,10 @@ function updateLengths(expanded = false) {
 }
 
 const recentCalls = [];
+function recordLookup() {
+  recentCalls.push(performance.now());
+  if (recentCalls.length > 48) recentCalls.shift();
+}
 function schedulePreview() {
   // Previews skip Mixpanel. A displayed result can still settle in observations.js.
   clearTimeout(previewTimer);
@@ -313,7 +318,7 @@ function submitClue(value, source) {
   }
   startClueSearch(value, source);
 }
-function startClueSearch(value, source) {
+function startClueSearch(value, source, verifiedPage) {
   query.value = value.trim().toLocaleUpperCase('sv-SE');
   editClue();
   if (!normalizeClue(query.value)) {
@@ -322,7 +327,7 @@ function startClueSearch(value, source) {
   }
   query.blur();
   window.scrollTo(0, 0);
-  runSearch(source);
+  runSearch(source, 0, verifiedPage);
 }
 $('#clueForm').onsubmit = (e) => {
   e.preventDefault();
@@ -504,6 +509,39 @@ function restoreSearch(link, historyMode) {
   if (link) runSearch(historyMode ? 'history' : link.source);
 }
 
+let spellingCheck;
+async function offerSpelling(result, slot) {
+  const key = spellingCandidate(result.key);
+  if (!key) return;
+  if (result.correction === null) return;
+  if (!result.correction) {
+    // Leave room for deliberate searches. Verification never records a search event.
+    if (Date.now() < retryAt || previewDelay(recentCalls, performance.now()) > 450) return;
+    const check = new AbortController();
+    spellingCheck = check;
+    try {
+      recordLookup();
+      const page = await searchClue(key, check.signal);
+      if (check.signal.aborted || !slot.isConnected) return;
+      result.correction = page.total ? page : null;
+    } catch (error) {
+      if (!check.signal.aborted && error.retrySeconds) retryAt = Date.now() + error.retrySeconds * 1000;
+      return;
+    } finally {
+      if (spellingCheck === check) spellingCheck = null;
+    }
+  }
+  if (!result.correction) return;
+  const choice = button('Menade du ', () => {
+    confirmResult();
+    startClueSearch(key, 'form', result.correction);
+  });
+  const spelling = document.createElement('strong');
+  spelling.textContent = key;
+  choice.append(spelling, '?');
+  slot.append(choice);
+}
+
 function showNoMatches(letters) {
   const empty = document.createElement('div');
   empty.className = 'empty';
@@ -517,6 +555,11 @@ function showNoMatches(letters) {
   }
 
   empty.textContent = 'Ingen träff på ledtråden.';
+  const slot = document.createElement('div');
+  slot.className = 'spelling';
+  slot.setAttribute('aria-live', 'polite');
+  empty.append(slot);
+  offerSpelling(results.clue, slot);
   const switchMode = button('Sök med bokstäver', () => {
     confirmResult();
     choose('letters');
@@ -584,6 +627,11 @@ function showAttribution(words) {
   }
 }
 function stopSearch() {
+  spellingCheck?.abort();
+  spellingCheck = null;
+  finishSearch();
+}
+function finishSearch() {
   clearTimeout(previewTimer);
   clearTimeout(pending?.loading);
   pending?.finish?.();
@@ -602,7 +650,7 @@ function showPause(target) {
   target.textContent = 'Många sökningar från samma nätverk. Försök igen om ' + wait + '.';
 }
 
-async function runSearch(source, offset = 0) {
+async function runSearch(source, offset = 0, verifiedPage) {
   if (offset) confirmResult();
   else observations?.cancel();
   if (Date.now() < retryAt) {
@@ -661,11 +709,10 @@ async function runSearch(source, offset = 0) {
   let timeout;
   try {
     if (!navigator.onLine) throw new Error('offline');
-    recentCalls.push(performance.now());
-    if (recentCalls.length > 48) recentCalls.shift();
-    const task = letters
+    if (!verifiedPage) recordLookup();
+    const task = verifiedPage ?? (letters
       ? search(cells, offset, request.signal)
-      : searchClue(normalizeClue(query.value), request.signal, offset);
+      : searchClue(request.key, request.signal, offset));
     const page = await Promise.race([
       task,
       new Promise((_, reject) => {
@@ -739,7 +786,7 @@ async function runSearch(source, offset = 0) {
   } finally {
     clearTimeout(request.loading);
     clearTimeout(timeout);
-    if (pending === request) stopSearch();
+    if (pending === request) finishSearch();
   }
 }
 more.onclick = () => runSearch(results[mode].source, results[mode].words.length);

@@ -700,6 +700,22 @@ h2 {
 .empty {
   text-wrap: balance;
 }
+.spelling button {
+  display: block;
+  margin: 10px auto 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 22px;
+  color: #105c83;
+  background: var(--paper);
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+.spelling button:hover {
+  background: var(--hover);
+}
 .switchMode {
   display: flex;
   min-height: 44px;

@@ -1,3 +1,4 @@
+import { checkSpelling } from './spelling.mjs';
 import { checkDiscovery } from './discovery.mjs';
 import { checkObservations } from './observations.mjs';
 import { checkStatistics } from './statistics.mjs';
@@ -536,6 +537,7 @@ try {
   for (const width of [360, 1280]) {
     await checkReset(browser, { viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360 });
     await checkLinks(browser, width);
+    await checkSpelling(browser, width);
     await check(width, false);
     await check(width, true);
   }
