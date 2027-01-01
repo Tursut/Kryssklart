@@ -40,7 +40,6 @@ export async function checkObservations(browser) {
   });
   const input = page.locator('#query');
   const first = page.locator('#groups .word').first();
-  const notice = page.locator('#automaticSearchNotice');
   try {
     for (base of [pagesRoot + 'unlisted/', production + 'unlisted/', pagesRoot]) {
       await page.goto(base, {waitUntil:'networkidle'});
@@ -48,12 +47,12 @@ export async function checkObservations(browser) {
       await input.press('Enter');
       await first.waitFor();
       await page.waitForLoadState('networkidle');
-      assert.equal(await notice.isVisible(),false);
       assert.equal(sent.length,0);
     }
     base = production;
     await page.goto(base, {waitUntil:'networkidle'});
-    assert.equal(await notice.isVisible(),true);
+    assert.equal(await page.locator('#automaticSearchNotice').count(),0);
+    assert.doesNotMatch(await page.locator('footer').textContent(), /Sökstatistik|Mixpanel/);
     assert.equal(await page.locator('#shareSearches, #privacyContact').count(),0);
     await input.fill('Prov');
     await first.waitFor();
@@ -98,7 +97,6 @@ export async function checkObservations(browser) {
       await input.press('Enter');
       await first.waitFor();
       await page.waitForLoadState('networkidle');
-      assert.equal(await notice.isVisible(),false);
       assert.equal(sent.length,2);
     }
     assert.deepEqual(errors,[]);

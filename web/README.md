@@ -52,8 +52,8 @@ Standalone search requires internet access. Neither build contains dictionary da
 ## Footer
 
 Keep the footer in normal flow after at least one full viewport of search content.
-Keep service terms separate from source licenses. Preserve the per-result Wiktionary
-links in the credits.
+The terms lead directly into the source and license credits, followed by the
+return link. Preserve the per-result Wiktionary links in the credits.
 
 ## Solglimt
 

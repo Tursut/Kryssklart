@@ -265,6 +265,8 @@ async function check(width, offline) {
       assert.ok(footer.y >= main.y + main.height - 1);
     };
     assert.ok((await page.locator('footer').boundingBox()).y >= 800);
+    assert.deepEqual(await page.locator('footer h2').allTextContents(), ['Användningsvillkor']);
+    assert.equal(await page.locator('footer .back-to-search').getAttribute('href'), '#start');
     assert.equal(await page.locator('footer summary:visible').count(), 1);
     const credits = page.locator('#credits summary');
     await credits.focus();

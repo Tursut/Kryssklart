@@ -28,14 +28,11 @@ function track(event, properties) {
 
 track('page_viewed');
 
-// Require the matching notice so cached pages never silently change behavior.
-const searchNotice = $('#automaticSearchNotice');
 const permitted = () => location.origin === 'https://kryssklart.se'
   && location.pathname === '/' && !navigator.globalPrivacyControl
   && !['1', 'yes'].includes(navigator.doNotTrack) && window.doNotTrack !== '1';
 let observations, observationReady;
-if (searchNotice && permitted()) {
-  searchNotice.hidden = false;
+if (permitted()) {
   observationReady = import('./observations.js').then(({ observeSearches, sendObservation }) => {
     observations = observeSearches(permitted, sendObservation);
   }).catch(() => {});
