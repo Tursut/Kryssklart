@@ -1,0 +1,38 @@
+# For probe coverage and test history see handbook/ci.md (issue #64).
+name: Kryssklart – driftkontroll
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: 'Simulera larm utan att anropa tjänsten'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kryssklart-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    if: github.repository == 'Tursut/Kryssklart' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Simulerat larm
+        if: inputs.drill
+        run: |
+          echo "::error::Testlarm – inget driftfel."
+          exit 1
+      - name: Kontrollera Cloudflare Pages, version och sökningar
+        env:
+          KRYSSKLART_PREVIEW_PATH: ${{ secrets.KRYSSKLART_PREVIEW_PATH }}
+          KRYSSKLART_CHECK_APEX: ${{ vars.KRYSSKLART_CHECK_APEX }}
+        run: python3 monitoring/health.py

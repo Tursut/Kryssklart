@@ -3,3 +3,10 @@ node_modules/
 .DS_Store
 .env*
 __pycache__/
+/database/input/
+/ingestion/fakta/komplement.tsv
+/ingestion/fraser/egna.tsv
+/ingestion/words/reciprocal.txt
+/pages-build/
+/.wrangler/
+/dist/

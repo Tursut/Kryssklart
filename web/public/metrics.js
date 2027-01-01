@@ -2,7 +2,8 @@ import { mixpanelConfig as config } from './site-config.js';
 
 const events = new Set([
   'page_viewed', 'example_used', 'search_submitted', 'search_results_viewed',
-  'more_results_viewed', 'search_failed', 'new_word_started'
+  'more_results_viewed', 'search_failed', 'new_word_started',
+  'search_mode_changed', 'share_clicked', 'share_link_copied', 'search_link_opened'
 ]);
 const allowed = new Set([
   'token', 'distinct_id', '$device_id', '$insert_id', 'time', 'mp_lib', '$lib_version',
@@ -16,6 +17,10 @@ export function filterEvent(data) {
   const properties = Object.fromEntries(
     Object.entries(data.properties).filter(([key]) => allowed.has(key))
   );
+  // These dimensions can only hold fixed categories, never user input.
+  const { search_mode, search_source } = data.properties;
+  if (['letters', 'clue'].includes(search_mode)) properties.search_mode = search_mode;
+  if (['form', 'example', 'answer', 'preview', 'deeplink', 'shared_link'].includes(search_source)) properties.search_source = search_source;
   return { event: data.event, properties };
 }
 
@@ -37,7 +42,7 @@ const options = {
 };
 
 export function shouldMeasure(url, browser) {
-  return url.origin === config.origin && url.pathname.startsWith(config.path)
+  return url.origin === config.origin && url.pathname === config.path
     && !browser.globalPrivacyControl && !['1', 'yes'].includes(browser.doNotTrack);
 }
 

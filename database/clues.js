@@ -36,13 +36,24 @@ function readClue(index, key) {
 
 // Use fixed asset URLs only. No search terms, including titles, go into requests.
 export async function findClueIndex(key) {
+  return dictionaryLookup(key);
+}
+
+export function combineReviewed(key, base, reviewedWords) {
+  if (!reviewedWords) return base;
+  const previous = readClue(base?.index, key);
+  const words = new Set([reviewedWords, previous].filter(Boolean).join(' ').split(' '));
+  return { ...base, index: { [key]: [...words].join(' ') } };
+}
+
+async function dictionaryLookup(key) {
   const multi = key.includes(' ');
   let incomplete = false;
   if (multi) {
     const keys = factKeys(key);
     const [local, tables] = await Promise.all([
-      import('./phrases.js').catch(() => null),
-      keys.length ? import('./facts.js').catch(() => null) : null
+      import('./input/phrases.js').catch(() => null),
+      keys.length ? import('./input/facts.js').catch(() => null) : null
     ]);
     const direct = readClue(local?.phrases, key);
     if (direct) return { index: { [key]: direct } };
@@ -51,9 +62,9 @@ export async function findClueIndex(key) {
     incomplete = !local || (keys.length > 0 && !tables);
   }
   const [synlex, dictionary, wiki] = await Promise.all([
-    import('./synlex.js').catch(() => null),
-    multi ? import('./definitions.js').catch(() => null) : null,
-    multi ? import('./wiktionary.js').catch(() => null) : null
+    import('./input/synlex.js').catch(() => null),
+    multi ? import('./input/definitions.js').catch(() => null) : null,
+    multi ? import('./input/wiktionary.js').catch(() => null) : null
   ]);
   const wikiWords = readClue(wiki?.wiktionary, key);
   const hits = [readClue(synlex?.synonyms, key), readClue(dictionary?.definitions, key), wikiWords].filter(Boolean);

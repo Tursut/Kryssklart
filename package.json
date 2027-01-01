@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory web/public",
-    "deploy": "node publish.mjs",
+    "build": "node publish.mjs --cloudflare",
+    "build:pages": "node --env-file-if-exists=.env.cloudflare publish.mjs --build",
+    "deploy": "node --env-file-if-exists=.env.cloudflare publish.mjs",
+    "test:private": "node --test web/regression/*.mjs && node ingestion/fakta/kontroll.mjs",
     "test": "node --test",
     "bundle-mixpanel": "node web/bundle-mixpanel.mjs",
     "test:browser": "node web/standalone.mjs && node web/checks/browser.mjs"
@@ -12,6 +15,7 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "mixpanel-browser": "2.88.0",
-    "playwright-core": "1.66.1"
+    "playwright-core": "1.66.1",
+    "wrangler": "4.177.0"
   }
 }

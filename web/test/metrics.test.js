@@ -17,18 +17,21 @@ test('Sökstatistiken innehåller aldrig söktext, svar, hänvisningar eller web
 });
 
 test('Automatiska och okända händelser släpps inte igenom', () => {
-  for (const event of ['$mp_click', '$opt_in', 'unexpected']) {
+  for (const event of ['$mp_click', '$opt_in', 'unexpected', 'clue_filter_opened']) {
     assert.equal(filterEvent({event, properties:{}}), null);
   }
 });
 
 test('Bara den publicerade webbplatsen mäts och webbläsarens integritetssignaler respekteras', () => {
-  const page = new URL('https://tursut.github.io/Kryssklart/');
+  const page = new URL('https://kryssklart.se/');
   assert.equal(shouldMeasure(page, {}), true);
   assert.equal(shouldMeasure(page, {globalPrivacyControl:true}), false);
   assert.equal(shouldMeasure(page, {doNotTrack:'1'}), false);
   assert.equal(shouldMeasure(new URL('http://127.0.0.1:3000/Kryssklart/'), {}), false);
   assert.equal(shouldMeasure(new URL('https://tursut.github.io/'), {}), false);
+  for (const url of ['https://example.pages.dev/', 'https://kryssklart.se/unlisted/', 'https://example.user.workers.dev/', 'https://tursut.github.io/Kryssklart/']) {
+    assert.equal(shouldMeasure(new URL(url), {}), false);
+  }
 });
 
 test('Alla manuella händelser och deras talvärden bevaras', () => {
@@ -39,4 +42,24 @@ test('Alla manuella händelser och deras talvärden bevaras', () => {
   }
   const empty = {event:'search_results_viewed',properties:{is_example:false, result_count:0}};
   assert.deepEqual(filterEvent(empty),empty);
+});
+
+test('Tab and search attribution only use allowlisted categories', () => {
+  for (const event of ['search_mode_changed', 'search_submitted']) {
+    const properties = {platform:'web', search_mode:'clue', search_source:'answer'};
+    assert.deepEqual(filterEvent({event, properties}).properties, properties);
+    assert.deepEqual(filterEvent({event, properties:{
+      search_mode:'KABA', search_source:'B?K', answer:'BOK', clue:'Mekka', nyckel:'secret'
+    }}).properties, {});
+  }
+});
+
+test('Sharing allows only known sources and strips the search URL', () => {
+  for (const event of ['share_clicked','share_link_copied','search_link_opened']) {
+    for (const search_source of ['deeplink','shared_link']) {
+      const properties = { search_mode: 'letters', search_source };
+      const extra = { $current_url: 'https://kryssklart.se/#b=b_k', $referrer: 'private', term: 'B?K' };
+      assert.deepEqual(filterEvent({event, properties: {...properties,...extra}}), {event, properties});
+    }
+  }
 });

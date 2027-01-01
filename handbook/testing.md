@@ -9,7 +9,7 @@ Run `npm test` from the repository root with Node.js 20 or later. This invokes `
 | Change | Additional checks |
 | --- | --- |
 | Documentation | Follow changed instructions from a clean clone. Verify links, examples and the absence of internal documents in `web/public/`. |
-| Web app or search logic | Run the browser checks below and `node web/standalone.mjs`. Open the offline file and repeat a clue search without network access. |
+| Web app or search logic | Run the browser checks below and `node web/standalone.mjs`. Open the offline file and verify the offline notice without network access. |
 | Phrases or tables | Run `node ingestion/fakta/kontroll.mjs`. Review counts and diffs. Try matching and conflicting letters and test the offline build. |
 | Analytics | Run `node --test web/test/metrics.test.js`. Follow the [measurement plan](../AGENTS.md#measurement-plan) with intercepted traffic. Test with tracking blocked. |
 | SQL, imports or permissions | Use an isolated database and test client roles as described below. |
@@ -21,12 +21,12 @@ Record commands, environment, results and gaps in the PR. See [CI](ci.md) to rep
 
 Follow the [quick start](../README.md#quick-start). Check a narrow viewport such as 360 px and a desktop viewport. Letter searches on the local server reach the public search function. Use synthetic input.
 
-1. Choose three cells. Enter B and K with the middle cell blank. Confirm BOK appears.
+1. Open **Bokstäver** and choose three cells. Enter B and K with the middle cell blank. Confirm BOK appears.
 2. Increase the length to eight, fill the last cell, shrink to three and expand again. The first three positions should remain intact and the last should be empty. Test rapid changes and reduced motion.
 3. Try `ÄP?LE`, `?ÅT`, `Ö?A` and `ZZZZZ`. All suggestions must fit the pattern. The final query should show a clear empty state. A network failure should show a distinct error.
 4. Choose ten cells and enter KANELBULLE without horizontal scrolling. **Nytt ord** should restore five empty cells and clear the clue.
-5. Search for LEK with four cells and S first. Expect SPEL and SKOJ. Enter P in the second cell. Only SPEL should remain.
-6. Try GÅS RUNT I MEKKA with four cells. KABA should match. A conflicting first letter must exclude it. Try an unknown clue and check that the app explains when only letters are used.
+5. In **Ledtråd**, try LJUS TID, FAKTISK and SNABB. Include single-answer and four-answer fixtures when the dictionaries differ. Check that the first answer receives focus, Tab reaches the next word, and the length groups appear directly below the search panel. There should be no filter controls or visible result total. Check the screen reader count and try a long word on mobile.
+6. Search for GÅS RUNT I MEKKA. KABA should match. Try an unknown clue and check for a distinct empty state. Click FORT in the SNABB results. Check for a new FORT search. Verify that rapid edits and tab switches cannot display stale results.
 
 ## Database checks
 

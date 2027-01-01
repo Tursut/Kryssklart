@@ -28,12 +28,35 @@ jobs:
           package-manager-cache: false
       - name: Kör enhetstester
         run: npm test
-      - name: Kontrollera ledtrådstabeller
-        run: node ingestion/fakta/kontroll.mjs
+      - name: Test reviewed snapshot format
+        run: python3 ingestion/test_export_reviewed.py
+      - name: Testa driftkontroll utan nätverk
+        run: python3 -B -m unittest discover -s monitoring
       - name: Installera låsta testberoenden
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Bygg offlinefil och prova webb och offline i Chrome
         run: npm run test:browser
+      - name: Test dictionary upgrade on disposable PostgreSQL
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          dir=$(mktemp -d)
+          initdb -D "$dir/db" --locale=C -E UTF8
+          pg_ctl -D "$dir/db" -l "$dir/log" -o "-h '' -k $dir" -w start
+          trap 'pg_ctl -D "$dir/db" -m fast stop' EXIT
+          export PGHOST="$dir" PGDATABASE=postgres
+          psql -X -v ON_ERROR_STOP=1 -f database/search/fixture.sql -f database/search/schema.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/search/sample.sql -f database/search/api.sql -f database/search/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/reports/install.sql -f database/reports/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/analytics/install.sql -f database/analytics/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/fixture.sql -f database/observations/002_clue_lookup.sql -f database/search/api.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/install.sql -f database/access/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/observations/test_lookup.sql -f database/reports/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/rollback.sql -f database/access/check.sql
+          psql -X -v ON_ERROR_STOP=1 -f database/access/install.sql -f database/access/check.sql
+          python3 -m venv "$dir/venv"
+          "$dir/venv/bin/python" -m pip install 'psycopg[binary]>=3.2,<4' 'lxml>=5,<7'
+          "$dir/venv/bin/python" database/reports/notify_test.py
+          "$dir/venv/bin/python" ingestion/words/test_inflections.py
 
   boncross:
     name: Synthetic PDF extraction
