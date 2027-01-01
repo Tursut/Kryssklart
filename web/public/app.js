@@ -537,7 +537,7 @@ async function offerSpelling(result, slot) {
     startClueSearch(key, 'form', result.correction);
   });
   const spelling = document.createElement('strong');
-  spelling.textContent = key;
+  spelling.textContent = key.toLocaleUpperCase('sv-SE');
   choice.append(spelling, '?');
   slot.append(choice);
 }

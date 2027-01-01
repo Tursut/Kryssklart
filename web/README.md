@@ -43,7 +43,7 @@ For an empty clue result, keep the full clue in the field and show **Ingen träf
 
 [Spelling help](public/spelling.js) looks for one unambiguous typo in one word. It uses a small set of common Swedish spellings and handles triple keystrokes more broadly. It intentionally misses some typos. It contains no answer data.
 
-After an exact miss, check at most one corrected full clue with the existing lookup. This counts against the network quota but emits no search event. Skip checks under load. Ignore failed or stale replies. Only show **Menade du …?** if the checked first page contains answers. Selecting the button uses that page as a regular form search. Back restores the original spelling.
+After an exact miss, check at most one corrected full clue with the existing lookup. This counts against the network quota but emits no search event. Skip checks under load. Ignore failed or stale replies. Only show a suggestion if the checked first page contains answers. Uppercase just the corrected clue, as in “Menade du **SNABB**?”. Selecting the button uses that page as a regular form search. Back restores the original spelling.
 
 For an empty letter result, keep the pattern and suggest checking the length or a known letter. Request failures keep the existing retry message.
 
