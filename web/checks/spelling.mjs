@@ -31,7 +31,7 @@ export async function checkSpelling(browser, width) {
     return route.abort();
   });
   const query = page.locator('#query');
-  const choice = page.getByRole('button', { name: 'Menade du stor fågel?' });
+  const choice = page.getByRole('button', { name: 'Menade du STOR FÅGEL?', exact: true });
   const observation = term => page.waitForResponse(response =>
     response.url().endsWith('/observe_search') && response.request().postDataJSON().term === term);
   try {
