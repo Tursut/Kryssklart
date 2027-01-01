@@ -39,7 +39,7 @@ In both modes, show “Tryck på ett ord för att söka vidare.” once below th
 
 ### When a search returns no matches
 
-For an empty clue result, offer up to two shorter searches and a direct switch to **Bokstäver**. For example, **FINNS I STALLET** can suggest **STALLET** and **STALL**. The browser shortens the phrase locally and uses a small set of explicit Swedish base forms. Suggestions are unverified and only trigger a lookup when selected. The selection submits a regular clue search and Back restores the original clue.
+For an empty clue result, keep the full clue in the field and show **Ingen träff på ledtråden.** Offer a direct switch to **Bokstäver**. Do not generate or search for shorter variants of the clue.
 
 For an empty letter result, keep the pattern and suggest checking the length or a known letter. Request failures keep the existing retry message.
 

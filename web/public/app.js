@@ -1,7 +1,7 @@
 import { readSearch, searchHash, searchHistory, shareSearch } from './links.js';
 import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
-import { clueSuggestions, normalizeClue, maxLength } from './match.js';
+import { normalizeClue, maxLength } from './match.js';
 import { search, searchClue, endpoint, previewDelay } from './search.js';
 
 
@@ -504,7 +504,7 @@ function restoreSearch(link, historyMode) {
   if (link) runSearch(historyMode ? 'history' : link.source);
 }
 
-function showNoMatches(letters, key) {
+function showNoMatches(letters) {
   const empty = document.createElement('div');
   empty.className = 'empty';
   empty.tabIndex = -1;
@@ -516,23 +516,7 @@ function showNoMatches(letters, key) {
     return;
   }
 
-  const suggestions = clueSuggestions(key);
-  empty.textContent = suggestions.length
-    ? 'Ingen träff på ledtråden. Prova en kortare variant.'
-    : 'Ingen träff på ledtråden. Prova att formulera om den.';
-  if (suggestions.length) {
-    const choices = document.createElement('div');
-    choices.className = 'samples';
-    for (const value of suggestions) {
-      const suggestion = button(value, () => {
-        confirmResult();
-        submitClue(value, 'form');
-      });
-      suggestion.setAttribute('aria-label', value + ' – sök som ledtråd');
-      choices.append(suggestion);
-    }
-    empty.append(choices);
-  }
+  empty.textContent = 'Ingen träff på ledtråden.';
   const switchMode = button('Sök med bokstäver', () => {
     confirmResult();
     choose('letters');
@@ -581,7 +565,7 @@ function render(animate = false) {
       : 'Det finns fler svar. Prova en mer specifik ledtråd.';
   }
   showGroups(words, animate);
-  if (!words.length) showNoMatches(letters, result.key);
+  if (!words.length) showNoMatches(letters);
 }
 function showAttribution(words) {
   const box = $('#wiki-links');
