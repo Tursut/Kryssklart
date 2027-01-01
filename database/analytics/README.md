@@ -10,7 +10,7 @@ Collection is automatic on the published site. Privacy signals, closing the page
 
 ## Privacy and retention
 
-The footer explains automatic collection. No checkbox or configured contact address is required. Document the legal basis before deployment. DNT, GPC, local builds and offline files disable collection. Existing Mixpanel measurement and deliberate error reports remain separate.
+The footer no longer describes automatic collection (#131). The client checks the production URL and privacy signals independently of the footer. Document the legal basis before deployment. DNT, GPC, local builds and offline files disable collection. Existing Mixpanel measurement and deliberate error reports remain separate.
 
 The browser sends normalized text or letter patterns directly to Supabase. No personal-data filtering is applied. Free text can contain sensitive data. Treat even common phrases as private. No analytics IP, account, session or Mixpanel identifier is stored. Infrastructure providers may process network metadata independently. No result lists or technical identifiers should enter public logs.
 

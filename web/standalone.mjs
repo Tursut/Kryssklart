@@ -7,7 +7,7 @@ function asset(name, type) {
 }
 const css = read('style.css').replace('dmsans.woff2', asset('dmsans.woff2', 'font/woff2'));
 const script = [read('match.js'), read('cells.js'), read('search.js'), read('report.js'), read('links.js'),
-  read('app.js').replace('if (searchNotice && permitted())', 'if (false)').replace('const statistics = endpoint', 'const statistics = false')]
+  read('app.js').replace('if (permitted())', 'if (false)').replace('const statistics = endpoint', 'const statistics = false')]
   .join('\n').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
 const html = read('index.html')
   .replaceAll('mark.svg', asset('mark.svg','image/svg+xml'))
