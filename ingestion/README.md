@@ -6,11 +6,12 @@
 
 | Path | Responsibility |
 | --- | --- |
+| [boncross/](boncross/README.md) | Read native solution PDFs into private v1 candidates and review evidence |
 | [words/](words/README.md) | Extract SALDO and Flex into the database input file and build the Synlex index |
 | [fraser/](fraser/README.md) | Compile editorial clues, fact phrases and definitions |
 | [fakta/](fakta/README.md) | Build and validate fact and Wiktionary indexes |
 
-The [shared contracts](../contracts/README.md) describe both current outputs and the v1 handoff for future puzzle parsers. Work with source files outside the repository. Create the ignored directory `database/input` and supply the private source files before rebuilding. Generators write to ignored `database/input/`. Follow the [Supabase import](../database/search/README.md). Previously published table headers refer to the former `database/` paths. The original snapshots stay intact until the next regeneration updates those comments.
+The [shared contracts](../contracts/README.md) describe both current outputs and the v1 handoff for puzzle parsers. Work with source files outside the repository. Create the ignored directory `database/input` and supply the private source files before rebuilding. Generators write to ignored `database/input/`. Follow the [Supabase import](../database/search/README.md). Previously published table headers refer to the former `database/` paths. The original snapshots stay intact until the next regeneration updates those comments.
 
 ## Current tasks
 
