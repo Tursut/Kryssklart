@@ -2,6 +2,8 @@
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) runs **Tester och offlinebygge** on pull requests targeting `main` and on pushes to `main`. A newer run for the same PR or branch cancels the previous run. The job uses Ubuntu 24.04, Node.js 24 and Google Chrome. It has read-only access to repository contents, uses no production secrets and does not deploy.
 
+The separate **Synthetic PDF extraction** job installs the pinned Python dependency in a temporary environment and runs the [BonCross tests](../ingestion/boncross/README.md#test). It needs no external puzzles.
+
 The [Cloudflare Pages build](deployment.md) runs separately on main. Verify its check on the merged commit and compare the deployed X-Kryssklart-Revision header with main.
 
 ## Reproduce the checks locally

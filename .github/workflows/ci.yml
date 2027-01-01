@@ -57,3 +57,17 @@ jobs:
           "$dir/venv/bin/python" -m pip install 'psycopg[binary]>=3.2,<4' 'lxml>=5,<7'
           "$dir/venv/bin/python" database/reports/notify_test.py
           "$dir/venv/bin/python" ingestion/words/test_inflections.py
+
+  boncross:
+    name: Synthetic PDF extraction
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Test offline PDF extraction
+        run: |
+          python3 -m venv "$RUNNER_TEMP/boncross"
+          "$RUNNER_TEMP/boncross/bin/python" -m pip install --only-binary=:all: -r ingestion/boncross/requirements.txt
+          "$RUNNER_TEMP/boncross/bin/python" -m unittest discover -s ingestion/boncross -v
