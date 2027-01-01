@@ -700,10 +700,6 @@ h2 {
 .empty {
   text-wrap: balance;
 }
-.empty .samples button {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
 .switchMode {
   display: flex;
   min-height: 44px;

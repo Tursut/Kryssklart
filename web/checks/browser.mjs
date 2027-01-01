@@ -111,7 +111,7 @@ async function check(width, offline) {
   });
   const errors = [];
   const answers = new Map(Object.entries({
-    stall: ['HÄST'],
+    stall: ['HÄST'], mjölk: ['DRYCK'],
     'gås runt i mekka': ['KABA'], provord: ['TON','LÅT','NOT','MUSIK'], 'ljus tid': ['DAG'],
     bok: ['SKRIFT'], snabb: ['FORT', ...Array.from('ABCDEFGHIJKL', c => 'TEST'+c)], fort: ['SNABB'], accentuering: ['BETONING'], betoning: ['ACCENTUERING']
   }).map(([key, words]) => [createHash('sha256').update(key).digest('hex'), words]));
@@ -394,7 +394,7 @@ async function check(width, offline) {
     await checkClueResults();
     assert.ok(await page.isHidden('#report'));
     assert.match(await page.innerText('.empty'), /Ingen träff på ledtråden/);
-    assert.equal(await page.locator('.empty .samples button').count(), 0);
+    assert.equal(await page.locator('.empty button').count(), 1);
     assert.ok(await page.getByRole('button', { name: 'Sök med bokstäver' }).isVisible());
     await page.click('#reset');
     await page.click('#t1');
@@ -500,31 +500,27 @@ async function check(width, offline) {
     await checkClueResults(0, 13);
     await page.click('#reset');
 
-    const beforeSuggestions = lookups;
-    await query.fill('Finns i stallet');
-    await query.press('Enter');
-    const suggestions = page.locator('.empty .samples button');
-    await suggestions.first().waitFor();
-    await checkClueResults();
-    assert.deepEqual(await suggestions.allTextContents(), ['STALLET', 'STALL']);
-    assert.equal(lookups, beforeSuggestions + 1);
+    const empty = page.locator('.empty');
+    const switchMode = empty.getByRole('button', { name: 'Sök med bokstäver' });
+    for (const clue of ['Stallet', 'Prata mjölk']) {
+      const before = lookups;
+      await query.fill(clue);
+      await query.press('Enter');
+      await empty.waitFor();
+      await checkClueResults();
+      assert.equal(await query.inputValue(), clue.toUpperCase());
+      assert.equal(await empty.evaluate(el => el.firstChild.textContent), 'Ingen träff på ledtråden.');
+      assert.deepEqual(await empty.locator('button').allTextContents(), ['Sök med bokstäver']);
+      assert.equal(lookups, before + 1);
+    }
     await page.keyboard.press('Tab');
-    assert.ok(await suggestions.first().evaluate(el => el === document.activeElement));
-    await page.keyboard.press('Tab');
+    assert.ok(await switchMode.evaluate(el => el === document.activeElement));
     await page.keyboard.press('Enter');
-    await words.filter({ hasText: 'HÄST' }).waitFor();
-    assert.equal(await query.inputValue(), 'STALL');
-    assert.equal(lookups, beforeSuggestions + 2);
-    assert.equal(await page.locator('.empty').count(), 0);
-    await page.goBack();
-    await suggestions.first().waitFor();
-    assert.equal(await query.inputValue(), 'FINNS I STALLET');
-    await page.getByRole('button', { name: 'Sök med bokstäver' }).click();
     assert.equal(await page.getAttribute('#t1', 'aria-selected'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.id), 't1');
     await page.click('#t0');
-    assert.equal(await query.inputValue(), 'FINNS I STALLET');
-    assert.ok(await suggestions.first().isVisible());
+    assert.equal(await query.inputValue(), 'PRATA MJÖLK');
+    assert.ok(await switchMode.isVisible());
     await checkSun(page);
     assert.deepEqual(errors, []);
   } finally {

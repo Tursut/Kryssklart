@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clueSuggestions, match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
+import { normalizeClue, match, parsePattern, maxLength, rankedAnswers } from '../public/match.js';
 const words = ['äpple', 'argon', 'bok', 'ost', ...Array.from({ length: 10 }, (_, i) => 'x'.repeat(i + 1))];
 
 test('Svenska bokstäver och olika Unicode-former', () => {
@@ -32,19 +32,13 @@ test('Bara giltiga tecken och längder', () => {
   }
 });
 
-test('Suggest shorter clues and known base forms without guessing suffixes', () => {
-  assert.deepEqual(clueSuggestions('  ”FINNS   I STALLET?” '), ['STALLET', 'STALL']);
-  assert.deepEqual(clueSuggestions('Kan ses i röda havet'), ['RÖDA HAVET', 'HAVET']);
-  assert.deepEqual(clueSuggestions('Sjo\u0308n'), ['SJÖ']);
-  assert.deepEqual(clueSuggestions('Kallt vatten'), ['VATTEN']);
-  assert.deepEqual(clueSuggestions('En snabb häst'), ['SNABB HÄST', 'HÄST']);
-});
-
-test('Skip the original clue, filler words, negations and unreliable fragments', () => {
-  for (const clue of ['', 'Ö', 'vatten', 'Är en', 'Kan man', 'Gör någon', 'Inte glad', 'utan färg',
-    'finns i 123', 'på A-B', 'i ' + 'x'.repeat(22)]) {
-    assert.deepEqual(clueSuggestions(clue), [], clue);
-  }
+test('Normalize the full clue without falling back to individual words or base forms', () => {
+  const found = { index: { mjölk: 'DRYCK', stall: 'HÄST' } };
+  const key = normalizeClue('  ”PRATA   MJÖLK?” ');
+  assert.equal(key, 'prata mjölk');
+  assert.deepEqual(rankedAnswers(found, key), []);
+  assert.deepEqual(rankedAnswers(found, 'stallet'), []);
+  assert.deepEqual(rankedAnswers(found, 'mjölk'), ['DRYCK']);
 });
 
 test('Rank each length by distinct puzzle count without exposing counts', () => {
