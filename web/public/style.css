@@ -16,7 +16,7 @@
   --paper: #fff;
   --hover: #d5f1ff;
   --search: #007f90;
-  --focus: #5935bf;
+  --focus: var(--accent);
   --pad: clamp(20px, 5.1vw, 36px);
   font:
     16px DM,
@@ -74,6 +74,11 @@ button:active {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Scripted focus announces these regions without framing the entire block. */
+.empty:focus,
+#total:focus,
+#intro:focus,
+#reportTitle:focus { outline: none; }
 [hidden] {
   display: none !important;
 }
@@ -256,7 +261,6 @@ h1 span,
   margin-top: 11px;
 }
 .field {
-  --focus: var(--accent);
   flex: 1;
   min-width: 0;
   background: var(--paper);
@@ -1087,7 +1091,6 @@ footer a {
 }
 #reportDialog::backdrop { background: rgb(20 49 67 / 45%); }
 #reportDialog h2 { font-size: 22px; margin-bottom: 12px; }
-#reportTitle:focus { outline: none; }
 #reportAnswer:focus {
   outline: 3px solid var(--search);
   outline-offset: 2px;

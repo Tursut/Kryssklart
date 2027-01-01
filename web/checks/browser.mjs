@@ -356,6 +356,9 @@ async function check(width, offline) {
       })
     );
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await cells.last().click();
+    assert.match(await cells.last().evaluate(el => getComputedStyle(el).boxShadow),
+      /rgb\(0, 121, 176\)/);
     await cells.last().fill('X');
     await chooseLength(3);
     await chooseLength(8);
@@ -510,12 +513,15 @@ async function check(width, offline) {
       await empty.waitFor();
       await checkClueResults();
       assert.equal(await query.inputValue(), clue.toUpperCase());
+      assert.equal(await empty.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
       assert.equal(await empty.evaluate(el => el.firstChild.textContent), 'Ingen träff på ledtråden.');
       assert.deepEqual(await empty.locator('button').allTextContents(), ['Sök med bokstäver']);
       assert.equal(lookups, before + 1);
     }
     await page.keyboard.press('Tab');
     assert.ok(await switchMode.evaluate(el => el === document.activeElement));
+    assert.equal(await switchMode.evaluate(el => getComputedStyle(el).outline),
+      'rgb(0, 121, 176) solid 3px');
     await page.keyboard.press('Enter');
     assert.equal(await page.getAttribute('#t1', 'aria-selected'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.id), 't1');
