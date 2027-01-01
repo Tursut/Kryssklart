@@ -38,3 +38,7 @@ With verified letters and permission, expect three observations of two distinct 
 ## Evaluating an experiment
 
 Report input rows, unique puzzles, duplicates, errors, new pairs and impact on [independent test puzzles](../handbook/testing.md#evaluating-clues). Describe the manual accuracy check. Record time and cost per puzzle when relevant. Each future parser should include a README with a reproducible command, sample input and expected output.
+
+## Validate and import a delivery
+
+Validate local extraction directories with [the batch loader](batches/load.py). See [private puzzle imports](../database/observations/README.md) for staging, replay, review and withdrawal. Every new reading starts pending with unknown rights.

@@ -1,0 +1,41 @@
+name: Private import tests
+on:
+  pull_request:
+    paths: ['database/observations/**', 'ingestion/batches/**', 'contracts/**', '.github/workflows/observations.yml']
+  push:
+    branches: [main]
+    paths: ['database/observations/**', 'ingestion/batches/**', 'contracts/**', '.github/workflows/observations.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate synthetic deliveries in an isolated database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.db.ports[5432] }}
+          PGDATABASE: postgres
+          PGUSER: postgres
+          PGPASSWORD: local-test
+          PUZZLE_TEST_DATABASE: isolated
+        run: |
+          python3 -m venv "$RUNNER_TEMP/import-test"
+          . "$RUNNER_TEMP/import-test/bin/activate"
+          python -m pip install -r ingestion/batches/requirements.txt
+          psql -X -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
+          psql -X -v ON_ERROR_STOP=1 -1 -f database/observations/001_private.sql
+          python -m unittest discover -s ingestion/batches -v
+          python database/observations/test_import.py -v

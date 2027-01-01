@@ -42,6 +42,10 @@ select public.kryssklart_sok('B?K');
 
 Each result contains up to twelve words and a total count. The endpoint is public and the app has no per-user rate limit.
 
+## Private crossword data
+
+The [puzzle import runbook](observations/README.md) covers a separate additive migration, validation, review, permissions and withdrawal. Keep this workflow independent of the word-list installation above.
+
 ## Reviewed clue lookup
 
 The existing short-word RPC is unchanged. For upgrades install [002_clue_lookup.sql](observations/002_clue_lookup.sql) in one transaction on a UTF-8 database with the original word schema and the [private observation schema from #19](https://github.com/Tursut/Kryssklart/pull/19). It adds a lookup permission, an index and an exact-key RPC. No content is authorized by the migration. Keep the private schemas unexposed. Test [test_lookup.sql](observations/test_lookup.sql) in isolation using psql with ON_ERROR_STOP enabled. Use a standard PostgreSQL client for SQL checks.
