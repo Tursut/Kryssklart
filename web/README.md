@@ -39,7 +39,11 @@ In both modes, show “Tryck på ett ord för att söka vidare.” once below th
 
 ### When a search returns no matches
 
-For an empty clue result, keep the full clue in the field and show **Ingen träff på ledtråden.** Offer a direct switch to **Bokstäver**. Do not generate or search for shorter variants of the clue.
+For an empty clue result, keep the full clue in the field and show **Ingen träff på ledtråden.** Offer a direct switch to **Bokstäver**. Never suggest isolated fragments or remove words.
+
+[Spelling help](public/spelling.js) looks for one unambiguous typo in one word. It uses a small set of common Swedish spellings and handles triple keystrokes more broadly. It intentionally misses some typos. It contains no answer data.
+
+After an exact miss, check at most one corrected full clue with the existing lookup. This counts against the network quota but emits no search event. Skip checks under load. Ignore failed or stale replies. Only show **Menade du …?** if the checked first page contains answers. Selecting the button uses that page as a regular form search. Back restores the original spelling.
 
 For an empty letter result, keep the pattern and suggest checking the length or a known letter. Request failures keep the existing retry message.
 
