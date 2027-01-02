@@ -760,19 +760,6 @@ button:disabled {
 .social a:hover {
   text-decoration-thickness: 2px;
 }
-#facebookDaily {
-  display: inline-block;
-  background: #105c83;
-  color: white;
-  padding: 10px 18px;
-  border-radius: 24px;
-  margin-top: 12px;
-  text-decoration: none;
-  line-height: 1.45;
-}
-#facebookDaily:hover {
-  background: var(--ink);
-}
 @media (max-width: 580px) {
   .social {
     flex-direction: column;

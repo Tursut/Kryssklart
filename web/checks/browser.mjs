@@ -174,6 +174,7 @@ async function check(width, offline) {
       await page.goto(base);
     }
 
+    await checkSocial(page, 'Gillar du korsord?');
     const checkWidth = async () =>
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const query = page.locator('#query');
@@ -547,7 +548,6 @@ try {
   await checkObservations(browser);
   await checkDiscovery(browser);
   for (const width of [360, 1280]) {
-    await checkSocial(browser, width);
     await checkReset(browser, { viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360 });
     await checkLinks(browser, width);
     await checkSpelling(browser, width);

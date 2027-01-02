@@ -1,3 +1,4 @@
+import { checkSocial } from './social.mjs';
 import assert from 'node:assert/strict';
 import { pageAsset, watchPolicy } from './pages.mjs';
 import { puzzles } from '../public/kluring/puzzles.js';
@@ -40,6 +41,7 @@ export async function checkKluring(browser) {
       await page.click('#answer');
       assert.equal(await page.locator('input[readonly]').count(),0);
     }
+    await checkSocial(page, 'Vill du ha fler kluringar?');
     await page.click('#next');
     await page.waitForFunction(()=>location.search==='?id=krona');
     await page.fill('input','kung');
