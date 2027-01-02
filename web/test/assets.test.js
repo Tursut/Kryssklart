@@ -9,6 +9,7 @@ test('Only reviewed application assets ship on Pages', () => {
     '.nojekyll','app.js','cells.js','dmsans.txt','dmsans.woff2','index.html','kryss.svg','kryssklart.png','mark.svg',
     'match.js','metrics.js','observations.js','report.js','search.js','site-config.js','style.css','synlex-license.txt',
     'links.js','spelling.js',
+    'kluring/index.html','kluring/style.css','kluring/play.js','kluring/puzzles.js',
     'vendor/mixpanel-LICENSE.txt','vendor/mixpanel.js'
   ].sort());
   for (const name of files.filter(f => /\.(js|html)$/.test(f) && !f.startsWith('vendor/'))) {

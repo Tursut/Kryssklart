@@ -1,3 +1,4 @@
+import { checkKluring } from './kluring.mjs';
 import { checkSpelling } from './spelling.mjs';
 import { checkDiscovery } from './discovery.mjs';
 import { checkObservations } from './observations.mjs';
@@ -538,6 +539,7 @@ async function check(width, offline) {
 try {
   await checkPolicy(browser);
   await checkStatistics(browser);
+  await checkKluring(browser);
   await checkObservations(browser);
   await checkDiscovery(browser);
   for (const width of [360, 1280]) {
