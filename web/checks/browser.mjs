@@ -1,3 +1,4 @@
+import { checkSocial } from './social.mjs';
 import { checkKluring } from './kluring.mjs';
 import { checkSpelling } from './spelling.mjs';
 import { checkDiscovery } from './discovery.mjs';
@@ -173,6 +174,7 @@ async function check(width, offline) {
       await page.goto(base);
     }
 
+    await checkSocial(page, 'Gillar du korsord?');
     const checkWidth = async () =>
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const query = page.locator('#query');
@@ -296,6 +298,9 @@ async function check(width, offline) {
       return;
     }
     await words.filter({ hasText: 'KABA' }).waitFor();
+    const output = await page.locator('.output').boundingBox();
+    const social = await page.locator('.social').boundingBox();
+    assert.ok(output.y + output.height <= social.y);
     await page.click('#report');
     assert.equal(await page.innerText('#reportContext'), 'Ledtråd: gås runt i mekka');
     assert.equal(await page.inputValue('#reportAnswer'), 'KABA');

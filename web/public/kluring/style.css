@@ -266,6 +266,32 @@ button svg:not(.sun) {
 nav {
   padding: 10px 8px;
 }
+.social {
+  margin: 4px 0 20px;
+  padding: 18px 16px;
+  background: #fff3cc;
+  border-radius: 24px;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.6;
+}
+.social h2 {
+  margin: 0 0 6px;
+  color: var(--blue);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.social p {
+  margin: 0;
+}
+.social a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+.social a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
 footer {
   border-top: 1px solid #dfe9e8;
   padding: 19px 0;

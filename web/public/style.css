@@ -735,6 +735,38 @@ button:disabled {
   display: flex !important;
   visibility: hidden;
 }
+.social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 22px var(--pad);
+  margin-top: 16px;
+  background: #fff3cc;
+  border-radius: 24px;
+  line-height: 1.6;
+}
+.social h2 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.social a {
+  font-weight: 700;
+  color: #105c83;
+  text-underline-offset: 3px;
+}
+.social a:hover {
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 580px) {
+  .social {
+    flex-direction: column;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
 .search-help {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));

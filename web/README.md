@@ -128,3 +128,10 @@ of the target, so alternative answers work while they fit the revealed cells.
 The share button includes a clean URL only on the live origin. Unlisted
 previews share just the prompt. The offline search file does not include this
 separate page. Run both test suites when adding puzzles.
+
+## Social links
+
+The search page invites crossword fans to follow Kryssklart below the results.
+The challenge page promotes daily Facebook puzzles below the game controls.
+Both pages link directly to the two public profiles. Publishing is separate.
+Keep profile URLs in both HTML files and the browser checks in sync.
