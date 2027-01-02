@@ -1,3 +1,4 @@
+import { showSocial } from './social.js';
 import { readSearch, searchHash, searchHistory, shareSearch } from './links.js';
 import { reportDialog } from './report.js';
 import { letterCells } from './cells.js';
@@ -797,3 +798,5 @@ updateLengths();
 const initialLink = links.onlinePage && readSearch(location.hash);
 if (initialLink) restoreSearch(initialLink, history.state?.mode);
 else render();
+
+showSocial();

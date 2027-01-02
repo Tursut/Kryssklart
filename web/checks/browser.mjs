@@ -1,3 +1,4 @@
+import { checkSocial } from './social.mjs';
 import { checkKluring } from './kluring.mjs';
 import { checkSpelling } from './spelling.mjs';
 import { checkDiscovery } from './discovery.mjs';
@@ -296,6 +297,9 @@ async function check(width, offline) {
       return;
     }
     await words.filter({ hasText: 'KABA' }).waitFor();
+    const output = await page.locator('.output').boundingBox();
+    const social = await page.locator('.social').boundingBox();
+    assert.ok(output.y + output.height <= social.y);
     await page.click('#report');
     assert.equal(await page.innerText('#reportContext'), 'Ledtråd: gås runt i mekka');
     assert.equal(await page.inputValue('#reportAnswer'), 'KABA');
@@ -543,6 +547,7 @@ try {
   await checkObservations(browser);
   await checkDiscovery(browser);
   for (const width of [360, 1280]) {
+    await checkSocial(browser, width);
     await checkReset(browser, { viewport: { width, height: 800 }, isMobile: width === 360, hasTouch: width === 360 });
     await checkLinks(browser, width);
     await checkSpelling(browser, width);

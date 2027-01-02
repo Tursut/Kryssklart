@@ -128,3 +128,21 @@ of the target, so alternative answers work while they fit the revealed cells.
 The share button includes a clean URL only on the live origin. Unlisted
 previews share just the prompt. The offline search file does not include this
 separate page. Run both test suites when adding puzzles.
+
+## Homepage social links (#143, #144)
+
+The invitation follows the results and precedes the search tips. Confirm the
+public Instagram profile in `public/index.html` and set `page` in
+`public/social.js` to the verified public Facebook Page URL. Leave it empty
+until verified. A Page alone enables the follow invitation.
+
+After publishing a puzzle, open the post while signed out. Copy its public
+permalink into `post` and set `date` to the Swedish publication date
+(`YYYY-MM-DD`) in the same change. Use a canonical /posts/ link when possible.
+Release the website as usual. No Facebook API is called. The editor must
+verify availability and clear the post and date if the post is removed.
+Old links expire at midnight in Europe/Stockholm. No daily site update is
+needed if only the follow invitation is wanted.
+
+Run `npm run test:browser` for the date rollover and layout checks. Verify
+the live destinations while signed out before release.
