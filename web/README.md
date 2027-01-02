@@ -117,3 +117,14 @@ To refresh the sharing image after a branding change, run `node web/sharing-card
 Use **Dela** below any completed result, including zero matches. The share action uses the current host and path, removes unrelated query parameters and adds `&via=share` to the outgoing link. Treat links from unlisted builds as private. Native sharing falls back to copying and finally to a selectable URL. Cancelling native sharing leaves the clipboard unchanged. Standalone files do not share local paths.
 
 Typing updates one draft history entry. Enter, selecting an answer, pagination or a two-second pause confirms a preview. Back and Forward restore earlier searches. Link openings use [separate statistics](../database/analytics/README.md#search-link-upgrade-112). A new manual search resumes normal attribution.
+
+## Krysskluringen
+
+Use `/kluring/?id=krona` for the first challenge. Each tuple in
+`public/kluring/puzzles.js` contains a permanent ID, clue, target, zero-based
+reveal order and accepted answers with explanations. Preserve IDs when adding
+new rounds. Answers are public, and guesses stay in memory. Hints lock letters
+of the target, so alternative answers work while they fit the revealed cells.
+The share button includes a clean URL only on the live origin. Unlisted
+previews share just the prompt. The offline search file does not include this
+separate page. Run both test suites when adding puzzles.
