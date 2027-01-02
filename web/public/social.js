@@ -1,6 +1,6 @@
 // Set the public Page once. Update date and post together after publication.
 const facebook = {
-  page: '',
+  page: 'https://www.facebook.com/people/Kryssklartse/61598282734329/',
   date: '',
   post: ''
 };
